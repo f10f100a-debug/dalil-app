@@ -8,8 +8,8 @@
 <html lang="ar" dir="rtl">
 <head><script>/* 29 نوفمبر (تجربة dalil_lab_bootdiag، أبو مالك: «لازم نعرف سبب تأخر الدخول»): أوقات مراحل الفتح بالملّي ثانية — بدون موقع أو بيانات شخصية */
 try{if(localStorage.getItem('dalil_lab_bootdiag')==='1'){window.__bt={h:Math.round(performance.now()),vis:document.visibilityState};addEventListener('load',function(){setTimeout(function(){try{var n=performance.getEntriesByType('navigation')[0]||{},B=window.__bt,r=function(x){return x>0?Math.round(x):-1};
-var o={s:'boot',typ:n.type,ws:r(n.workerStart),fs:r(n.fetchStart),rq:r(n.requestStart),rs:r(n.responseStart),re:r(n.responseEnd),tx:n.transferSize,sz:n.decodedBodySize,head:B.h,body:B.body,ss:B.ss,ssh:B.ssh,di:r(n.domInteractive),dcl:r(n.domContentLoadedEventEnd),bs:B.bs,ld:r(n.loadEventEnd),sw:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),vis:B.vis,up:(navigator.userAgent.match(/Dalil(App|Android)\/[\d.]+/)||['web'])[0]};
-var b=JSON.stringify({msg:JSON.stringify(o).slice(0,300),src:'boot',ver:'boot-diag',page:'index'}),U='https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err';if(navigator.sendBeacon)navigator.sendBeacon(U,new Blob([b],{type:'text/plain'}));else fetch(U,{method:'POST',body:b,keepalive:true})}catch(e){}},3000)})}}catch(e){}</script><script>/* 29 نوفمبر (تجربة dalil_lab_fastnav): نبلّغ ملف الخدمة بالتجربة عن طريق صندوق صغير */
+var o={typ:(n.type||'').slice(0,3),ws:r(n.workerStart),rs:r(n.responseStart),head:B.h,ssh:B.ssh,dcl:r(n.domContentLoadedEventEnd),bs:B.bs,tx:n.transferSize,fn:localStorage.getItem('dalil_lab_fastnav')==='1'?1:0};
+var send=function(){var b=JSON.stringify({msg:JSON.stringify(o).slice(0,300),src:'boot',ver:'boot-diag',page:'index'}),U='https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err';if(navigator.sendBeacon)navigator.sendBeacon(U,new Blob([b],{type:'text/plain'}));else fetch(U,{method:'POST',body:b,keepalive:true})};if(!window.caches)return send();caches.open('dalil-flags').then(function(c){return c.match('/__diag/nav')}).then(function(x){return x?x.json():null}).then(function(d){if(d){o.sw=d.v;o.sf=d.f;o.sh=d.h1;o.sa=d.a;o.sb=d.b;o.sup=d.up;o.st0=Math.round(d.t0-performance.timeOrigin)}send()}).catch(send)}catch(e){}},3000)})}}catch(e){}</script><script>/* 29 نوفمبر (تجربة dalil_lab_fastnav): نبلّغ ملف الخدمة بالتجربة عن طريق صندوق صغير */
 try{var fon=localStorage.getItem('dalil_lab_fastnav')==='1';if(window.caches)caches.open('dalil-flags').then(function(c){return fon?c.put('/__flag/fastnav',new Response('1')):c.delete('/__flag/fastnav')}).catch(function(){})}catch(e){}</script><script>try{if(localStorage.getItem('dalil_lab_xclr')!=='0')document.documentElement.classList.add('lab-x')}catch(e){}</script><script>/* 20 نوفمبر (تجربة dalil_lab_car): وضع شاشة السيارة — بس إذا الشاشة بالعرض وأعرض من طولها بمرة ونص وارتفاعها 450 فأكثر (الآيفون والجوالات ما توصله) */
 (function(){var on=false;try{on=localStorage.getItem('dalil_lab_car')==='1'}catch(e){}if(!on)return;var d=document.documentElement;
 function chk(){var w=innerWidth,h=innerHeight,c=w>h&&w/h>=1.5&&h>=450;if(c!==d.classList.contains('car')){d.classList.toggle('car',c);try{dispatchEvent(new Event('resize'))}catch(e){}}}
@@ -1619,7 +1619,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     <section class="screen" id="screen-track">
       <div class="al-banner" id="alertBanner" hidden></div>
       <div class="track-svg-wrap">
-        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261129-4" title="خريطة المسار"></iframe>
+        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261129-5" title="خريطة المسار"></iframe>
         <svg viewBox="0 0 300 230" id="trackSvg"></svg>
       </div>
       <div class="rec-pill" id="recPill" style="display:none;"><span class="rdot"></span> جارٍ تسجيل المسار</div>

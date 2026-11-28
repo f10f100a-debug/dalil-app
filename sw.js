@@ -1,4 +1,4 @@
-const SHELL_CACHE='dalil-shell-v535';
+const SHELL_CACHE='dalil-shell-v536';
 const LIVE_DATA='dalil-live-data-v1'; // 17 نوفمبر: آخر نسخة من الفياض والفقع ومطر الأسبوع (تشتغل بالبر بدون نت)
 const OFFLINE_MAPS='dalil-offline-maps-v1'; // خرائط PMTiles المحفوظة من map2.html (تُدار من الصفحة نفسها)
 const SHELL=['./','./index.html','./map.html','./map2.html','./vendor/maplibre-gl-csp.js','./vendor/maplibre-gl-csp-worker.js','./vendor/maplibre-gl.css','./vendor/pmtiles.js','./vendor/mapbox-gl-rtl-text.js','./data/maps.json','./vendor/glyphs/Noto%20Sans%20Regular/0-255.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/0-255.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/256-511.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/1536-1791.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/1792-2047.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/8192-8447.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/9472-9727.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/64256-64511.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/65024-65279.pbf','./vendor/glyphs/Noto%20Sans%20Regular/1536-1791.pbf','./vendor/glyphs/Noto%20Sans%20Regular/1792-2047.pbf','./vendor/glyphs/Noto%20Sans%20Regular/256-511.pbf','./vendor/glyphs/Noto%20Sans%20Regular/64256-64511.pbf','./vendor/glyphs/Noto%20Sans%20Regular/65024-65279.pbf','./vendor/glyphs/Noto%20Sans%20Regular/8192-8447.pbf','./vendor/glyphs/Noto%20Sans%20Regular/9472-9727.pbf','./manifest.webmanifest','./assets/icon-192.png','./data/open-places.json','./data/wadis.json','./events.js?v=30','./assets/sounds/event.m4a','./assets/sounds/rain.m4a',
@@ -55,7 +55,11 @@ self.addEventListener('fetch',event=>{
       return response;
     });
     event.respondWith((async()=>{
-      const cached=(await fastShell(request))||await caches.match(request,{ignoreSearch:true})||await caches.match(url.pathname.endsWith('map.html')?'./map.html':url.pathname.endsWith('map2.html')?'./map2.html':/\/(index\.html)?$/.test(url.pathname)?'./index.html':'__none__');
+      // 29 نوفمبر (قياس الفتح): أوقات ملف الخدمة نفسه تنحفظ في dalil-flags والصفحة ترسلها مع القياس
+      const T0=Date.now(),D={v:SHELL_CACHE.slice(12),t0:T0,up:Math.round(T0-SWBOOT)};
+      const f1=await fastShell(request);D.a=Date.now()-T0;D.f=FAST?1:0;D.h1=f1?1:0;
+      const cached=f1||await caches.match(request,{ignoreSearch:true})||await caches.match(url.pathname.endsWith('map.html')?'./map.html':url.pathname.endsWith('map2.html')?'./map2.html':/\/(index\.html)?$/.test(url.pathname)?'./index.html':'__none__');
+      D.b=Date.now()-T0;if(!url.pathname.endsWith('map.html')&&!url.pathname.endsWith('map2.html'))event.waitUntil(caches.open('dalil-flags').then(c=>c.put('/__diag/nav',new Response(JSON.stringify(D)))).catch(()=>{}));
       if(cached){event.waitUntil(fromNet.catch(()=>{}));return cached}
       return fromNet.catch(()=>caches.match('./index.html'));
     })());
@@ -119,7 +123,7 @@ self.addEventListener('notificationclick',event=>{
 // 29 نوفمبر (تجربة dalil_lab_fastnav، أبو مالك: «لازم نعرف سبب تأخر الدخول»): القياس طلّع 2.8 ث في البحث عن الصفحة المحفوظة —
 //   caches.match بدون اسم صندوق يدوّر بكل الصناديق (الربيع المحفوظ آلاف البلاطات) والآيفون يقارنها وحدة وحدة. السريع: صندوق ملفات التطبيق مباشرة.
 //   التجربة تنحفظ من الصفحة في صندوق صغير dalil-flags (ملف الخدمة ما يقرأ localStorage)
-let FAST=null,FASTAT=0;
+let FAST=null,FASTAT=0;const SWBOOT=Date.now();
 async function fastOn(){if(FAST!==null&&Date.now()-FASTAT<30000)return FAST;try{const c=await caches.open('dalil-flags');FAST=!!(await c.match('/__flag/fastnav'))}catch(e){FAST=false}FASTAT=Date.now();return FAST}
 async function fastShell(request){try{if(!(await fastOn()))return null;const c=await caches.open(SHELL_CACHE);return (await c.match(request))||(await c.match(request,{ignoreSearch:true}))||null}catch(e){return null}}
 
