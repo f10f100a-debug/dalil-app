@@ -1631,7 +1631,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     <section class="screen" id="screen-track">
       <div class="al-banner" id="alertBanner" hidden></div>
       <div class="track-svg-wrap">
-        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261129-11" title="خريطة المسار"></iframe>
+        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261129-12" title="خريطة المسار"></iframe>
         <svg viewBox="0 0 300 230" id="trackSvg"></svg>
       </div>
       <div class="rec-pill" id="recPill" style="display:none;"><span class="rdot"></span> جارٍ تسجيل المسار</div>
@@ -3096,13 +3096,20 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
         h = 360 - e.alpha + screenAngle;
         // 15 نوفمبر (تجربة dalil_lab_tiltcmp — أندرويد): الجوال قايم (فوق 60°) → اتجاه ظهر الجوال (وين تأشر الكاميرا) مثل الآيفون،
         // بانتقال تدريجي بين 60° و70° عشان ما يقفز الرقم
-        if(TILT_LAB && Number.isFinite(e.beta) && Number.isFinite(e.gamma) && Math.abs(e.beta) > 60){
-          const r = Math.PI / 180, cX = Math.cos(e.beta * r), cY = Math.cos(e.gamma * r), cZ = Math.cos(e.alpha * r), sX = Math.sin(e.beta * r), sY = Math.sin(e.gamma * r), sZ = Math.sin(e.alpha * r);
-          const Vx = -cZ * sY - sZ * sX * cY, Vy = -sZ * sY + cZ * sX * cY;
-          if(Math.hypot(Vx, Vy) > 0.2){
-            const back = norm360(Math.atan2(Vx, Vy) / r + screenAngle), w = Math.min(1, (Math.abs(e.beta) - 60) / 10);
-            h = norm360(h) + w * angleDiff(back, norm360(h));
-          }
+        // 29 نوفمبر (أبو مالك: مقطع «بوصلة الأندرويد وهو قايم» — يقفز ربع لفة): بدل التبديل عند 60° بين «رأس الجوال» و«ظهره»،
+        //   نجمعهم دائمًا كمتجهين بوزن ميلان كل واحد (الرأس يغلب والجوال مسطّح، الظهر يغلب وهو قايم) — ما فيه حد يقفز عنده
+        if(TILT_LAB && Number.isFinite(e.beta) && Number.isFinite(e.gamma)){
+          const r = Math.PI / 180, cA = Math.cos(e.alpha * r), sA = Math.sin(e.alpha * r), cB = Math.cos(e.beta * r), sB = Math.sin(e.beta * r), cG = Math.cos(e.gamma * r), sG = Math.sin(e.gamma * r);
+          const sg = sB < 0 ? -1 : 1, tm = Math.abs(cB);
+          const tx = -sA * tm, ty = cA * tm;                                            // رأس الجوال (بعد الميلان ورا 90° نعكسه)
+          const bx = -(cA * sG + sA * sB * cG) * sg, by = -(sA * sG - cA * sB * cG) * sg;  // ظهر الجوال (وين الكاميرا)
+          const bm = Math.hypot(bx, by), Vx = tx * tm + bx * bm, Vy = ty * tm + by * bm;
+          if(Math.hypot(Vx, Vy) > 0.05) h = norm360(Math.atan2(Vx, Vy) / r + screenAngle);
+          try{ const t = performance.now(), T = window.__tiltDbg || (window.__tiltDbg = {n: 0, h: null, t: 0, a: null});
+            if(T.h !== null && t - T.t < 300 && Math.abs(angleDiff(h, T.h)) > 45 && T.n < 5){ T.n++;
+              const m = {s: 'tilt_jump', h0: Math.round(T.h), h1: Math.round(h), p: T.a, c: [Math.round(e.alpha), Math.round(e.beta), Math.round(e.gamma)], sa: screenAngle, ua: (navigator.userAgent.match(/Android [\d.]+|Dalil(App|Android)\/[\d.]+/g) || []).join(' ')};
+              const b = JSON.stringify({msg: JSON.stringify(m).slice(0, 300), src: 'tilt', ver: 'boot-diag', page: 'index'}); navigator.sendBeacon && navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err', new Blob([b], {type: 'text/plain'})); }
+            T.h = h; T.t = t; T.a = [Math.round(e.alpha), Math.round(e.beta), Math.round(e.gamma)]; }catch(_){}
         }
       }
       if(h !== null){
