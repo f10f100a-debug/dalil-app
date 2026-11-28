@@ -710,7 +710,7 @@ async function brFetch(url,c){const r=await fetch(url);if(!r.ok)return null;cons
 const brName=(la,lo)=>(Math.floor(la*2)/2).toFixed(1)+'_'+(Math.floor(lo*2)/2).toFixed(1);
 function brTiles(a,b,m){const s=Math.min(a.lat,b.lat)-m,n=Math.max(a.lat,b.lat)+m,w=Math.min(a.lng,b.lng)-m,e=Math.max(a.lng,b.lng)+m,o=[];for(let la=Math.floor(s*2)/2;la<n;la+=.5)for(let lo=Math.floor(w*2)/2;lo<e;lo+=.5)o.push(brName(la+.01,lo+.01));return o}
 // يحفظ دروب منطقتك (حوالي 75 كم حولك) وأنت عندك نت — عشان تشتغل بالبر بدون شبكة
-async function brPrefetch(){if(!BR_ON||!gps||!navigator.onLine)return;try{brIndex=brIndex||await brGet('index.json');if(!brIndex)return;if(brIndex.built)caches.open(BR_CACHE).then(c=>c.keys().then(ks=>ks.forEach(k=>{if(/\/r\//.test(k.url)&&!k.url.endsWith('?v='+brIndex.built))c.delete(k)}))).catch(()=>{});for(const t of brTiles(gps,gps,.7))if(brIndex.tiles[t])await brGet('r/'+t+'.json?v='+(brIndex.built||''))}catch(e){}}
+async function brPrefetch(){if(!BR_ON||!gps||!navigator.onLine)return;try{brIndex=brIndex||await brGet('index.json');if(!brIndex)return;if(brIndex.built)caches.open(BR_CACHE).then(c=>c.keys().then(ks=>ks.forEach(k=>{if(/\/[rs]\//.test(k.url)&&!k.url.endsWith('?v='+brIndex.built))c.delete(k)}))).catch(()=>{});for(const t of brTiles(gps,gps,.7))if(brIndex.tiles[t])await brGet('r/'+t+'.json?v='+(brIndex.built||''));const sc=(Math.floor(gps.lat*10)/10).toFixed(1)+'_'+(Math.floor(gps.lng*10)/10).toFixed(1);if(brIndex.streets&&brIndex.streets[sc])await brGet('s/'+sc+'.json?v='+(brIndex.built||''))}catch(e){}}
 function brHeap(){const k=[],v=[];return{push(key,val){k.push(key);v.push(val);let i=k.length-1;while(i>0){const p=(i-1)>>1;if(k[p]<=k[i])break;[k[p],k[i]]=[k[i],k[p]];[v[p],v[i]]=[v[i],v[p]];i=p}},
   pop(){const top=v[0],tk=k[0],lk=k.pop(),lv=v.pop();if(k.length){k[0]=lk;v[0]=lv;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<k.length&&k[l]<k[m])m=l;if(r<k.length&&k[r]<k[m])m=r;if(m===i)break;[k[m],k[i]]=[k[i],k[m]];[v[m],v[i]]=[v[i],v[m]];i=m}}return[tk,top]},get size(){return k.length}}}
 function brSnap(E,p,flt){const cl=Math.cos(p.lat*Math.PI/180);let best={d:Infinity};
@@ -719,7 +719,7 @@ function brSnap(E,p,flt){const cl=Math.cos(p.lat*Math.PI/180);let best={d:Infini
   // المسافة على الوصلة من بدايتها لنقطة الالتقاء (نسبة من الطول الكامل)
   let acc=0,tot=0;for(let i=0;i+3<g.length;i+=2){const s=distanceMeters({lat:g[i],lng:g[i+1]},{lat:g[i+2],lng:g[i+3]});if(i<best.i)acc+=s;else if(i===best.i)acc+=s*best.t;tot+=s}
   const f=tot?acc/tot:0;return{ei:best.ei,i:best.i,lat:la,lng:lo,off:distanceMeters(p,{lat:la,lng:lo}),fa:f*e.len,fb:(1-f)*e.len}}
-const brSpeed=k=>(k===1?25:k===2?40:80)/3.6;let brShort=false,brMode='fast',brKeep=false;   // fast · paved (الإسفلت أولًا) · short (أقصر)
+const brSpeed=k=>(k===1?25:k===2?40:k===3?20:80)/3.6;let brShort=false,brMode='fast',brKeep=false;   // fast · paved (الإسفلت أولًا) · short (أقصر)
    // 28 نوفمبر (أبو مالك): الرئيسي 80، الطرق الصغيرة بين المزارع 40، الدرب 25 (رمل وطعوس)
 const brCost=k=>brMode==='short'?1:brMode==='paved'&&k===1?brSpeed(1)/8:brSpeed(k);   // «الإسفلت أولًا»: الكيلو الترابي = 8 كيلو   // «أقصر طريق»: بالمسافة بس (دروب أكثر)
 async function barRouteCompute(){
@@ -728,6 +728,9 @@ async function barRouteCompute(){
   brIndex=brIndex||await brGet('index.json');if(!brIndex)return{err:navigator.onLine?'تعذّر تحميل الدروب — حاول بعد شوي':'الدروب ما انحفظت بجوالك لهذي المنطقة — افتحها مرة وعندك نت'};
   const names=brTiles(gps,targetPoint,Math.max(.25,Math.min(.6,straight/111e3*.3))).filter(t=>brIndex.tiles[t]);
   const E=[],miss=[];for(const t of names){const j=await brGet('r/'+t+'.json?v='+(brIndex.built||''));if(!j){miss.push(t);continue}for(const r of j.e){const g=new Float64Array(r.length-4);let la=r[4],lo=r[5];g[0]=la/1e5;g[1]=lo/1e5;for(let i=6;i<r.length;i+=2){la+=r[i];lo+=r[i+1];g[i-4]=la/1e5;g[i-3]=lo/1e5}E.push({a:r[0],b:r[1],len:r[2],k:r[3],g})}}
+  // 28 نوفمبر: شوارع الحواري (s/، مربعات 0.1°) حول البداية والهدف — عشان يطلعك من بيتك على الشارع
+  if(brIndex.streets){const sn=new Set();for(const p of [gps,targetPoint])for(const dy of [-.012,0,.012])for(const dx of [-.014,0,.014])sn.add((Math.floor((p.lat+dy)*10)/10).toFixed(1)+'_'+(Math.floor((p.lng+dx)*10)/10).toFixed(1));
+    for(const t of sn){if(!brIndex.streets[t])continue;const j=await brGet('s/'+t+'.json?v='+(brIndex.built||''));if(!j)continue;for(const r of j.e){const g=new Float64Array(r.length-4);let la=r[4],lo=r[5];g[0]=la/1e5;g[1]=lo/1e5;for(let i=6;i<r.length;i+=2){la+=r[i];lo+=r[i+1];g[i-4]=la/1e5;g[i-3]=lo/1e5}E.push({a:r[0],b:r[1],len:r[2],k:r[3],g})}}}
   if(!E.length)return{err:miss.length?'الدروب ما انحفظت بجوالك لهذي المنطقة — افتحها مرة وعندك نت':'ما فيه دروب مرسومة بهذي المنطقة'};
   const S=brSnap(E,gps),T=brSnap(E,targetPoint);if(!S||S.off>5000)return{err:'أقرب درب لك يبعد '+(S?fmtDistance(S.off):'أكثر من 5 كم')+' — امشِ بالبوصلة'};
   const adj=new Map(),add=(n,ei)=>{let l=adj.get(n);if(!l)adj.set(n,l=[]);l.push(ei)};E.forEach((e,i)=>{add(e.a,i);add(e.b,i)});
