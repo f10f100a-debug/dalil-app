@@ -1,4 +1,4 @@
-const SHELL_CACHE='dalil-shell-v534';
+const SHELL_CACHE='dalil-shell-v535';
 const LIVE_DATA='dalil-live-data-v1'; // 17 نوفمبر: آخر نسخة من الفياض والفقع ومطر الأسبوع (تشتغل بالبر بدون نت)
 const OFFLINE_MAPS='dalil-offline-maps-v1'; // خرائط PMTiles المحفوظة من map2.html (تُدار من الصفحة نفسها)
 const SHELL=['./','./index.html','./map.html','./map2.html','./vendor/maplibre-gl-csp.js','./vendor/maplibre-gl-csp-worker.js','./vendor/maplibre-gl.css','./vendor/pmtiles.js','./vendor/mapbox-gl-rtl-text.js','./data/maps.json','./vendor/glyphs/Noto%20Sans%20Regular/0-255.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/0-255.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/256-511.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/1536-1791.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/1792-2047.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/8192-8447.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/9472-9727.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/64256-64511.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/65024-65279.pbf','./vendor/glyphs/Noto%20Sans%20Regular/1536-1791.pbf','./vendor/glyphs/Noto%20Sans%20Regular/1792-2047.pbf','./vendor/glyphs/Noto%20Sans%20Regular/256-511.pbf','./vendor/glyphs/Noto%20Sans%20Regular/64256-64511.pbf','./vendor/glyphs/Noto%20Sans%20Regular/65024-65279.pbf','./vendor/glyphs/Noto%20Sans%20Regular/8192-8447.pbf','./vendor/glyphs/Noto%20Sans%20Regular/9472-9727.pbf','./manifest.webmanifest','./assets/icon-192.png','./data/open-places.json','./data/wadis.json','./events.js?v=30','./assets/sounds/event.m4a','./assets/sounds/rain.m4a',
@@ -13,7 +13,7 @@ self.addEventListener('install',event=>{
 
 self.addEventListener('activate',event=>{
   // ذاكرة صور الخريطة القديمة (dalil-map-tiles-v1) لم تعد في القائمة فتُحذف من الأجهزة.
-  const keep=new Set([SHELL_CACHE,OFFLINE_MAPS,'dalil-user-maps-v1',LIVE_DATA,'dalil-spring-v1']);   // 24 نوفمبر: «الربيع بدون نت» كان ينمسح مع كل تحديث للتطبيق  // خرائط المستخدم المستوردة
+  const keep=new Set([SHELL_CACHE,OFFLINE_MAPS,'dalil-user-maps-v1',LIVE_DATA,'dalil-spring-v1','dalil-flags']);   // 24 نوفمبر: «الربيع بدون نت» كان ينمسح مع كل تحديث للتطبيق  // خرائط المستخدم المستوردة
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>!keep.has(key)&&!/^dalil-v63-bundle-[a-z0-9-]+$/.test(key)).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
 });
 
@@ -55,13 +55,17 @@ self.addEventListener('fetch',event=>{
       return response;
     });
     event.respondWith((async()=>{
-      const cached=await caches.match(request,{ignoreSearch:true})||await caches.match(url.pathname.endsWith('map.html')?'./map.html':url.pathname.endsWith('map2.html')?'./map2.html':/\/(index\.html)?$/.test(url.pathname)?'./index.html':'__none__');
+      const cached=(await fastShell(request))||await caches.match(request,{ignoreSearch:true})||await caches.match(url.pathname.endsWith('map.html')?'./map.html':url.pathname.endsWith('map2.html')?'./map2.html':/\/(index\.html)?$/.test(url.pathname)?'./index.html':'__none__');
       if(cached){event.waitUntil(fromNet.catch(()=>{}));return cached}
       return fromNet.catch(()=>caches.match('./index.html'));
     })());
     return;
   }
-  event.respondWith(caches.match(request,{ignoreSearch:true}).then(cached=>{
+  event.respondWith((async()=>{const f=await fastOn();if(!f)return caches.match(request,{ignoreSearch:true});
+      // سريع: صندوق ملفات التطبيق بس؛ ما لقيناه → الشبكة، وبدون نت → البحث القديم بكل الصناديق
+      const c=await fastShell(request);if(c)return c;
+      try{const r=await fetch(request);if(r){if(r.ok){const cp=r.clone();caches.open(SHELL_CACHE).then(cc=>cc.put(request,cp))}return r}}catch(e){}
+      return caches.match(request,{ignoreSearch:true})})().then(cached=>{
     if(cached) return cached;
     return fetch(request).then(response=>{
       if(response&&response.ok){
@@ -111,6 +115,13 @@ self.addEventListener('notificationclick',event=>{
     return self.clients.openWindow(target);
   }));
 });
+
+// 29 نوفمبر (تجربة dalil_lab_fastnav، أبو مالك: «لازم نعرف سبب تأخر الدخول»): القياس طلّع 2.8 ث في البحث عن الصفحة المحفوظة —
+//   caches.match بدون اسم صندوق يدوّر بكل الصناديق (الربيع المحفوظ آلاف البلاطات) والآيفون يقارنها وحدة وحدة. السريع: صندوق ملفات التطبيق مباشرة.
+//   التجربة تنحفظ من الصفحة في صندوق صغير dalil-flags (ملف الخدمة ما يقرأ localStorage)
+let FAST=null,FASTAT=0;
+async function fastOn(){if(FAST!==null&&Date.now()-FASTAT<30000)return FAST;try{const c=await caches.open('dalil-flags');FAST=!!(await c.match('/__flag/fastnav'))}catch(e){FAST=false}FASTAT=Date.now();return FAST}
+async function fastShell(request){try{if(!(await fastOn()))return null;const c=await caches.open(SHELL_CACHE);return (await c.match(request))||(await c.match(request,{ignoreSearch:true}))||null}catch(e){return null}}
 
 const SPRING_CACHE='dalil-spring-v1';let springPuts=0;
 async function springOffline(request,url){
