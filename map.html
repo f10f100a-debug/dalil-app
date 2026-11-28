@@ -713,8 +713,8 @@ function brTiles(a,b,m){const s=Math.min(a.lat,b.lat)-m,n=Math.max(a.lat,b.lat)+
 async function brPrefetch(){if(!BR_ON||!gps||!navigator.onLine)return;try{brIndex=brIndex||await brGet('index.json');if(!brIndex)return;if(brIndex.built)caches.open(BR_CACHE).then(c=>c.keys().then(ks=>ks.forEach(k=>{if(/\/r\//.test(k.url)&&!k.url.endsWith('?v='+brIndex.built))c.delete(k)}))).catch(()=>{});for(const t of brTiles(gps,gps,.7))if(brIndex.tiles[t])await brGet('r/'+t+'.json?v='+(brIndex.built||''))}catch(e){}}
 function brHeap(){const k=[],v=[];return{push(key,val){k.push(key);v.push(val);let i=k.length-1;while(i>0){const p=(i-1)>>1;if(k[p]<=k[i])break;[k[p],k[i]]=[k[i],k[p]];[v[p],v[i]]=[v[i],v[p]];i=p}},
   pop(){const top=v[0],tk=k[0],lk=k.pop(),lv=v.pop();if(k.length){k[0]=lk;v[0]=lv;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<k.length&&k[l]<k[m])m=l;if(r<k.length&&k[r]<k[m])m=r;if(m===i)break;[k[m],k[i]]=[k[i],k[m]];[v[m],v[i]]=[v[i],v[m]];i=m}}return[tk,top]},get size(){return k.length}}}
-function brSnap(E,p){const cl=Math.cos(p.lat*Math.PI/180);let best={d:Infinity};
-  for(let ei=0;ei<E.length;ei++){const g=E[ei].g;for(let i=0;i+3<g.length;i+=2){const ax=(g[i+1]-p.lng)*cl,ay=g[i]-p.lat,bx=(g[i+3]-p.lng)*cl,by=g[i+2]-p.lat,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));const x=ax+dx*t,y=ay+dy*t,d=x*x+y*y;if(d<best.d)best={d,ei,i,t}}}
+function brSnap(E,p,flt){const cl=Math.cos(p.lat*Math.PI/180);let best={d:Infinity};
+  for(let ei=0;ei<E.length;ei++){if(flt&&!flt(E[ei]))continue;const g=E[ei].g;for(let i=0;i+3<g.length;i+=2){const ax=(g[i+1]-p.lng)*cl,ay=g[i]-p.lat,bx=(g[i+3]-p.lng)*cl,by=g[i+2]-p.lat,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));const x=ax+dx*t,y=ay+dy*t,d=x*x+y*y;if(d<best.d)best={d,ei,i,t}}}
   if(best.ei==null)return null;const e=E[best.ei],g=e.g,la=g[best.i]+(g[best.i+2]-g[best.i])*best.t,lo=g[best.i+1]+(g[best.i+3]-g[best.i+1])*best.t;
   // المسافة على الوصلة من بدايتها لنقطة الالتقاء (نسبة من الطول الكامل)
   let acc=0,tot=0;for(let i=0;i+3<g.length;i+=2){const s=distanceMeters({lat:g[i],lng:g[i+1]},{lat:g[i+2],lng:g[i+3]});if(i<best.i)acc+=s;else if(i===best.i)acc+=s*best.t;tot+=s}
@@ -731,11 +731,17 @@ async function barRouteCompute(){
   if(!E.length)return{err:miss.length?'الدروب ما انحفظت بجوالك لهذي المنطقة — افتحها مرة وعندك نت':'ما فيه دروب مرسومة بهذي المنطقة'};
   const S=brSnap(E,gps),T=brSnap(E,targetPoint);if(!S||S.off>5000)return{err:'أقرب درب لك يبعد '+(S?fmtDistance(S.off):'أكثر من 5 كم')+' — امشِ بالبوصلة'};
   const adj=new Map(),add=(n,ei)=>{let l=adj.get(n);if(!l)adj.set(n,l=[]);l.push(ei)};E.forEach((e,i)=>{add(e.a,i);add(e.b,i)});
-  const dist=new Map(),prev=new Map(),H=brHeap(),se=E[S.ei];
+  // 28 نوفمبر (أبو مالك: «طلبت الإسفلت وجابني بالبداية مع غير معبد»): شوارع الحواري مو بالملفات، فأقرب طريق لبيتك ممكن يكون درب —
+  // نجرب نقطتين للبداية والنهاية: أقرب طريق من أي نوع، وأقرب طريق مسفلت (لين 2 كم)، والمشي بالحارة له وقت (20 كم/س)
+  const offC=m=>brMode==='short'?m:m/(20/3.6),paved=e=>e.k!==1;
+  const SN=[S],Sp=brSnap(E,gps,paved);if(Sp&&Sp.ei!==S.ei&&Sp.off<=Math.max(2000,S.off+1500))SN.push(Sp);
+  const TN=[T],Tp=brSnap(E,targetPoint,paved);if(Tp&&Tp.ei!==T.ei&&Tp.off<=Math.max(2000,T.off+1500))TN.push(Tp);
+  const dist=new Map(),prev=new Map(),H=brHeap();
   const seed=(n,c,via)=>{if(!(dist.get(n)<=c)){dist.set(n,c);prev.set(n,via);H.push(c,n)}};
-  seed(se.a,S.fa/brCost(se.k),{start:'a'});seed(se.b,S.fb/brCost(se.k),{start:'b'});
-  const te=E[T.ei],goal=new Set(T.off<=15000?[te.a,te.b]:[]);let found=null;const done=new Set();
-  while(H.size){const[c,n]=H.pop();if(found&&c>found.c)break;if(done.has(n))continue;done.add(n);if(goal.has(n)){const other=n===te.a?T.fa:T.fb;const tot=c+other/brCost(te.k);if(!found||tot<found.c)found={n,c:tot}}
+  for(const s0 of SN){const e0=E[s0.ei];seed(e0.a,offC(s0.off)+s0.fa/brCost(e0.k),{start:'a',snap:s0});seed(e0.b,offC(s0.off)+s0.fb/brCost(e0.k),{start:'b',snap:s0})}
+  const goal=new Map();for(const t0 of TN){if(t0.off>15000)continue;const e0=E[t0.ei];for(const sd of ['a','b']){const nd=e0[sd];if(!goal.has(nd))goal.set(nd,[]);goal.get(nd).push({T:t0,sd})}}
+  let found=null;const done=new Set();
+  while(H.size){const[c,n]=H.pop();if(found&&c>found.c)break;if(done.has(n))continue;done.add(n);if(goal.has(n))for(const g0 of goal.get(n)){const e0=E[g0.T.ei],other=g0.sd==='a'?g0.T.fa:g0.T.fb,tot=c+other/brCost(e0.k)+offC(g0.T.off);if(!found||tot<found.c)found={n,c:tot,T:g0.T,sd:g0.sd}}
     const vin=prev.get(n),L=adj.get(n)||[],inB=vin&&vin.ei!=null&&L.length>2?brBear(E[vin.ei],n,false):null;
     for(const ei of L){const e=E[ei],m=e.a===n?e.b:e.a;let pen=0;if(inB!=null&&brMode!=='short'&&ei!==vin.ei){const d=Math.abs(((brBear(e,n,true)-inB)%360+540)%360-180);if(d>45)pen=30}seed(m,c+e.len/brCost(e.k)+pen,{ei,from:n})}}
   // ما فيه درب يوصل الهدف: أقرب نقطة وصلنا لها على الدروب
@@ -743,13 +749,13 @@ async function barRouteCompute(){
   if(!found){let bd=Infinity;for(const n of done){const p=brNode(E,adj,n);if(!p)continue;const d=distanceMeters(p,targetPoint);if(d<bd){bd=d;endNode=n}}
     if(endNode==null||bd>straight-500)return{err:'ما فيه درب مرسوم يقرّبك من المكان — امشِ بالبوصلة'};tailFrom=brNode(E,adj,endNode)}
   // نرسم المسار: من نقطة الالتقاء → الوصلات → نقطة الهدف
-  const segs=[];let n=endNode,paved=0,dirt=0,ts=0;
-  while(true){const v=prev.get(n);if(!v||v.start)break;const e=E[v.ei];const pts=brPts(e.g);segs.push(e.a===v.from?pts:pts.reverse());(e.k===1?(dirt+=e.len):(paved+=e.len));ts+=e.len/brSpeed(e.k);n=v.from}
-  segs.reverse();const v0=prev.get(n),first=brPart(se,S,v0&&v0.start);(se.k===1?(dirt+=v0.start==='a'?S.fa:S.fb):(paved+=v0.start==='a'?S.fa:S.fb));ts+=(v0.start==='a'?S.fa:S.fb)/brSpeed(se.k);
+  const segs=[];let n=endNode,pv=0,dirt=0,ts=0;
+  while(true){const v=prev.get(n);if(!v||v.start)break;const e=E[v.ei];const pts=brPts(e.g);segs.push(e.a===v.from?pts:pts.reverse());(e.k===1?(dirt+=e.len):(pv+=e.len));ts+=e.len/brSpeed(e.k);n=v.from}
+  segs.reverse();const v0=prev.get(n),S0=v0.snap,se=E[S0.ei],first=brPart(se,S0,v0&&v0.start);(se.k===1?(dirt+=v0.start==='a'?S0.fa:S0.fb):(pv+=v0.start==='a'?S0.fa:S0.fb));ts+=(v0.start==='a'?S0.fa:S0.fb)/brSpeed(se.k);
   let path=first.concat(...segs);
-  if(found){const last=brPart(te,T,endNode===te.a?'a':'b').reverse();path=path.concat(last);(te.k===1?(dirt+=endNode===te.a?T.fa:T.fb):(paved+=endNode===te.a?T.fa:T.fb));ts+=(endNode===te.a?T.fa:T.fb)/brSpeed(te.k)}
-  const head=S.off,tail=found?T.off:distanceMeters(tailFrom,targetPoint),sec=ts+(head+tail)/(15/3.6);
-  return{path,head,tail,paved,dirt,sec,from:{lat:gps.lat,lng:gps.lng},partial:!found,tgt:{lat:targetPoint.lat,lng:targetPoint.lng}}}
+  if(found){const T0=found.T,te=E[T0.ei],sd=found.sd,last=brPart(te,T0,sd).reverse();path=path.concat(last);(te.k===1?(dirt+=sd==='a'?T0.fa:T0.fb):(pv+=sd==='a'?T0.fa:T0.fb));ts+=(sd==='a'?T0.fa:T0.fb)/brSpeed(te.k)}
+  const head=S0.off,tail=found?found.T.off:distanceMeters(tailFrom,targetPoint),sec=ts+(head+tail)/(15/3.6);
+  return{path,head,tail,paved:pv,dirt,sec,from:{lat:gps.lat,lng:gps.lng},partial:!found,tgt:{lat:targetPoint.lat,lng:targetPoint.lng}}}
 // 28 نوفمبر (أبو مالك: «يتعرج بين المزارع»): كل لفّة حادة (> 45°) عند تقاطع = نص دقيقة — يفضّل الطريق المستقيم
 // اتجاه الوصلة عند العقدة n: out=true طالع منها، false داخل لها
 function brBear(e,n,out){const g=e.g,k=g.length;let a,b;if(e.a===n){a=[g[0],g[1]];b=[g[2],g[3]];if(!out)[a,b]=[b,a]}else{a=[g[k-2],g[k-1]];b=[g[k-4],g[k-3]];if(!out)[a,b]=[b,a]}
