@@ -5,7 +5,7 @@ python3 tools/roads/build.py <roads.osm.pbf> <مجلد الناتج>
 import sys, os, json, math, array
 import numpy as np, osmium
 
-SRC, OUT = sys.argv[1], sys.argv[2]; os.makedirs(f"{OUT}/r", exist_ok=True)
+SRC, OUT = sys.argv[1], sys.argv[2]; os.makedirs(f"{OUT}/r", exist_ok=True); os.makedirs(f"{OUT}/s", exist_ok=True)
 PAVED = {"motorway", "trunk", "primary", "secondary", "tertiary", "motorway_link", "trunk_link", "primary_link", "secondary_link", "tertiary_link"}   # بدون residential/service: حواري المدن تكبّر الملفات 10 أضعاف وما تفيد بالبر (أقرب طريق خلال 5 كم يكفي)
 DIRT = {"track", "path", "bridleway"}
 UNP = {"unpaved", "dirt", "sand", "gravel", "ground", "earth", "compacted", "fine_gravel", "grass", "mud", "rock", "pebblestone"}
@@ -16,6 +16,9 @@ def kind(t):
     # 28 نوفمبر (أبو مالك: «ليش ما طلّعني من الإسفلت»): «unclassified» بدون surface = مسفلت (عرف OSM) — كانت تنحسب ترابي فيترك الإسفلت
     if h in ("unclassified", "road"): return 1 if s in UNP else 2   # 2 = طريق صغير مسفلت (بين المزارع والقرى) — أبطأ من الرئيسي
     if h in PAVED: return 1 if s in UNP else 0
+    # 28 نوفمبر (أبو مالك: «الأبيض أيضًا إسفلت»): شوارع الحواري = نوع 3 في ملفات s/ (مربعات 0.1°) — تنحمّل بس حول البداية والهدف
+    if h in ("residential", "living_street") or (h == "service" and t.get("service") not in ("driveway", "parking_aisle", "drive-through", "emergency_access")):
+        return 1 if s in UNP else 3
     return None
 
 class Refs(osmium.SimpleHandler):
@@ -40,7 +43,7 @@ def rdp(pts, eps):
     if dist[i] <= eps: return [pts[0], pts[-1]]
     return rdp(pts[:i + 1], eps)[:-1] + rdp(pts[i:], eps)
 
-tiles = {}
+tiles = {}; stiles = {}
 def hav(a, b):
     p = math.pi / 180; x = math.sin((b[0] - a[0]) * p / 2) ** 2 + math.cos(a[0] * p) * math.cos(b[0] * p) * math.sin((b[1] - a[1]) * p / 2) ** 2
     return 12742000 * math.asin(math.sqrt(x))
@@ -64,7 +67,10 @@ class Edges(osmium.SimpleHandler):
             key = (math.floor(mid[0] * 2) / 2, math.floor(mid[1] * 2) / 2)
             flat = [round(g[0][0] * 1e5), round(g[0][1] * 1e5)]
             for p, q in zip(g, g[1:]): flat += [round(q[0] * 1e5) - round(p[0] * 1e5), round(q[1] * 1e5) - round(p[1] * 1e5)]
-            tiles.setdefault(key, []).append([int(pos[i0]), int(pos[i1]), round(L), k] + flat); s.n += 1
+            rec = [int(pos[i0]), int(pos[i1]), round(L), k] + flat
+            if k == 3: stiles.setdefault((math.floor(mid[0] * 10) / 10, math.floor(mid[1] * 10) / 10), []).append(rec)
+            else: tiles.setdefault(key, []).append(rec)
+            s.n += 1
 e = Edges(); e.apply_file(SRC, locations=True, idx="flex_mem")
 print("edges", e.n, "tiles", len(tiles), flush=True)
 # داخل المملكة بس (حدود Natural Earth): مربع فيه أي زاوية أو وسطه داخل الحدود
@@ -84,6 +90,12 @@ for (la, lo), L in tiles.items():
     s = json.dumps({"v": 1, "e": L}, separators=(",", ":"))
     open(f"{OUT}/r/{name}.json", "w").write(s); idx[name] = [len(L), len(s)]
 tot = sum(v[1] for v in idx.values())
-json.dump({"v": 1, "tile": 0.5, "src": "OpenStreetMap (ODbL)", "asof": os.environ.get("ASOF", ""), "built": __import__("time").strftime("%Y%m%d%H%M"), "tiles": idx}, open(f"{OUT}/index.json", "w"), separators=(",", ":"))
+sidx = {}
+for (la, lo), L in stiles.items():
+    if not inside(la + .05, lo + .05) and not any(inside(la + a, lo + b) for a in (0, .1) for b in (0, .1)): continue
+    name = f"{la:.1f}_{lo:.1f}"; st = json.dumps({"v": 1, "e": L}, separators=(",", ":"))
+    open(f"{OUT}/s/{name}.json", "w").write(st); sidx[name] = len(st)
+print(f"::notice::streets: {len(sidx)} tiles · {sum(sidx.values())/1e6:.1f} MB · biggest " + ", ".join(f"{k} {v/1e6:.2f}MB" for k, v in sorted(sidx.items(), key=lambda x: -x[1])[:4]), flush=True)
+json.dump({"v": 1, "tile": 0.5, "stile": 0.1, "streets": sidx, "src": "OpenStreetMap (ODbL)", "asof": os.environ.get("ASOF", ""), "built": __import__("time").strftime("%Y%m%d%H%M"), "tiles": idx}, open(f"{OUT}/index.json", "w"), separators=(",", ":"))
 big = sorted(idx.items(), key=lambda x: -x[1][1])[:5]
 print(f"::notice::roads: {e.n} edges · {len(idx)} tiles · {tot/1e6:.1f} MB · biggest " + ", ".join(f"{k} {v[1]/1e6:.1f}MB" for k, v in big), flush=True)
