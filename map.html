@@ -989,6 +989,8 @@ const OFFLINE_MAPS='dalil-offline-maps-v1';
 let REGIONS=[],glReady=false,regionTimer=0,layerBox='',outsideShown=false,unsavedShown=false;
 const savedRegions=new Set(),activeRegions=new Set();
 maplibregl.setWorkerUrl(abs('vendor/maplibre-gl-csp-worker.js'));
+// 28 نوفمبر: أجهزة فحص قوقل (أندرويد قديم/محاكي) — «updateTransitions of null» داخل maplibre قبل ما يكتمل الستايل. نتجاهل هالإطار بدل ما يوقف الرسم
+try{const R=maplibregl.Map.prototype._render;if(R)maplibregl.Map.prototype._render=function(...a){try{return R.apply(this,a)}catch(e){if(/updateTransitions|of null|null is not an object/.test(String(e&&e.message)))return this;throw e}}}catch(e){}
 try{maplibregl.setRTLTextPlugin(abs('vendor/mapbox-gl-rtl-text.js'),true)}catch(e){}
 const pmProtocol=new pmtiles.Protocol();
 maplibregl.addProtocol('pmtiles',pmProtocol.tile);
