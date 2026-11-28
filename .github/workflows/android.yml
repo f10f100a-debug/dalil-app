@@ -14,6 +14,10 @@ on:
         description: "بناء ملف AAB موقّع لمتجر Google Play (يحتاج السر ANDROID_KEY_PASS)"
         type: boolean
         default: false
+      fgs:
+        description: "خدمة غرفة الرحلة بالخلفية (موقع + ميكروفون) — تحتاج نموذج «أذونات الخدمة في المقدمة» في Play Console"
+        type: boolean
+        default: true
   push:
     paths:
       - ".github/workflows/android.yml"
@@ -32,6 +36,7 @@ jobs:
       VERSION_NAME: ${{ inputs.version || '1.0' }}
       VERSION_CODE: ${{ github.run_number }}
       RELEASE: ${{ inputs.release && 'yes' || 'no' }}
+      FGS: ${{ (github.event_name != 'workflow_dispatch' || inputs.fgs) && 'yes' || 'no' }}
     defaults:
       run:
         shell: bash
@@ -303,11 +308,13 @@ jobs:
           sed -i 's/^          //' $J/DalilRoomService.java
           # 1.3: خدمة غرفة الرحلة (ميكروفون + موقع) في AndroidManifest
           M=android/app/src/main/AndroidManifest.xml
-          for p in FOREGROUND_SERVICE FOREGROUND_SERVICE_MICROPHONE FOREGROUND_SERVICE_LOCATION WAKE_LOCK; do
+          # 28 نوفمبر (1.8 للمتجر): بدون الخدمة إذا fgs=false — قوقل تطلب نموذج وفيديو لأذونات الخدمة في المقدمة
+          if [ "$FGS" = yes ]; then PERMS="FOREGROUND_SERVICE FOREGROUND_SERVICE_MICROPHONE FOREGROUND_SERVICE_LOCATION WAKE_LOCK"; else PERMS="WAKE_LOCK"; echo "::notice::بدون خدمة غرفة الرحلة بالخلفية (fgs=false)"; fi
+          for p in $PERMS; do
             grep -q "android.permission.$p\"" $M || sed -i "s#<uses-permission android:name=\"android.permission.INTERNET\" />#&\n    <uses-permission android:name=\"android.permission.$p\" />#" $M
           done
-          grep -q 'DalilRoomService' $M || sed -i 's#</application>#    <service android:name=".DalilRoomService" android:exported="false" android:foregroundServiceType="microphone|location" />\n    </application>#' $M
-          grep -n 'DalilRoomService\|FOREGROUND\|WAKE_LOCK' $M
+          [ "$FGS" = yes ] && { grep -q 'DalilRoomService' $M || sed -i 's#</application>#    <service android:name=".DalilRoomService" android:exported="false" android:foregroundServiceType="microphone|location" />\n    </application>#' $M; }
+          grep -n 'DalilRoomService\|FOREGROUND\|WAKE_LOCK' $M || true
           cat > $J/MainActivity.java <<'JAVA'
           package com.alluhaybi.dalil;
 
