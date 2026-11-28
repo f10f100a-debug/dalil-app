@@ -1,4 +1,4 @@
-const SHELL_CACHE='dalil-shell-v537';
+const SHELL_CACHE='dalil-shell-v540';
 const LIVE_DATA='dalil-live-data-v1'; // 17 نوفمبر: آخر نسخة من الفياض والفقع ومطر الأسبوع (تشتغل بالبر بدون نت)
 const OFFLINE_MAPS='dalil-offline-maps-v1'; // خرائط PMTiles المحفوظة من map2.html (تُدار من الصفحة نفسها)
 const SHELL=['./','./index.html','./map.html','./map2.html','./vendor/maplibre-gl-csp.js','./vendor/maplibre-gl-csp-worker.js','./vendor/maplibre-gl.css','./vendor/pmtiles.js','./vendor/mapbox-gl-rtl-text.js','./data/maps.json','./vendor/glyphs/Noto%20Sans%20Regular/0-255.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/0-255.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/256-511.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/1536-1791.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/1792-2047.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/8192-8447.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/9472-9727.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/64256-64511.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/65024-65279.pbf','./vendor/glyphs/Noto%20Sans%20Regular/1536-1791.pbf','./vendor/glyphs/Noto%20Sans%20Regular/1792-2047.pbf','./vendor/glyphs/Noto%20Sans%20Regular/256-511.pbf','./vendor/glyphs/Noto%20Sans%20Regular/64256-64511.pbf','./vendor/glyphs/Noto%20Sans%20Regular/65024-65279.pbf','./vendor/glyphs/Noto%20Sans%20Regular/8192-8447.pbf','./vendor/glyphs/Noto%20Sans%20Regular/9472-9727.pbf','./manifest.webmanifest','./assets/icon-192.png','./data/open-places.json','./data/wadis.json','./events.js?v=30','./assets/sounds/event.m4a','./assets/sounds/rain.m4a',
@@ -128,7 +128,37 @@ async function fastOn(){if(FAST!==null&&Date.now()-FASTAT<30000)return FAST;try{
 async function fastShell(request){try{if(!(await fastOn()))return null;const c=await caches.open(SHELL_CACHE);return (await c.match(request))||(await c.match(request,{ignoreSearch:true}))||null}catch(e){return null}}
 
 const SPRING_CACHE='dalil-spring-v1';let springPuts=0;
+// 29 نوفمبر (تجربة dalil_lab_sprdb، أبو مالك: «لازم نعرف سبب تأخر الدخول»): القياس طلّع إن صندوق الربيع (13 ألف قطعة) يأخر فتح التطبيق 2.7 ث —
+//   الآيفون يجهّز فهرس كل صناديق caches وقت الفتح. IndexedDB ما يتجهز كله: نقرأ القطعة اللي نحتاجها بس. المفتاح = مسار القطعة بدون الموقع والاستعلام
+const SDB={db:null};
+function sdbOpen(){if(SDB.db)return Promise.resolve(SDB.db);return new Promise((ok,no)=>{const q=indexedDB.open('dalil-spring',1);q.onupgradeneeded=()=>{const s=q.result.createObjectStore('t');s.createIndex('at','at')};q.onsuccess=()=>{SDB.db=q.result;SDB.db.onclose=()=>{SDB.db=null};ok(SDB.db)};q.onerror=()=>no(q.error)})}
+function sdbKey(url){return url.pathname.replace('/f10f100a-debug/dalil-app/spring-data','')}
+async function sdbGet(k){const db=await sdbOpen();return new Promise((ok,no)=>{const r=db.transaction('t').objectStore('t').get(k);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>no(r.error)})}
+async function sdbPut(k,v){const db=await sdbOpen();return new Promise((ok,no)=>{const tx=db.transaction('t','readwrite');tx.objectStore('t').put(v,k);tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error)})}
+async function sdbTrim(){try{const db=await sdbOpen();const n=await new Promise(ok=>{const r=db.transaction('t').objectStore('t').count();r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(0)});if(n<=32000)return;let del=n-30000;
+  await new Promise(ok=>{const tx=db.transaction('t','readwrite');const c=tx.objectStore('t').index('at').openCursor();c.onsuccess=()=>{const cu=c.result;if(cu&&del-->0){cu.delete();cu.continue()}};tx.oncomplete=ok;tx.onerror=ok})}catch(e){}}
+const sdbResp=v=>new Response(v.b,{status:200,headers:{'content-type':v.t||'application/octet-stream','x-dalil':'sdb'}});
+let SPRDB=null,SPRDBAT=0;
+self.addEventListener('message',e=>{if(e.data&&e.data.type==='dalil-flags'){SPRDB=null;FAST=null}});
+async function sprdbOn(){if(SPRDB!==null&&Date.now()-SPRDBAT<30000)return SPRDB;try{const c=await caches.open('dalil-flags');SPRDB=!!(await c.match('/__flag/sprdb'))}catch(e){SPRDB=false}SPRDBAT=Date.now();return SPRDB}
+async function springIdb(request,url){
+  const k=sdbKey(url),q=url.search;let v=null;try{v=await sdbGet(k)}catch(e){}
+  const save=r=>{r.clone().blob().then(b=>sdbPut(k,{b,t:r.headers.get('content-type')||'',q,at:Date.now()})).then(()=>{if(++springPuts%200===0)sdbTrim()}).catch(()=>{})};
+  // القديم (لين يخلص النقل): صندوق caches — نفتحه بس إذا ما لقينا بـIndexedDB
+  const legacy=async(ign)=>{try{if(!(await caches.has(SPRING_CACHE)))return null;const c=await caches.open(SPRING_CACHE);return await c.match(request,ign?{ignoreSearch:true}:undefined)||await c.match(altSpring(url),ign?{ignoreSearch:true}:undefined)||null}catch(e){return null}};
+  if(/\/(index|sat)\.json$/.test(url.pathname)){
+    try{const r=await Promise.race([fetch(request),new Promise((_,no)=>setTimeout(()=>no(0),6000))]);if(r&&r.ok){save(r);return r}}catch(e){}
+    if(v)return sdbResp(v);const o=await legacy(true);if(o)return o;return fetch(request);
+  }
+  if(v&&v.q===q)return sdbResp(v);
+  if(!v){const h=await legacy(false);if(h)return h}
+  let r=null;try{r=await fetch(request)}catch(e){r=null}
+  if(r&&r.ok){save(r);return r}
+  if(v)return sdbResp(v);const o=await legacy(true);if(o)return o;
+  if(r)return r;throw new TypeError('offline');
+}
 async function springOffline(request,url){
+  if(await sprdbOn())return springIdb(request,url);
   const c=await caches.open(SPRING_CACHE);
   if(/\/(index|sat)\.json$/.test(url.pathname)){
     const key=url.origin+url.pathname;
