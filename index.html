@@ -1631,7 +1631,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     <section class="screen" id="screen-track">
       <div class="al-banner" id="alertBanner" hidden></div>
       <div class="track-svg-wrap">
-        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261129-14" title="خريطة المسار"></iframe>
+        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261129-15" title="خريطة المسار"></iframe>
         <svg viewBox="0 0 300 230" id="trackSvg"></svg>
       </div>
       <div class="rec-pill" id="recPill" style="display:none;"><span class="rdot"></span> جارٍ تسجيل المسار</div>
@@ -2465,7 +2465,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(++taps < 5) return; taps = 0;
       let box = document.getElementById('labBox'); if(box){ box.remove(); return; }
       box = document.createElement('div'); box.id = 'labBox'; box.style.cssText = 'margin-top:10px;text-align:right;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;line-height:1.9';
-      const LABS = [['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_trkghost', '👣 المسار السابق يبقى باهت على الخريطة وأنت تسجل مسار جديد'], ['dalil_lab_trkkeep', '🗺️ المسار المعروض يبقى بعد «بالبوصلة» وبعد فتح التطبيق (لين 12 ساعة)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_sprmap', '🌱 «الربيع على الخريطة» بدل كوبرنيكس + بدايات تأكدها الطبقة + «حولها مزرعة»'], ['dalil_lab_vhq', '🎬 فيديو الأحداث بجودة أعلى (720 بدل 480)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_car', '🚗 وضع شاشة السيارة (الشاشات العريضة بالعرض بس)'], ['dalil_lab_wkradar', '🗓️ مطر الأسبوع يخفي الرادار الحين'], ['dalil_lab_trkdom', '🔗 رابط المسار على dalilbarr.com'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
+      const LABS = [['dalil_lab_wxlay', '🌤️ ترتيب الأجواء الجديد (أيقونات الأدوات + نسبة مطر موحّدة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_trkghost', '👣 المسار السابق يبقى باهت على الخريطة وأنت تسجل مسار جديد'], ['dalil_lab_trkkeep', '🗺️ المسار المعروض يبقى بعد «بالبوصلة» وبعد فتح التطبيق (لين 12 ساعة)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_sprmap', '🌱 «الربيع على الخريطة» بدل كوبرنيكس + بدايات تأكدها الطبقة + «حولها مزرعة»'], ['dalil_lab_vhq', '🎬 فيديو الأحداث بجودة أعلى (720 بدل 480)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_car', '🚗 وضع شاشة السيارة (الشاشات العريضة بالعرض بس)'], ['dalil_lab_wkradar', '🗓️ مطر الأسبوع يخفي الرادار الحين'], ['dalil_lab_trkdom', '🔗 رابط المسار على dalilbarr.com'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
       const get = k=>{ try{ if(k === 'dalil_lab_icons') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_font') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_home'){ const v = localStorage.getItem(k); return v === '1' || (v !== '0' && Date.now() >= Date.parse('2026-11-17T17:30:00+03:00')); } return ['dalil_lab_layout', 'dalil_lab_week', 'dalil_lab_nc', 'dalil_lab_camp', 'dalil_lab_where', 'dalil_lab_coords', 'dalil_lab_style', 'dalil_lab_poi', 'dalil_lab_ruler', 'dalil_lab_rainbar', 'dalil_lab_fastgps', 'dalil_lab_pttwait', 'dalil_lab_wkheavy', 'dalil_lab_xclr', 'dalil_lab_xbig', 'dalil_lab_sprdb', 'dalil_lab_rlfit', 'dalil_lab_pinsave', 'dalil_lab_fylbl', 'dalil_lab_fydens', 'dalil_lab_plink', 'dalil_lab_shrfab', 'dalil_lab_trkshort', 'dalil_lab_mapfollow', 'dalil_lab_fynew', 'dalil_lab_fyshelf', 'dalil_lab_spring', 'dalil_lab_fydot', 'dalil_lab_r2', 'dalil_lab_sproff', 'dalil_lab_nogl', 'dalil_lab_sprunder', 'dalil_lab_wk2', 'dalil_lab_fastboot', 'dalil_lab_fyfix', 'dalil_lab_blobs', 'dalil_lab_early2', 'dalil_lab_barrback', 'dalil_lab_trim', 'dalil_lab_names5', 'dalil_lab_bigarrow', 'dalil_lab_tour', 'dalil_lab_pushctx'].includes(k) ? localStorage.getItem(k) !== '0' : k === 'dalil_lab_mapfull' && /iPhone|iPad|iPod|DalilApp\/|Android/i.test(navigator.userAgent || '') ? localStorage.getItem(k) !== '0' : localStorage.getItem(k) === '1'; }catch(e){ return false; } };
@@ -2598,7 +2598,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       const b = e.target.closest('[data-tour]'); if(!b) return; const k = b.dataset.tour; ov.remove();
       try{
         if(k === 'spring'){ const br = document.querySelector('[data-barr]'); if(br){ br.click(); setTimeout(()=>{ const f = document.querySelector('[data-barrb="fayd"]'); f && f.click(); }, 300); } else document.querySelector('.tab[data-screen="weather"]').click(); }
-        else if(k === 'rain'){ document.querySelector('.tab[data-screen="weather"]').click(); setTimeout(()=>{ const w = document.getElementById('wk2Card'); if(w && !w.hidden) w.scrollIntoView({behavior:'smooth', block:'center'}); }, 500); }
+        else if(k === 'rain'){ document.querySelector('.tab[data-screen="weather"]').click(); setTimeout(()=>{ const w = document.getElementById('wk2Card'); try{ window.__wxlShow && window.__wxlShow('wk2'); }catch(e){} if(w && !w.hidden) w.scrollIntoView({behavior:'smooth', block:'center'}); }, 500); }
         else if(k === 'room'){ document.querySelector('.tab[data-screen="compass"]').click(); setTimeout(()=>{ const r = document.querySelector('[data-h2="room"]:not([hidden])') || document.getElementById('roomBtn'); r && r.click(); }, 300); }
         else document.querySelector('.tab[data-screen="compass"]').click();
       }catch(err){}
@@ -4061,6 +4061,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       const more = wins.filter(w=>w !== main && w.lv >= 2).slice(0, 2);
       if(more.length) sum += '<br>وبعدها: ' + more.map(w=>dayWord(w.start) + ' ' + hm(w.start) + ' (' + LV_WORD[w.lv] + ')').join('، ') + '.';
     }
+    if(!wins.length && where === 'مكانك'){ window.__rainDays = {}; try{ window.__wxlPatch && window.__wxlPatch(); }catch(e){} }
     if(!wins.length) return {wins, html:'<h3>🌧️ متى المطر؟ <small class="rc-src">📅 التوقعات</small></h3><div class="rc-sum" style="margin-bottom:0">' + sum + '</div>'};
     // شريط 48 ساعة
     const now = Date.now() - 3600e3, next = hrs.filter(h=>h.t.getTime() >= now).slice(0, 48);
@@ -4069,6 +4070,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const ticks = next.filter((h, i)=>i % 12 === 0).map(h=>{ const dw = dayWord(h.t), lbl = (dw !== lastDay ? dw + ' ' : '') + hm(h.t); lastDay = dw; return '<span>' + lbl + '</span>'; }).join('');
     // الأيام السبعة
     const days = {}; for(const h of hrs){ const k = h.t.toDateString(); const d = days[k] || (days[k] = {t:h.t, lv:0, mm:0, prob:0}); d.lv = Math.max(d.lv, h.lv); d.mm += h.mm; d.prob = Math.max(d.prob, h.prob); }
+    if(where === 'مكانك'){ window.__rainDays = days; try{ window.__wxlPatch && window.__wxlPatch(); }catch(e){} }
     const dayHtml = Object.values(days).slice(0, 7).map(d=>'<div><b>' + (dayWord(d.t) === 'اليوم' || dayWord(d.t) === 'بكرة' ? dayWord(d.t) : d.t.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', {weekday:'short'})) + '</b><span class="d ' + (d.lv ? 'l' + d.lv : '') + '"></span>' + (d.lv ? iso(d.prob) + '%' : '—') + '</div>').join('');
     return {wins, html:'<h3>🌧️ متى المطر؟ <small class="rc-src">📅 التوقعات</small></h3><div class="rc-sum">' + sum + '</div><div class="rc-bars">' + bars + '</div><div class="rc-ticks">' + ticks + '</div><div class="rc-days">' + dayHtml + '</div>'};
   }
@@ -8996,7 +8998,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const lt = launchParams.get('tab');
     if(lt === 'fayd' || lt === 'fq' || lt === 'birds'){ spView = lt; showWxPane('spring'); }
     if(lt === 'wind') showWxPane('wind');
-    if(lt === 'hail'){ let n = 0; const go = ()=>{ const c = document.getElementById('hailCard'); if(c && !c.hidden) c.scrollIntoView({block:'center'}); else if(++n < 20) setTimeout(go, 400); }; setTimeout(go, 400); }
+    if(lt === 'hail'){ let n = 0; const go = ()=>{ const c = document.getElementById('hailCard'); try{ window.__wxlShow && window.__wxlShow('hail'); }catch(e){} if(c && !c.hidden) c.scrollIntoView({block:'center'}); else if(++n < 20) setTimeout(go, 400); }; setTimeout(go, 400); }
   }
   setTimeout(()=>{ try{ trkKeepRestore(); }catch(e){} }, 1500);
   // فحص خفيف لوجود صور جديدة لإظهار نقطة التنبيه على تبويب «الأجواء».
@@ -9096,6 +9098,84 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(status.state === 'granted') startGeoWatch();
     }).catch(()=>{});
   }
+})();
+</script>
+<script>
+/* 29 نوفمبر (تجربة dalil_lab_wxlay، أبو مالك: «هل هذا الترتيب مناسب؟» ← صورة ← «نعم»): ترتيب الأجواء —
+   فوق: الطقس الحين (+ «🔎 مكان ثاني») ← الرادار الحين (ينضغط يفتح الرادار) ← متى المطر؟ ← 5 أيقونات أدوات (تفتح بطاقتها تحتها)
+   ← الساعات ← الأيام ← المربعات. ونسبة المطر بالأيام والمربع = نفس «متى المطر؟» (النماذج الثلاثة) بدل نموذج واحد */
+(function(){ let on = false; try{ on = localStorage.getItem('dalil_lab_wxlay') === '1'; }catch(e){} if(!on) return;
+  const $ = id=>document.getElementById(id), iso = v=>'\u2066' + v + '\u2069', toast = m=>{ try{ window.toast ? window.toast(m) : 0; }catch(e){} };
+  const P = $('wxPane'); if(!P) return;
+  document.body.classList.add('wxlay');
+  const st = document.createElement('style'); st.textContent = `
+.wxlay .wx-top{position:relative}
+.wxlay .wxo-btn.wxl-oth{position:absolute;left:0;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:7px 11px;font-size:12.5px;border-radius:12px;color:#7A4E12;border-color:#D9CBB2}
+.wxlay #openRadarBtn{display:none!important}
+.wxlay .storm-card.wxl-rad{cursor:pointer;position:relative;padding-left:64px}
+.wxlay .storm-card.wxl-rad::after{content:'افتح ‹';position:absolute;left:12px;top:50%;transform:translateY(-50%);background:#E7EEF9;color:#2457A6;border-radius:10px;padding:5px 8px;font-size:12px;font-weight:800}
+.wxl-h{font-size:13.5px;font-weight:800;color:var(--text-dim,#6b5f50);margin:4px 4px 8px}
+.wxl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.wxl-ic{all:unset;box-sizing:border-box;cursor:pointer;background:var(--cp-card,#fff);border:1px solid var(--cp-line,#E4DED3);border-radius:16px;text-align:center;padding:10px 4px 8px;min-height:82px;position:relative}
+.wxl-ic.on{border-color:#C9964F;box-shadow:inset 0 0 0 1.5px #C9964F}
+.wxl-ic span{font-size:24px;display:block;line-height:1.2}.wxl-ic b{display:block;font-size:12.5px;margin-top:3px}.wxl-ic small{display:block;font-size:10.5px;color:var(--text-dim,#6b5f50);margin-top:1px}
+.wxl-ic i{position:absolute;top:7px;right:9px;width:9px;height:9px;border-radius:50%;background:#C2412D;display:none}.wxl-ic.alert i{display:block}
+.wxl-off{display:none!important}
+`; document.head.appendChild(st);
+  // 1) «مكان ثاني» جنب الحرارة
+  const top = P.querySelector('.wx-hero .wx-top'), wxo = $('wxoBtn'); if(top && wxo){ wxo.textContent = '🔎 مكان ثاني'; wxo.classList.add('wxl-oth'); top.appendChild(wxo); }
+  // 2) الرادار الحين ينضغط → الرادار المباشر
+  const sc = $('stormCard'), rb = $('openRadarBtn');
+  if(sc && rb){ sc.classList.add('wxl-rad'); sc.addEventListener('click', e=>{ if(e.target.closest('a,button,input,select')) return; rb.click(); }); }
+  // 3) الأدوات + الدرج
+  const rain = $('rainCard'), ask = $('rainAskCard'), al = $('alertsCard');
+  const anchor = al || ask || rain;
+  const head = document.createElement('div'); head.className = 'wxl-h'; head.textContent = 'الأدوات';
+  const grid = document.createElement('div'); grid.className = 'wxl-grid';
+  const drawer = document.createElement('div'); drawer.id = 'wxlDrawer';
+  anchor.after(head); head.after(grid); grid.after(drawer);
+  const linksT = [...P.querySelectorAll('.section-title')].find(x=>/أدوات خارجية/.test(x.textContent)), links = P.querySelector('.wx-links');
+  const linksBox = document.createElement('div'); if(linksT) linksBox.appendChild(linksT); if(links) linksBox.appendChild(links);
+  const T = [
+    {k:'adv', e:'🧭', t:'مستشار الطلعة', el:$('advCard')},
+    {k:'pray', e:'🕌', t:'أوقات الصلاة', el:$('prayerCard')},
+    {k:'hail', e:'🧊', t:'البرد', el:$('hailCard')},
+    {k:'wk2', e:'🗺️', t:'الأسبوع الجاي', el:$('wk2Card')},
+    {k:'links', e:'🔗', t:'أدوات خارجية', el:linksBox}];
+  let cur = null;
+  T.forEach(x=>{ if(!x.el) return; drawer.appendChild(x.el); x.el.classList.add('wxl-off');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'wxl-ic'; b.dataset.k = x.k; b.innerHTML = '<i></i><span>' + x.e + '</span><b>' + x.t + '</b><small></small>'; x.b = b; grid.appendChild(b);
+    b.onclick = ()=>show(cur === x.k ? null : x.k, true); });
+  function show(k, scroll){ cur = k; T.forEach(x=>{ if(!x.el) return; x.el.classList.toggle('wxl-off', x.k !== k); x.b.classList.toggle('on', x.k === k); });
+    const x = T.find(q=>q.k === k); if(!x) return;
+    if(x.el.hidden && x.k !== 'links'){ try{ toast(x.k === 'hail' ? 'ما فيه برد مرصود آخر 24 ساعة' : 'ما وصلت بياناتها للحين'); }catch(e){} }
+    else if(scroll) setTimeout(()=>{ try{ x.el.scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(e){} }, 30); }
+  window.__wxlShow = k=>show(k, false);
+  // عناوين صغيرة تحت الأيقونات + البرد القريب (300 كم) يولّع
+  function subs(){
+    const set = (k, txt, alert)=>{ const x = T.find(q=>q.k === k); if(!x || !x.b) return; const sm = x.b.querySelector('small'); if(sm.textContent !== txt) sm.textContent = txt; x.b.classList.toggle('alert', !!alert); };
+    const pn = document.querySelector('#prayerCard .pr-next'); set('pray', pn ? pn.textContent.replace(/\s+/g, ' ').trim().slice(0, 22) : '');
+    const hc = $('hailCard'); let km = null; if(hc && !hc.hidden){ const m = [...hc.textContent.matchAll(/([\d٠-٩]+)\s*كم/g)].map(a=>+String(a[1]).replace(/[٠-٩]/g, d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))); if(m.length) km = Math.min(...m); }
+    set('hail', km != null && km <= 300 ? 'قريب منك ' + km + ' كم' : 'ما فيه قريب', km != null && km <= 300);
+    const me = document.querySelector('#wk2Card .wk2-me'); set('wk2', me ? (/عالي|متوسط/.test(me.textContent) ? (me.textContent.match(/(عالي|متوسط)\s*[\d٠-٩]+٪?/) || [''])[0] : 'ما فيه إشارة') : '');
+    set('adv', 'وش رأيك أطلع؟'); set('links', 'أنواء والرادارات');
+  }
+  // 4) الساعات والأيام قبل المربعات
+  const data = $('wxData'), grid2 = $('wxGrid'); if(data && grid2){ data.appendChild(grid2); grid2.style.marginTop = '12px'; }
+  // 5) نسبة المطر موحّدة مع «متى المطر؟»
+  function patch(){ const D = window.__rainDays; if(!D) return;
+    const rows = document.querySelectorAll('#wxDays .wx-day');
+    rows.forEach((r, i)=>{ const m = r.querySelector('.m'); if(!m) return; const d = D[new Date(Date.now() + i * 864e5).toDateString()];
+      let parts = m.innerHTML.split(' · ').filter(t=>!/^مطر /.test(t.replace(/<[^>]*>|[⁦⁩]/g, '')));
+      if(d && d.lv) parts.push('مطر ' + iso(d.prob + '%'));
+      const h = parts.join(' · '); if(m.innerHTML !== h) m.innerHTML = h; });
+    const t = [...document.querySelectorAll('#wxGrid .wx-tile')].find(x=>/احتمال المطر/.test(x.querySelector('.wx-tile-h')?.textContent || ''));
+    const d0 = D[new Date().toDateString()];
+    if(t){ const v = t.querySelector('.wx-tile-v'), h = d0 && d0.lv ? iso(d0.prob + '%') : 'ما فيه'; if(v && v.innerHTML !== h) v.innerHTML = h; }
+  }
+  window.__wxlPatch = patch;
+  new MutationObserver(()=>{ try{ patch(); }catch(e){} }).observe($('wxDays'), {childList:true});
+  setInterval(()=>{ try{ subs(); patch(); }catch(e){} }, 1500); try{ subs(); patch(); }catch(e){}
 })();
 </script>
 </body>
