@@ -356,6 +356,10 @@ try:
         SPR = json.load(rr).get("s", {})
 except Exception as e: print("spring layer stats", e)
 sprn = []; sprdry = []
+# 29 نوفمبر (أبو مالك: قصيفان «ربيع متوسط» والخضرة مزرعة دائرية): تشخيص بس — وش اللي ترفعها الطبقة وحولها مزارع (≥2% خلال 1 كم) ومركزها ما شاف خضرة
+try: NEARF = json.load(open("data/fayd-crop.json")).get("near", {})
+except Exception: NEARF = {}
+PRE = {r[0]: (r[2], r[1], r[3], r[5]) for r in rows}; FCHK = []
 # 22 نوفمبر: الطبقة رفعت 269 فيضة — اللي كانت «ما بدأ» لازم يكون جاها مطر مثل باقي الفياض (فلتر 3 ملم)، وإلا ما ترتفع
 _need = [r[0] for r in rows if r[2] == 0 and str(r[0]) in SPR and r[0] not in rain]
 if _need:
@@ -375,7 +379,9 @@ for r in rows:
         r[2] = lv; r[1] = max(r[1], (0, 120, 220, 350)[lv]); r[3] = max(r[3] or 0, round(100 * sp / tot))
         if r[5] in (0, 4, 6): r[5] = 13               # 13 = من طبقة الربيع الدقيقة
         sprn.append(f"{SITES[r[0]][0]}→{lv}")
+        if NEARF.get(str(r[0]), 0) >= 2: FCHK.append({"i": r[0], "n": SITES[r[0]][0], "rg": SITES[r[0]][3] if len(SITES[r[0]]) > 3 else "", "near": NEARF.get(str(r[0])), "pre_st": PRE[r[0]][0], "pre_g": PRE[r[0]][1], "pre_gf": PRE[r[0]][2], "pre_chk": PRE[r[0]][3], "lv": lv, "spr": v})
 print(f"::notice::spring layer skipped (no rain) {len(sprdry)}: " + " · ".join(sprdry[:30]), flush=True)
+json.dump(FCHK, open("data/fayd-farmcheck.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(f"::notice::spring layer raised {len(sprn)}: " + " · ".join(sprn[:30]), flush=True)
 fieldn = 0
 if FIELD:
