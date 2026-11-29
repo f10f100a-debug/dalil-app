@@ -772,11 +772,16 @@ function brNode(E,adj,n){const l=adj.get(n);if(!l||!l.length)return null;const e
 function brCum(r){const c=[0];for(let i=1;i<r.path.length;i++)c.push(c[i-1]+distanceMeters({lat:r.path[i-1][0],lng:r.path[i-1][1]},{lat:r.path[i][0],lng:r.path[i][1]}));r.cum=c}
 // الباقي على المسار من أقرب نقطة لك (وإذا بعدت عنه أكثر من 300 م نقول لك)
 let brLeftC=null;function brLeft(){const r=barRoute;if(!r||!r.cum||!gps)return null;if(brLeftC&&brLeftC.g===gps&&brLeftC.r===r)return brLeftC.v;const v=brLeft0(r);brLeftC={g:gps,r,v};return v}
-function brLeft0(r){let bi=0,bd=Infinity;const st=Math.max(1,Math.floor(r.path.length/3000));for(let i=0;i<r.path.length;i+=st){const d=distanceMeters(gps,{lat:r.path[i][0],lng:r.path[i][1]});if(d<bd){bd=d;bi=i}}
+/* 30 نوفمبر (أبو مالك: «طلعت عنه 915 م» وهو على الخط): كنا نقيس البعد لأقرب نقطة رسم (بقفزات) — على الطرق المستقيمة النقاط متباعدة كيلو وأكثر.
+   الحين: أقرب نقطة على الخط نفسه (كل قطعة)، والباقي من مكان الإسقاط */
+function brLeft0(r){let bi=0,bd=Infinity,bt=0;const P=r.path,cl=Math.cos(gps.lat*Math.PI/180),K=111320;
+  for(let i=0;i+1<P.length;i++){const ax=(P[i][1]-gps.lng)*cl,ay=P[i][0]-gps.lat,dx=(P[i+1][1]-P[i][1])*cl,dy=P[i+1][0]-P[i][0],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L)):0,d=Math.hypot(ax+dx*t,ay+dy*t)*K;if(d<bd){bd=d;bi=i;bt=t}}
+  if(P.length===1)bd=distanceMeters(gps,{lat:P[0][0],lng:P[0][1]});
+  const along=r.cum[bi]+(bi+1<r.cum.length?(r.cum[bi+1]-r.cum[bi])*bt:0);
   // 28 نوفمبر: وأنت بعدك على الخط المتقطع من بيتك لأول طريق — هذا مو «طلعت عن المسار»
   if(r.head>30&&r.from){const p0={lat:r.path[0][0],lng:r.path[0][1]},cl=Math.cos(gps.lat*Math.PI/180),ax=(r.from.lng-gps.lng)*cl,ay=r.from.lat-gps.lat,bx=(p0.lng-gps.lng)*cl,by=p0.lat-gps.lat,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L)):0,hd=Math.hypot(ax+dx*t,ay+dy*t)*111320;
     if(hd<bd)return{left:r.cum[r.cum.length-1]+r.tail+distanceMeters(gps,p0),off:hd}}
-  return{left:r.cum[r.cum.length-1]-r.cum[bi]+r.tail,off:bd}}
+  return{left:r.cum[r.cum.length-1]-along+r.tail,off:bd}}
 // 29 نوفمبر (أبو مالك: «إذا تعديت المسار اللي رسمه ما يتغير المسار إلى بديل»): طلعت عنه أكثر من 300 م لمدة 20 ث → نرسم مسار جديد من مكانك (مرة كل 30 ث بالكثير)، وزر «🔄 مسار جديد من مكاني»
 let brOffSince=0,brRerouteAt=0;
 async function brReroute(manual){if(!BR_ON||!barRoute||brBusy||!gps||!targetPoint)return;brRerouteAt=Date.now();brBusy=true;const b=$('#brRe');if(b)b.textContent='جارٍ رسم مسار جديد…';
