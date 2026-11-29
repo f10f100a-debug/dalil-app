@@ -38,6 +38,9 @@ export default {
     if (ps) { const d = pDec(ps[1]); if (d && Math.abs(d[0]) <= 90 && Math.abs(d[1]) <= 180) return place(d[0].toFixed(5), d[1].toFixed(5), ps[1]); }
     const pm = p.match(/^\/p\/(-?\d{1,2}(?:\.\d{1,7})?),(-?\d{1,3}(?:\.\d{1,7})?)\/?$/);
     if (pm) { const la = +pm[1], lo = +pm[2]; if (Math.abs(la) <= 90 && Math.abs(lo) <= 180) return place(pm[1], pm[2]); }
+    // 30 نوفمبر (أبو مالك: «روابط مختصرة للمتجرين»): dalilbarr.com/ios و dalilbarr.com/android
+    if (/^\/(ios|iphone|apple)\/?$/i.test(p)) return Response.redirect(STORE, 302);
+    if (/^\/(android|play|google)\/?$/i.test(p)) return Response.redirect(PLAY, 302);
     if (p === "/" || p === "") return Response.redirect(/Android/i.test(req.headers.get("user-agent") || "") ? PLAY : STORE, 302);
     // دليل المستخدم (PDF على Google Drive) — نغيّر الرابط هنا فقط إذا تحدّث الدليل
     if (/^\/(guide|dalil|manual|دليل)\/?$/i.test(decodeURIComponent(p))) return Response.redirect(GUIDE, 302);
