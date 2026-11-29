@@ -1631,7 +1631,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     <section class="screen" id="screen-track">
       <div class="al-banner" id="alertBanner" hidden></div>
       <div class="track-svg-wrap">
-        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261129-16" title="خريطة المسار"></iframe>
+        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261129-17" title="خريطة المسار"></iframe>
         <svg viewBox="0 0 300 230" id="trackSvg"></svg>
       </div>
       <div class="rec-pill" id="recPill" style="display:none;"><span class="rdot"></span> جارٍ تسجيل المسار</div>
@@ -9115,10 +9115,10 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
 .wxlay #stormCard{cursor:pointer;position:relative;padding-left:64px}
 .wxlay #stormCard::after{content:'افتح ‹';position:absolute;left:12px;top:50%;transform:translateY(-50%);background:#E7EEF9;color:#2457A6;border-radius:10px;padding:5px 8px;font-size:12px;font-weight:800}
 .wxl-h{font-size:13.5px;font-weight:800;color:var(--text-dim,#6b5f50);margin:4px 4px 8px}
-.wxl-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 12px}.wxl-grid>.wxl-ic{grid-column:span 2}.wxl-grid>.wxl-ic:nth-child(4):nth-last-child(2){grid-column:2/4}
-.wxl-ic{all:unset;box-sizing:border-box;cursor:pointer;background:var(--cp-card,#fff);border:1px solid var(--cp-line,#E4DED3);border-radius:16px;text-align:center;padding:10px 4px 8px;min-height:82px;position:relative}
+.wxl-grid{display:flex;gap:6px;margin:0 0 12px}.wxl-grid>.wxl-ic{flex:1;min-width:0}
+.wxl-ic{all:unset;box-sizing:border-box;cursor:pointer;background:var(--cp-card,#fff);border:1px solid var(--cp-line,#E4DED3);border-radius:14px;text-align:center;padding:7px 2px 5px;position:relative}
 .wxl-ic.on{border-color:#C9964F;box-shadow:inset 0 0 0 1.5px #C9964F}
-.wxl-ic span{font-size:24px;display:block;line-height:1.2}.wxl-ic b{display:block;font-size:12.5px;margin-top:3px}.wxl-ic small{display:block;font-size:10.5px;color:var(--text-dim,#6b5f50);margin-top:1px}
+.wxl-ic span{font-size:21px;display:block;line-height:1.2}.wxl-ic b{display:block;font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wxl-ic small{display:none}.wxl-ic.on{background:#FBF4E8}
 .wxl-ic i{position:absolute;top:7px;right:9px;width:9px;height:9px;border-radius:50%;background:#C2412D;display:none}.wxl-ic.alert i{display:block}
 .wxl-off{display:none!important}
 `; document.head.appendChild(st);
@@ -9129,19 +9129,19 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   if(sc && rb){ sc.classList.add('wxl-rad'); sc.addEventListener('click', e=>{ if(e.target.closest('a,button,input,select')) return; rb.click(); }); }
   // 3) الأدوات + الدرج
   const rain = $('rainCard'), ask = $('rainAskCard'), al = $('alertsCard');
-  const anchor = al || ask || rain;
-  const head = document.createElement('div'); head.className = 'wxl-h'; head.textContent = 'الأدوات';
+  // 29 نوفمبر (أبو مالك: «كيف يعرف إن فيه أيقونات تحت؟»): صف أيقونات صغير تحت الحرارة مباشرة (يبان من أول شاشة) والبطاقة تنفتح تحته
+  const anchor = P.querySelector('.wx-hero');
   const grid = document.createElement('div'); grid.className = 'wxl-grid';
   const drawer = document.createElement('div'); drawer.id = 'wxlDrawer';
-  anchor.after(head); head.after(grid); grid.after(drawer);
+  anchor.after(grid); grid.after(drawer);
   const linksT = [...P.querySelectorAll('.section-title')].find(x=>/أدوات خارجية/.test(x.textContent)), links = P.querySelector('.wx-links');
   const linksBox = document.createElement('div'); if(linksT) linksBox.appendChild(linksT); if(links) linksBox.appendChild(links);
   const T = [
-    {k:'adv', e:'🧭', t:'مستشار الطلعة', el:$('advCard')},
-    {k:'pray', e:'🕌', t:'أوقات الصلاة', el:$('prayerCard')},
+    {k:'adv', e:'🧭', t:'المستشار', el:$('advCard')},
+    {k:'pray', e:'🕌', t:'الصلاة', el:$('prayerCard')},
     {k:'hail', e:'🧊', t:'البرد', el:$('hailCard')},
-    {k:'wk2', e:'🗺️', t:'الأسبوع الجاي', el:$('wk2Card')},
-    {k:'links', e:'🔗', t:'أدوات خارجية', el:linksBox}];
+    {k:'wk2', e:'🗺️', t:'بعد أسبوع', el:$('wk2Card')},
+    {k:'links', e:'🔗', t:'أدوات', el:linksBox}];
   let cur = null;
   T.forEach(x=>{ if(!x.el) return; drawer.appendChild(x.el); x.el.classList.add('wxl-off');
     const b = document.createElement('button'); b.type = 'button'; b.className = 'wxl-ic'; b.dataset.k = x.k; b.innerHTML = '<i></i><span>' + x.e + '</span><b>' + x.t + '</b><small></small>'; x.b = b; grid.appendChild(b);
