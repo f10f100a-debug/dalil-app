@@ -1012,6 +1012,7 @@ let REGIONS=[],glReady=false,regionTimer=0,layerBox='',outsideShown=false,unsave
 const savedRegions=new Set(),activeRegions=new Set();
 maplibregl.setWorkerUrl(abs('vendor/maplibre-gl-csp-worker.js'));
 // 28 نوفمبر: أجهزة فحص قوقل (أندرويد قديم/محاكي) — «updateTransitions of null» داخل maplibre قبل ما يكتمل الستايل. نتجاهل هالإطار بدل ما يوقف الرسم
+/* 29 نوفمبر (خطأ عند 5 أجهزة: null is not an object 'this.style.getLayer'): الخريطة بعد ما تنهدم/قبل ما يجهز نمطها — نرجع «ما فيه طبقة» بدل ما ينهار */try{const P=maplibregl.Map.prototype;for(const k of['getLayer','getSource','getLayoutProperty','getPaintProperty','getFilter']){const F=P[k];if(F)P[k]=function(...a){if(!this.style)return undefined;try{return F.apply(this,a)}catch(e){if(/of null|null is not an object|undefined is not an object/.test(String(e&&e.message)))return undefined;throw e}}}}catch(e){}
 try{const R=maplibregl.Map.prototype._render;if(R)maplibregl.Map.prototype._render=function(...a){try{return R.apply(this,a)}catch(e){if(/updateTransitions|of null|null is not an object|'type' of undefined|reading 'type'/.test(String(e&&e.message)))return this;throw e}}}catch(e){}
 try{maplibregl.setRTLTextPlugin(abs('vendor/mapbox-gl-rtl-text.js'),true)}catch(e){}
 const pmProtocol=new pmtiles.Protocol();
