@@ -1631,7 +1631,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     <section class="screen" id="screen-track">
       <div class="al-banner" id="alertBanner" hidden></div>
       <div class="track-svg-wrap">
-        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261129-22" title="خريطة المسار"></iframe>
+        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261129-23" title="خريطة المسار"></iframe>
         <svg viewBox="0 0 300 230" id="trackSvg"></svg>
       </div>
       <div class="rec-pill" id="recPill" style="display:none;"><span class="rdot"></span> جارٍ تسجيل المسار</div>
@@ -2746,6 +2746,9 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     installOverlay.classList.add('show');
   }
   if(isStandalone) document.getElementById('installHelpBtn').style.display = 'none';
+  // 29 نوفمبر: دليل للأندرويد نزل على Google Play — متصفح الأندرويد (مو التطبيق) يشوف زر المتجر بدل «ثبّت على الآيفون»
+  const IS_ANDROID_WEB = /Android/i.test(navigator.userAgent || '') && !document.documentElement.classList.contains('in-app') && !/DalilAndroid/.test(navigator.userAgent || '');
+  if(IS_ANDROID_WEB){ const ib = document.getElementById('installHelpBtn'); ib.textContent = '📲 حمّل دليل من Google Play'; ib.addEventListener('click', e=>{ e.stopImmediatePropagation(); location.href = 'https://play.google.com/store/apps/details?id=com.alluhaybi.dalil'; }, true); }
   document.getElementById('installHelpBtn').addEventListener('click', openInstallGuide);
   document.getElementById('closeInstallBtn').addEventListener('click', ()=>{
     installOverlay.classList.remove('show');

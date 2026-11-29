@@ -1,10 +1,11 @@
 // روابط دليل القصيرة على dalilbarr.com (Cloudflare Worker)
 //   dalilbarr.com/r/789014/0000  → صفحة دعوة غرفة الرحلة (بطاقة واتساب + زر يفتح التطبيق)
-//   dalilbarr.com                → صفحة التطبيق في App Store
+//   dalilbarr.com                → صفحة التطبيق في App Store (والأندرويد → Google Play)
 //   dalilbarr.com/t#…           → صفحة مسار مشترك (18 نوفمبر)
 //   /.well-known/apple-app-site-association → لفتح التطبيق مباشرة من 1.5 فما فوق
 const APP = "https://f10f100a-debug.github.io/dalil-app/";
 const STORE = "https://apps.apple.com/app/id6822651903";
+const PLAY = "https://play.google.com/store/apps/details?id=com.alluhaybi.dalil";   // 29 نوفمبر: دليل للأندرويد نزل على Google Play
 const GUIDE = "https://f10f100a-debug.github.io/dalil-app/guide/dalil-guide.pdf";
 const OG_IMG = APP + "assets/og-room.jpg", ICON = APP + "assets/icon-192.png";
 const AASA = {
@@ -37,7 +38,7 @@ export default {
     if (ps) { const d = pDec(ps[1]); if (d && Math.abs(d[0]) <= 90 && Math.abs(d[1]) <= 180) return place(d[0].toFixed(5), d[1].toFixed(5), ps[1]); }
     const pm = p.match(/^\/p\/(-?\d{1,2}(?:\.\d{1,7})?),(-?\d{1,3}(?:\.\d{1,7})?)\/?$/);
     if (pm) { const la = +pm[1], lo = +pm[2]; if (Math.abs(la) <= 90 && Math.abs(lo) <= 180) return place(pm[1], pm[2]); }
-    if (p === "/" || p === "") return Response.redirect(STORE, 302);
+    if (p === "/" || p === "") return Response.redirect(/Android/i.test(req.headers.get("user-agent") || "") ? PLAY : STORE, 302);
     // دليل المستخدم (PDF على Google Drive) — نغيّر الرابط هنا فقط إذا تحدّث الدليل
     if (/^\/(guide|dalil|manual|دليل)\/?$/i.test(decodeURIComponent(p))) return Response.redirect(GUIDE, 302);
     return new Response("الرابط غير صحيح", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
@@ -72,7 +73,8 @@ a.b{display:block;text-decoration:none;border-radius:16px;padding:15px;font-weig
 <div class="code">رقم الغرفة ${code}${pin ? " · الرمز " + pin : ""}</div>
 <a class="b g" href="${web}">ادخل الغرفة في تطبيق دليل</a>
 <a class="b w" href="${scheme}">عندي التطبيق وما انفتح؟ اضغط هنا</a>
-<a class="b w" href="${STORE}">ما عندي التطبيق — حمّله مجانًا</a>
+<a class="b w" id="dl" href="${STORE}">ما عندي التطبيق — حمّله مجانًا</a>
+<script>if(/Android/i.test(navigator.userAgent))document.getElementById("dl").href="${PLAY}"</script>
 <small>دليل — بوصلة البر</small>
 </main></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "max-age=300" } });
@@ -104,7 +106,8 @@ a.b{display:block;text-decoration:none;border-radius:16px;padding:15px;font-weig
 <div class="code">${lat}, ${lng}</div>
 <a class="b g" href="${scheme}">عندي دليل — افتح الموقع فيه</a>
 <a class="b w" href="${g}">افتحه في خرائط قوقل</a>
-<a class="b w" href="${STORE}">ما عندي دليل — حمّله مجانًا</a>
+<a class="b w" id="dl" href="${STORE}">ما عندي دليل — حمّله مجانًا</a>
+<script>if(/Android/i.test(navigator.userAgent))document.getElementById("dl").href="${PLAY}"</script>
 <small>دليل — بوصلة البر</small>
 </main></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "max-age=3600" } });

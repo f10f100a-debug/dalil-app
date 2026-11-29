@@ -95,7 +95,7 @@ var DalilTrk = (function(){
   // الأزرار: الآيفون يفتح التطبيق مباشرة، وغيره يفتح دليل في المتصفح ومعه المسار
   if(ios){ open.href='dalil://track#'+code; }
   else { open.href='https://f10f100a-debug.github.io/dalil-app/#'+code; open.textContent='افتح المسار في دليل'; get.hidden=android?false:true;
-    if(android){ get.href='https://f10f100a-debug.github.io/dalil-app/'; get.textContent='دليل للأندرويد — قريبًا على Google Play'; document.getElementById('note').textContent='على الأندرويد ينفتح المسار في دليل داخل المتصفح، ويشتغل نفس التطبيق.'; } }
+    if(android){ get.href='https://play.google.com/store/apps/details?id=com.alluhaybi.dalil'; get.textContent='حمّل دليل من Google Play'; document.getElementById('note').textContent='على الأندرويد ينفتح المسار في دليل داخل المتصفح، ويشتغل نفس التطبيق.'; } }
   document.getElementById('gpx').onclick=function(){
     var esc=function(t){return String(t).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]})};
     var g='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Dalil" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>'+esc(d.name)+'</name><trkseg>'+P.map(function(p){return '<trkpt lat="'+p.lat.toFixed(5)+'" lon="'+p.lng.toFixed(5)+'"></trkpt>'}).join('')+'</trkseg></trk></gpx>';
