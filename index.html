@@ -1631,7 +1631,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     <section class="screen" id="screen-track">
       <div class="al-banner" id="alertBanner" hidden></div>
       <div class="track-svg-wrap">
-        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261129-23" title="خريطة المسار"></iframe>
+        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261129-24" title="خريطة المسار"></iframe>
         <svg viewBox="0 0 300 230" id="trackSvg"></svg>
       </div>
       <div class="rec-pill" id="recPill" style="display:none;"><span class="rdot"></span> جارٍ تسجيل المسار</div>
@@ -3796,6 +3796,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       r.weak = r.kind !== 'none' && (r.dbz == null || r.dbz < 15) && !r.storm;
       r.dryAir = WND && WND.dd != null ? Math.round(WND.dd) : null;
       r.virga = r.kind !== 'none' && !r.storm && r.dbz != null && r.dbz < 25 && r.dryAir != null && r.dryAir >= 15;
+      /* 29 نوفمبر: صدى ضعيف فوقك (<25، أو <20 بدون معرفة الجفاف) ومعه برق = سحب ممطرة + برق، مو «مطر فوقك الآن» */
+      r.softLt = r.kind === 'here' && r.storm && r.dbz != null && r.dbz < 25 && (r.dbz < 20 || (r.dryAir != null && r.dryAir >= 15));
       try{ const f = document.getElementById('trackMapFrame'); if(f && f.contentWindow) f.contentWindow.postMessage({type:'DALIL_RAIN_MOTION', kmh:r.motion ? r.motion.kmh : 0, dir:r.motion ? directionWord(r.motion.brg) : ''}, location.origin); }catch(e){}
       r.time = now.time; r.pos = {lat:pos.lat, lng:pos.lng}; STORM.res = r;
     }catch(e){}
@@ -3823,7 +3825,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     // صدى 20 dBZ وأقل بدون برق = سحب ضعيفة غالبًا تتبخر (نفس حد الخريطة) — ما نسميه «مطر»
     const faint = r.dbz != null && r.dbz <= 20 && !r.storm;
     const soft = r.weak || r.virga, dryTxt = r.virga ? 'الجو جاف — غالبًا يتبخر قبل ما يوصل الأرض' : 'صدى ضعيف جدًا على الرادار — غالبًا ما ينزل منها شيء';
-    if(r.kind === 'here' && soft){ icon = '☁️'; t = (r.weak ? 'سحب ممطرة خفيفة' : 'رذاذ محتمل') + ' فوقك'; sub = dryTxt + mvTxt; cls = 'calm'; showStrip = true; }
+    if(r.softLt){ const lk = r.ltKm != null ? Math.round(r.ltKm) : null; icon = '☁️'; t = 'سحب ممطرة فوقك — ممكن ما ينزل شي'; sub = (lk != null ? '⚡ برق على بعد ' + iso(lk) + ' كم ' + directionWord(r.ltBrg) + ': ابتعد عن المرتفعات والأماكن المكشوفة، والسيارة أأمن مكان · ' : '') + (r.dryAir != null && r.dryAir >= 15 ? 'الجو جاف — غالبًا يتبخر قبل ما يوصل الأرض' : 'صدى ضعيف على الرادار') + mvTxt; cls = lk != null && lk <= 10 ? 'near' : 'calm'; showStrip = true; }
+    else if(r.kind === 'here' && soft){ icon = '☁️'; t = (r.weak ? 'سحب ممطرة خفيفة' : 'رذاذ محتمل') + ' فوقك'; sub = dryTxt + mvTxt; cls = 'calm'; showStrip = true; }
     else if(r.kind === 'here'){ icon = r.storm || r.dbz >= 45 ? '⛈️' : '🌧️'; t = what + ' فوقك الآن'; sub = (r.storm ? 'برق قريب: ابتعد عن المرتفعات والأماكن المكشوفة وادخل السيارة · ' : '') + 'انتبه للشعبان والأودية' + mvTxt; cls = 'near'; showStrip = true; }
     else if((r.kind === 'coming' || r.kind === 'nearing') && soft){ icon = '☁️'; t = (r.weak ? 'سحب ممطرة خفيفة' : 'مطر خفيف') + ' تقترب منك — ' + km + ' ' + dir; sub = dryTxt + mvTxt + ltTxt; cls = 'calm'; showStrip = r.km < 20; }
     else if(r.kind === 'coming'){ const hail = r.dbz >= 55 && r.storm; icon = hail ? '🧊' : '⛈️'; t = (hail ? 'احتمال برد يتجه نحوك' : r.storm || r.dbz >= 45 ? 'العاصفة جايتك' : 'المطر جايك') + ' — بعد ' + etaTxt(r.eta) + ' تقريبًا'; sub = what + ' على بعد ' + km + ' من جهة ' + dir + '، متجه نحوك بسرعة ' + iso(r.kmh) + ' كم/س' + ltTxt + (hail ? ' · ادخل سيارتك تحت مظلة وابتعد عن الأماكن المكشوفة' : ''); cls = r.eta <= 45 ? 'near' : 'app'; showStrip = true; }
