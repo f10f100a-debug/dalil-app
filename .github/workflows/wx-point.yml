@@ -1,0 +1,24 @@
+# أداة داخلية: توقع ساعة بساعة لنقطة (لأسئلة «متى المطر») — الناتج في فرع wx-diag
+name: Wx point
+on:
+  workflow_dispatch:
+    inputs:
+      lat: { required: true }
+      lng: { required: true }
+      days: { required: false, default: "3" }
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/wx/point_hourly.py
+        env: { LAT: "${{ inputs.lat }}", LNG: "${{ inputs.lng }}", DAYS: "${{ inputs.days }}" }
+      - name: Push to wx-diag
+        run: |
+          mv point.json /tmp/point.json
+          git config user.name dalil-bot && git config user.email bot@users.noreply.github.com
+          git fetch -q origin wx-diag && git checkout -q wx-diag || git checkout -q --orphan wx-diag
+          git rm -rqf . 2>/dev/null || true
+          cp /tmp/point.json point.json && git add point.json && git commit -qm "point ${{ inputs.lat }},${{ inputs.lng }}" && git push -q origin wx-diag
