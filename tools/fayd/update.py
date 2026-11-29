@@ -373,11 +373,15 @@ for r in rows:
     n1, n2, n3, n4, tot = v; sp = n1 + n2 + n3; md = (n2 + n3) / tot
     if n4 > sp: continue
     lv = 3 if n3 / tot >= .05 else 2 if md >= .04 else 1 if md >= .015 else 0
+    # 29 نوفمبر (قصيفان — أبو مالك: «افعل ماتراه مناسبًا»): حولها مزارع (≥2% خلال 1 كم) والطبقة نفسها شافت بكسلات مزرعة ≥ ربع الربيع المتوسط والكثيف
+    #   → الخضرة غالبًا مزرعة محورية → ما ترفعها الطبقة فوق «تحتاج تأكيد» (8) — الميدان يرجّعها تحت
+    farmish = NEARF.get(str(r[0]), 0) >= 2 and n4 > 0 and n4 >= .25 * (n2 + n3)
     if lv > r[2]:
+        if farmish: lv = min(lv, 1)
         if r[5] == 8: lv = min(lv, 1)
         if lv <= r[2]: continue
         r[2] = lv; r[1] = max(r[1], (0, 120, 220, 350)[lv]); r[3] = max(r[3] or 0, round(100 * sp / tot))
-        if r[5] in (0, 4, 6): r[5] = 13               # 13 = من طبقة الربيع الدقيقة
+        if r[5] in (0, 4, 6): r[5] = 8 if farmish else 13               # 13 = من طبقة الربيع الدقيقة · 8 = حولها مزارع (تحتاج تأكيد)
         sprn.append(f"{SITES[r[0]][0]}→{lv}")
         if NEARF.get(str(r[0]), 0) >= 2: FCHK.append({"i": r[0], "n": SITES[r[0]][0], "rg": SITES[r[0]][3] if len(SITES[r[0]]) > 3 else "", "near": NEARF.get(str(r[0])), "pre_st": PRE[r[0]][0], "pre_g": PRE[r[0]][1], "pre_gf": PRE[r[0]][2], "pre_chk": PRE[r[0]][3], "lv": lv, "spr": v})
 print(f"::notice::spring layer skipped (no rain) {len(sprdry)}: " + " · ".join(sprdry[:30]), flush=True)
