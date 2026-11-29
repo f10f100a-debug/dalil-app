@@ -338,7 +338,7 @@ function updateNavigation(){
   setText(navEta,Number.isFinite(speed)&&speed>1.5&&d>50?'الوصول ≈ '+fmtDuration(d/speed)+' بسرعتك الحالية':(h===null?'السهم حسب أعلى الخريطة':'السهم حسب اتجاه جوالك'));
   const relative=h!==null?b-h:b-rot;
   navArrow.firstElementChild.style.transform=`rotate(${relative.toFixed(1)}deg)`;
-  try{if(barRoute&&barRoute.tgt&&distanceMeters(barRoute.tgt,targetPoint)>20){barRoute=null;brAll=null;brMode='fast'}barRouteShow();brMiniSet();const lf=brLeft();if(lf){setText(navInfo,'باقي '+fmtDistance(lf.left)+' على مسار البر'+(lf.off>300?' · طلعت عنه '+fmtDistance(lf.off):''));if(Number.isFinite(speed)&&speed>1.5)setText(navEta,'الوصول ≈ '+fmtDuration(lf.left/speed)+' بسرعتك الحالية')}}catch(e){}
+  try{if(barRoute&&barRoute.tgt&&distanceMeters(barRoute.tgt,targetPoint)>20){barRoute=null;brAll=null;brMode='fast'}barRouteShow();brMiniSet();const lf=brLeft();brOffCheck(lf);if(lf){setText(navInfo,'باقي '+fmtDistance(lf.left)+' على مسار البر'+(lf.off>300?' · طلعت عنه '+fmtDistance(lf.off):''));if(Number.isFinite(speed)&&speed>1.5)setText(navEta,'الوصول ≈ '+fmtDuration(lf.left/speed)+' بسرعتك الحالية')}}catch(e){}
 }
 navCoords.onclick=async()=>{if(!targetPoint)return;const text=fmtCoords(targetPoint.lat,targetPoint.lng);try{await navigator.clipboard.writeText(text);status.textContent='تم نسخ الإحداثيات'}catch(e){status.textContent=text}};
 
@@ -777,6 +777,15 @@ function brLeft0(r){let bi=0,bd=Infinity;const st=Math.max(1,Math.floor(r.path.l
   if(r.head>30&&r.from){const p0={lat:r.path[0][0],lng:r.path[0][1]},cl=Math.cos(gps.lat*Math.PI/180),ax=(r.from.lng-gps.lng)*cl,ay=r.from.lat-gps.lat,bx=(p0.lng-gps.lng)*cl,by=p0.lat-gps.lat,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L)):0,hd=Math.hypot(ax+dx*t,ay+dy*t)*111320;
     if(hd<bd)return{left:r.cum[r.cum.length-1]+r.tail+distanceMeters(gps,p0),off:hd}}
   return{left:r.cum[r.cum.length-1]-r.cum[bi]+r.tail,off:bd}}
+// 29 نوفمبر (أبو مالك: «إذا تعديت المسار اللي رسمه ما يتغير المسار إلى بديل»): طلعت عنه أكثر من 300 م لمدة 20 ث → نرسم مسار جديد من مكانك (مرة كل 30 ث بالكثير)، وزر «🔄 مسار جديد من مكاني»
+let brOffSince=0,brRerouteAt=0;
+async function brReroute(manual){if(!BR_ON||!barRoute||brBusy||!gps||!targetPoint)return;brRerouteAt=Date.now();brBusy=true;const b=$('#brRe');if(b)b.textContent='جارٍ رسم مسار جديد…';
+  try{const x=await barRouteCompute();if(x&&!x.err){brCum(x);barRoute=x;brAll={[brMode]:x};brLeftC=null;brOffSince=0;barRouteShow();brMiniSet();render();status.textContent='🔄 رسمنا لك مسار جديد من مكانك'}else if(manual)status.textContent=(x&&x.err)||'تعذّر رسم مسار جديد'}
+  catch(e){if(manual)status.textContent='تعذّر رسم مسار جديد'}brBusy=false;if(b)b.textContent='🔄 مسار جديد من مكاني';brOffBtn(false)}
+function brOffBtn(on){let b=$('#brRe');if(!on){if(b)b.hidden=true;return}
+  if(!b){b=document.createElement('button');b.id='brRe';b.type='button';b.textContent='🔄 مسار جديد من مكاني';b.style.cssText='display:block;width:100%;margin-top:8px;border:0;border-radius:12px;padding:10px;font:inherit;font-size:15px;font-weight:800;background:#1E6FD9;color:#fff';b.onclick=e=>{e.stopPropagation();brReroute(true)};try{navCard.appendChild(b)}catch(e){return}}
+  b.hidden=false}
+function brOffCheck(lf){if(!lf){brOffSince=0;brOffBtn(false);return}if(!BR_ON||brBusy)return;const bad=gps&&gps.acc>100;if(lf.off>300&&!bad){const t=Date.now();if(!brOffSince)brOffSince=t;brOffBtn(true);if(t-brOffSince>20000&&t-brRerouteAt>30000)brReroute(false)}else{brOffSince=0;brOffBtn(false)}}
 function brMiniSet(){const m=$('#brMini');if(!m)return;m.classList.toggle('on',!!barRoute&&!navigationActive);navCard.classList.toggle('has-br',!!barRoute&&!navigationActive);if(!barRoute)return;const r=barRoute,lf=brLeft();
   const mt=$('#brMiniT'),tx='🛣️ '+((r.paved+r.dirt+r.head+r.tail)/1000).toFixed(0)+' كم · ≈ '+brFmtTime(r.sec)+'<small>'+({fast:'الأسرع',paved:'الإسفلت أولًا',short:'الأقصر'}[brMode])+' على الطرق والدروب'+(r.dirt>500?' (ترابي '+(r.dirt/1000).toFixed(0)+' كم)':'')+'</small>';if(mt.innerHTML!==tx)mt.innerHTML=tx;const ch=$('#brChips'),cx2=brChipsHtml()+brMode;if(ch.dataset.k!==cx2){ch.dataset.k=cx2;ch.innerHTML=brChipsHtml();ch.querySelectorAll('[data-brc]').forEach(b=>b.onclick=e=>{e.stopPropagation();brPick(b.dataset.brc)})}
   const bg=$('#brGo');if(bg.hidden!==navigationActive)bg.hidden=navigationActive}
