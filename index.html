@@ -1631,7 +1631,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     <section class="screen" id="screen-track">
       <div class="al-banner" id="alertBanner" hidden></div>
       <div class="track-svg-wrap">
-        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261130-2" title="خريطة المسار"></iframe>
+        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261130-3" title="خريطة المسار"></iframe>
         <svg viewBox="0 0 300 230" id="trackSvg"></svg>
       </div>
       <div class="rec-pill" id="recPill" style="display:none;"><span class="rdot"></span> جارٍ تسجيل المسار</div>
@@ -7456,7 +7456,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     let on = true; try{ on = localStorage.getItem('dalil_lab_wk2') !== '0'; }catch(e){} if(!on) return;
     let W = null, last = '';
     const el = ()=>document.getElementById('wk2Card');
-    const lv = p=>p >= 60 ? `<span class="wk2-p p3">احتمال عالي ${p}٪</span>` : p >= 35 ? `<span class="wk2-p p2">متوسط ${p}٪</span>` : `<span class="wk2-p p1">ضعيف ${p}٪</span>`;
+    const lv = p0=>{ const p = Math.min(90, p0); return lv0(p); }, lv0 = p=>p >= 60 ? `<span class="wk2-p p3">احتمال عالي ${p}٪</span>` : p >= 35 ? `<span class="wk2-p p2">متوسط ${p}٪</span>` : `<span class="wk2-p p1">ضعيف ${p}٪</span>`;
     const fd = d=>new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory', {day:'numeric', month:'long', timeZone:'Asia/Riyadh'}).format(new Date(d + 'T12:00:00+03:00'));
     function draw(){
       const c = el(); if(!c || !W) return; const pos = state.pos, key = pos ? pos.lat.toFixed(2) + ',' + pos.lng.toFixed(2) : '-'; if(key === last && !c.hidden) return; last = key;

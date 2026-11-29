@@ -1706,6 +1706,8 @@ body.wk-on #rainBar,body.wk-on #springBar,body.wk-on #radarLegend,body.wk-on #ba
 :is(html[data-theme=dark],html[data-theme=red]) .wk-row{border-color:#353027}
 .wk-one{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.wk-one::-webkit-scrollbar{display:none}.wk-one button{flex:none;min-width:44px;padding:6px 7px}.wk-one .wk-sep{flex:none;width:2px;background:#C9BBA5;border-radius:2px;margin:3px 3px}.wk-one button.wk2all{min-width:auto}
 body.wkc .wk-panel:not(.open) .wk-leg{display:none}body.wkc .wk-panel{padding:6px 9px 7px}
+/* 30 نوفمبر (أبو مالك: «مقصوص»): زر «🔭 الأسبوع كامل» بعرض كلمته */.wk-days button.wk2all{flex:0 0 auto!important;width:auto!important;min-width:max-content!important;padding:0 10px!important;white-space:nowrap}
+/* 30 نوفمبر: الخريطة المستقلة — أسماء المدن كانت تطلع فوق الساعة والبطارية: شريط بلون الخريطة خلف شريط الجوال */body:not(.embed)::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#EFE4CFee;z-index:49;pointer-events:none}:is(html[data-theme=dark],html[data-theme=red]) body:not(.embed)::before{background:#171717ee}
 .wk-days button.wk2d{background:#EEF3FB;color:#1F4F95;box-shadow:inset 0 0 0 1px #9DB7DD;font-size:10px}.wk-days button.wk2d.on{background:#2457A6;color:#fff}.wk-d2 button.wk2b{flex:1.5;font-size:10.5px}
 .wk-days button.wk2b{flex:1.7;background:#EEF3FB;color:#1F4F95;box-shadow:inset 0 0 0 1px #9DB7DD;font-weight:700}.wk-days button.wk2b.on{background:#2457A6;color:#fff}
 .wk-p{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}.wk-p.p3{background:#2457A6;color:#fff}.wk-p.p2{background:#D6E4F7;color:#1F4F95}.wk-p.p1{background:#EDF2F9;color:#5A79A8}
@@ -1716,7 +1718,7 @@ body.wkc .wk-panel:not(.open) .wk-leg{display:none}body.wkc .wk-panel{padding:6p
   // 23 نوفمبر (تجربة dalil_lab_wk2): «🔭 الأسبوع الجاي» — احتمال المطر للأيام 8–14 من 51 تشغيل للنموذج الأوروبي (ECMWF ENS)
   // احتمال للأسبوع كامل مو كمية يوم بيوم (بعد أسبوع الدقة ضعيفة) — سحابة متدرجة بدون مربعات
   let W2=null;const W2ON=(()=>{try{return localStorage.getItem('dalil_lab_wk2')!=='0'}catch(e){return true}})();   // 27 نوفمبر (أبو مالك: «عمم»): للكل
-  const pLv=p=>p>=60?'<span class="wk-p p3">احتمال عالي '+p+'٪</span>':p>=35?'<span class="wk-p p2">متوسط '+p+'٪</span>':'<span class="wk-p p1">ضعيف '+p+'٪</span>';
+  /* 30 نوفمبر (أبو مالك): «100٪» بعد أسبوع مبالغة — النماذج متفقة مو إن المطر أكيد: الحد 90٪ */const pLv=p0=>{const p=Math.min(90,p0);return pLv0(p)},pLv0=p=>p>=60?'<span class="wk-p p3">احتمال عالي '+p+'٪</span>':p>=35?'<span class="wk-p p2">متوسط '+p+'٪</span>':'<span class="wk-p p1">ضعيف '+p+'٪</span>';
   const fmtW=d=>new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Riyadh'}).format(new Date(d+'T12:00:00+03:00'));
   const fmtD=d=>new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{day:'numeric',month:'long',timeZone:'Asia/Riyadh'}).format(new Date(d+'T12:00:00+03:00'));
   // day: 7 = الأسبوع كامل، 8–14 = يوم بيوم (احتمال ذاك اليوم)
