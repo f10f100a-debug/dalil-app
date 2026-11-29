@@ -142,14 +142,17 @@ const mapGo = (p, lat, lng, zz) => p.frames().find(f => f.url().includes('map.ht
   await p.waitForSelector('#rainAskCard:not([hidden])', { timeout: 20000 }).catch(() => log('rain-ask card hidden'));
   await p.waitForSelector('#hailCard:not([hidden])', { timeout: 20000 }).catch(() => log('hail card hidden'));
   await shot(p, '03b-rain-ask', () => p.evaluate(() => { const e = document.getElementById('rainAskCard'); if (e) e.scrollIntoView({ block: 'center' }); }));
-  await shot(p, '03c-hail', () => p.evaluate(() => { const e = document.getElementById('hailCard'); if (e) e.scrollIntoView({ block: 'center' }); }));
+  await shot(p, '03c-hail', () => p.evaluate(() => { window.__wxlShow && window.__wxlShow('hail'); const e = document.getElementById('hailCard'); if (e) e.scrollIntoView({ block: 'center' }); }));
+  await p.evaluate(() => window.__wxlShow && window.__wxlShow(null));
   await shot(p, '15-weather', () => toTop(p));
   await shot(p, '15c-weather-alerts', () => p.evaluate(() => { const e = document.getElementById('alertsCard'); if (e && !e.hidden) e.scrollIntoView({ block: 'center' }); }));
   await toTop(p);
-  await shot(p, '16-prayer', () => p.evaluate(() => document.getElementById('prayerCard').scrollIntoView({ block: 'center' })));
+  await shot(p, '16-prayer', () => p.evaluate(() => { window.__wxlShow && window.__wxlShow('pray'); document.getElementById('prayerCard').scrollIntoView({ block: 'center' }); }));
+  await p.evaluate(() => window.__wxlShow && window.__wxlShow(null));
   await toTop(p);
   // مستشار الطلعة (رد حقيقي من السيرفر)
   await shot(p, '36-advisor', async () => {
+    await p.evaluate(() => window.__wxlShow && window.__wxlShow('adv'));
     await p.waitForSelector('#advCard:not([hidden])', { timeout: 20000 });
     await p.click('#advDays [data-advday="1"]'); await p.click('#advAsk');
     for (let i = 0; i < 40; i++) { await p.waitForTimeout(1000); if (await p.evaluate(() => { const o = document.getElementById('advOut'); return !!o && !o.hidden && !/يقرأ/.test(o.textContent); })) break; }   // waitForFunction ممنوع بسياسة CSP
@@ -161,6 +164,8 @@ const mapGo = (p, lat, lng, zz) => p.frames().find(f => f.url().includes('map.ht
       await tab(p, 'barr'); await p.waitForTimeout(5000);
       await shot(p, '40-where', async () => { await p.evaluate(() => { const b = document.querySelector('[data-wh-open]'); if (b) b.click(); }); await p.waitForTimeout(1500); });
       await shot(p, '18-spring', async () => { await p.click('#faydChips [data-fy="all"]').catch(() => {}); await p.waitForTimeout(800); await p.evaluate(() => document.getElementById('faydCard').scrollIntoView({ block: 'start' })); });
+      await shot(p, '48-fayd-regions', async () => { await p.click('#faydChips [data-fy="west"]').catch(() => {}); await p.waitForTimeout(1200); await p.evaluate(() => { const c = document.getElementById('faydChips'); c.scrollLeft = -9999; c.scrollIntoView({ block: 'start' }); window.scrollBy(0, -60); }); });
+      await p.click('#faydChips [data-fy="all"]').catch(() => {});
       await shot(p, '41-fayd-report', async () => { await p.click('[data-fyr="open"]'); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('fyReport').scrollIntoView({ block: 'center' })); });
       await p.click('[data-fyr="open"]').catch(() => {});
       // بقع ربيع كبيرة (27 نوفمبر) — من blobs.json
