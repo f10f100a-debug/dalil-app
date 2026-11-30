@@ -1353,7 +1353,9 @@ if(noglLab()&&/[?&]nogltest=1/.test(location.search)){window.__mapOk=1;const go=
 {const pr=glProbe();if(!pr.w2&&!pr.w1)throw new Error(glFail('probe'));}
 // الفحص نجح لكن المحرك نفسه فشل؟ نفس المعالجة (ونسجل السبب)
 addEventListener('error',e=>{if(!glReady&&/WebGL/.test(e.message||'')){const m=glFail('map',e.message);try{parent!==window&&parent.__dalilReport&&parent.__dalilReport(m,'map.html')}catch(_){}}});
-window.__mapOk=1;const gl=new maplibregl.Map({container:layer,interactive:false,attributionControl:false,fadeDuration:0,minZoom:2,maxZoom:19,center:[45,24],zoom:6,
+/* 30 نوفمبر (تجربة dalil_lab_andlite، أبو مالك: «يشتكي شخص إن التطبيق ثقيل في الأندرويد — الخرائط»): دقة رسم الخريطة بالأندرويد 2 كحد أقصى (1.5 للجوالات 4 جيجا وأقل) بدل دقة الشاشة الكاملة (3 وأكثر) */
+const ANDROID_UA=/Android/i.test(navigator.userAgent||''),ANDLITE=(()=>{try{return ANDROID_UA&&localStorage.getItem('dalil_lab_andlite')==='1'}catch(e){return false}})(),ANDPR=ANDLITE?Math.min(devicePixelRatio||1,navigator.deviceMemory&&navigator.deviceMemory<=4?1.5:2):0;
+window.__mapOk=1;const gl=new maplibregl.Map({container:layer,interactive:false,attributionControl:false,fadeDuration:0,...(ANDPR?{pixelRatio:ANDPR}:{}),minZoom:2,maxZoom:19,center:[45,24],zoom:6,
   style:{version:8,glyphs:abs('vendor/glyphs/')+'{fontstack}/{range}.pbf',
     sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19},
       sat:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:15},
@@ -1477,6 +1479,12 @@ function removeUserMaps(){const st=gl.getStyle();for(const l of st.layers)if(l.i
 window.addEventListener('storage',e=>{if(e.key==='dalil_map_layers'){try{LP=Object.assign({},LP_DEF,JSON.parse(e.newValue||'{}'))}catch(err){}applyPrefs();if(LP.ndvi&&z>9){const c=stageToLatLng(innerWidth/2,innerHeight/2);z=8;setView('free');const[wx,wy]=world(c.lat,c.lng);cx=wx+innerWidth/2-originX;cy=wy+innerHeight/2-originY;render()}}});
 window.addEventListener('storage',e=>{if(e.key==='dalil_user_maps'&&glReady){try{removeUserMaps()}catch(err){}addUserMaps()}});
 $('#lpUser').addEventListener('change',e=>{const cb=e.target.closest('[data-um]');if(!cb)return;const list=readUserMaps(),m=list.find(x=>x.id===cb.dataset.um);if(!m)return;m.on=cb.checked;try{localStorage.setItem('dalil_user_maps',JSON.stringify(list))}catch(err){}userMaps=list;setUserMapVisible(m.id,cb.checked)});
+/* 30 نوفمبر: قياس سلاسة الخريطة بالأندرويد (بدون أي معلومة شخصية) — إطارات بالثانية وقت تحريك الخريطة + ذاكرة الجوال ودقة الشاشة. مرة باليوم بالكثير */
+if(ANDROID_UA)try{let last=0,iv=[];const day=new Date().toISOString().slice(0,10);let sent=false;try{sent=localStorage.getItem('dalil_fps_sent')===day}catch(e){}
+  if(!sent)gl.on('render',()=>{const t=performance.now(),d=t-last;last=t;if(d>0&&d<250&&!document.hidden)iv.push(d);if(iv.length>=240&&!sent){sent=true;const a=iv.slice().sort((x,y)=>x-y),q=f=>a[Math.min(a.length-1,Math.floor(a.length*f))];
+    const m={s:'andfps',fps:Math.round(1000/q(.5)),p90:Math.round(q(.9)),dpr:+(devicePixelRatio||1).toFixed(2),pr:ANDPR||+(devicePixelRatio||1).toFixed(2),mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,lite:ANDLITE?1:0,w:innerWidth,ua:((navigator.userAgent.match(/Android [0-9.]+/)||[''])[0]+' '+((navigator.userAgent.match(/DalilAndroid\/[0-9.]+/)||[''])[0])).trim()};
+    try{localStorage.setItem('dalil_fps_sent',day)}catch(e){}
+    try{const b=JSON.stringify({msg:JSON.stringify(m).slice(0,300),src:'andfps',ver:'boot-diag',page:'map'});navigator.sendBeacon&&navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err',new Blob([b],{type:'text/plain'}))}catch(e){}}})}catch(e){}
 gl.on('load',async()=>{
   try{REGIONS=(await(await fetch('data/maps.json?v=2')).json()).regions||[]}catch(e){REGIONS=[]}
   await Promise.all(REGIONS.map(attachSaved));
