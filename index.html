@@ -1631,7 +1631,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     <section class="screen" id="screen-track">
       <div class="al-banner" id="alertBanner" hidden></div>
       <div class="track-svg-wrap">
-        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261130-4" title="خريطة المسار"></iframe>
+        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261130-6" title="خريطة المسار"></iframe>
         <svg viewBox="0 0 300 230" id="trackSvg"></svg>
       </div>
       <div class="rec-pill" id="recPill" style="display:none;"><span class="rdot"></span> جارٍ تسجيل المسار</div>
@@ -1955,7 +1955,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
 
       <div class="section-title">عن التطبيق</div>
       <div class="banner">
-        <div style="text-align:center; line-height:2;"><div style="font-weight:900; color:var(--sand); font-size:16px;">دليل — بوصلة البر</div><div id="aboutVer">نسخة الويب</div><div id="aboutUpd" style="font-size:12.5px; color:var(--text-dim); line-height:1.6;"></div><div style="margin-top:6px;">تصميم وتطوير: <b id="devName">أبو مالك اللهيبي</b></div><div>للتواصل: <b dir="ltr">f22f22a</b> — جميع تطبيقات التواصل الاجتماعي</div><div>البريد: <a href="mailto:dalilbarr.app@gmail.com" dir="ltr" style="color:var(--sand);font-weight:700">dalilbarr.app@gmail.com</a></div><div style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="cp-btn cp-btn-white" href="https://dalilbarr.com/guide" target="_blank" rel="noopener" style="width:auto;padding:0 14px;text-decoration:none">📘 دليل المستخدم</a><a class="cp-btn cp-btn-white" href="support.html" style="width:auto;padding:0 14px;text-decoration:none">الدعم والتواصل</a><a class="cp-btn cp-btn-white" href="privacy.html" style="width:auto;padding:0 14px;text-decoration:none">سياسة الخصوصية</a></div><div>© 2026 أبو مالك اللهيبي — جميع الحقوق محفوظة</div></div>
+        <div style="text-align:center; line-height:2;"><div style="font-weight:900; color:var(--sand); font-size:16px;">دليل — بوصلة البر</div><div id="aboutVer">نسخة الويب</div><div id="aboutUpd" style="font-size:12.5px; color:var(--text-dim); line-height:1.6;"></div><div style="margin-top:6px;">تصميم وتطوير: <b id="devName">أبو مالك اللهيبي</b></div><div>للتواصل: <b dir="ltr">f22f22a</b> — جميع تطبيقات التواصل الاجتماعي</div><div>البريد: <a href="mailto:dalilbarr.app@gmail.com" dir="ltr" style="color:var(--sand);font-weight:700">dalilbarr.app@gmail.com</a></div><div style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="cp-btn cp-btn-white" href="guide/" onclick="return window.__openGuide ? window.__openGuide() : true" style="width:auto;padding:0 14px;text-decoration:none">📘 دليل المستخدم</a><a class="cp-btn cp-btn-white" href="support.html" style="width:auto;padding:0 14px;text-decoration:none">الدعم والتواصل</a><a class="cp-btn cp-btn-white" href="privacy.html" style="width:auto;padding:0 14px;text-decoration:none">سياسة الخصوصية</a></div><div>© 2026 أبو مالك اللهيبي — جميع الحقوق محفوظة</div></div>
       </div>
     </section>
 
@@ -9228,5 +9228,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   window.__obPreview = ()=>{ dress(true); ob.style.display = 'flex'; let x = ob.querySelector('.obv-x'); if(!x){ x = document.createElement('button'); x.type = 'button'; x.className = 'obv-x'; x.textContent = '✕'; x.onclick = ()=>{ ob.style.display = 'none'; }; ob.appendChild(x); } x.style.display = 'block'; try{ ob.querySelector('video').play().catch(()=>{}); }catch(e){} };
 })();
 </script>
+<script>/* 30 نوفمبر (أبو مالك: «فتحت دليل المستخدم في دليل لا يعمل»): الدليل كان PDF 15.7 ميجا يفتح برا التطبيق (الأندرويد ينزّله تنزيل).
+الحين صفحات صور خفيفة (تنحمّل وأنت تنزل) داخل التطبيق، تتكبّر بإصبعين، وزر «← رجوع» — وPDF للتحميل من فوق */
+window.__openGuide=function(){try{location.href='guide/';return false}catch(e){return true}};</script>
 </body>
 </html>

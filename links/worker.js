@@ -6,7 +6,7 @@
 const APP = "https://f10f100a-debug.github.io/dalil-app/";
 const STORE = "https://apps.apple.com/app/id6822651903";
 const PLAY = "https://play.google.com/store/apps/details?id=com.alluhaybi.dalil";   // 29 نوفمبر: دليل للأندرويد نزل على Google Play
-const GUIDE = "https://f10f100a-debug.github.io/dalil-app/guide/dalil-guide.pdf";
+const GUIDE = "https://f10f100a-debug.github.io/dalil-app/guide/";   // 30 نوفمبر: صفحات خفيفة بدل PDF 15.7 ميجا (الـPDF من زر فوق)
 const OG_IMG = APP + "assets/og-room.jpg", ICON = APP + "assets/icon-192.png";
 const AASA = {
   applinks: { details: [{ appIDs: ["M3FNP2GR5Z.com.alluhaybi.dalil"], components: [{ "/": "/r/*" }, { "/": "/t", "comment": "مسار مشترك" }, { "/": "/t/*" }, { "/": "/p/*", "comment": "أرسل موقعي (1.11)" }, { "/": "/f/*", "comment": "رابط فيضة (محجوز)" }] }] },
