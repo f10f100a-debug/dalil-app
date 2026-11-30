@@ -1631,7 +1631,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     <section class="screen" id="screen-track">
       <div class="al-banner" id="alertBanner" hidden></div>
       <div class="track-svg-wrap">
-        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261130-8" title="خريطة المسار"></iframe>
+        <iframe class="track-map-frame" id="trackMapFrame" data-src="map.html?embed=1&amp;v=20261130-9" title="خريطة المسار"></iframe>
         <svg viewBox="0 0 300 230" id="trackSvg"></svg>
       </div>
       <div class="rec-pill" id="recPill" style="display:none;"><span class="rdot"></span> جارٍ تسجيل المسار</div>
@@ -3758,7 +3758,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
         const tp = [{t:0, d:km}];
         for(const [Gi, lag] of lags){ const q = rainNearest(Gi, clutter, pos, a.brg, 35); if(q) tp.push({t:-lag, d:q.dist/1000}); }
         const tr = distTrend(tp), appr = !!(tr && tr.fit && tr.rate >= 0.12 && tr.d0 - km >= 2), rec = !!(tr && tr.fit && tr.rate <= -0.12);
-        const nearing = ()=>{ const eta = Math.round(km / tr.rate); return eta <= 180 ? {kind:'nearing', eta, km, brg:a.brg, was:tr.d0, ago:Math.round(tr.t0)} : {kind:'far', km, brg:a.brg}; };
+        const nearing = ()=>{ const eta = Math.round(km / tr.rate); return eta <= 90 && km <= 60 ? {kind:'nearing', eta, km, brg:a.brg, was:tr.d0, ago:Math.round(tr.t0)} : {kind:'far', km, brg:a.brg, towards: eta <= 300}; };
         const vague = extra => ({kind: a.dist < 10000 ? 'close' : 'far', km, brg:a.brg, ...extra});
         const atMe = dbzAt(Gn, Gn.ux, Gn.uy, 1);
         if(atMe != null && atMe >= 15 && a.dist < 4000) r = {kind:'here'};
@@ -3770,7 +3770,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
           if(along > 0 && cross <= reach){
             // الحركة تقول «جايك» لكن المسافة تزيد فعلًا → ما نجزم
             if(rec) r = vague({irregular:true});
-            else { const eta = Math.round(along / motion.kmh * 60); r = eta <= 180 ? {kind:'coming', eta, km, brg:a.brg, kmh:motion.kmh} : {kind:'far', km, brg:a.brg}; }
+            else { const eta = Math.round(along / motion.kmh * 60); r = eta <= 90 && km <= 60 ? {kind:'coming', eta, km, brg:a.brg, kmh:motion.kmh} : {kind:'far', km, brg:a.brg, towards: eta <= 300}; }   /* 30 نوفمبر (أبو مالك: «ما فيه شيء وكاتب جايك بعد 3 س» — اتفقنا على الدقة): توقّع الرادار يصلح لساعة ونص و60 كم بس */
           }
           else if(along > 0 && cross <= 40) r = {kind:'pass', km, brg:a.brg, cross:Math.round(cross)};
           // الحركة تقول «يبتعد» لكن المسافة تنقص فعلًا → نصدّق المسافة
@@ -3834,7 +3834,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     else if(r.kind === 'pass'){ icon = '🌦️'; t = what + ' ' + km + ' — ' + dir; sub = 'يتجه ' + directionWord(r.motion.brg) + ' ' + iso(r.motion.kmh) + ' كم/س ويمر على بعد ' + iso(r.cross) + ' كم منك تقريبًا — غالبًا ما يوصلك' + ltTxt; cls = r.km < 40 ? 'app' : ''; showStrip = r.km < 40; }
     else if(r.kind === 'nearing'){ icon = r.storm || r.dbz >= 45 ? '⛈️' : '🌦️'; t = what + ' يقترب منك — ' + km + ' ' + dir; sub = 'كان على بعد ' + iso(Math.round(r.was)) + ' كم قبل ' + iso(r.ago) + ' دقيقة — قد يوصلك خلال ' + etaTxt(r.eta) + ' تقريبًا إذا استمر' + ltTxt; cls = 'app'; showStrip = true; }
     else if(r.kind === 'close' || r.kind === 'far'){
-      const how = r.away ? 'يبتعد عنك' : r.still ? 'شبه ثابت في مكانه' : r.irregular ? 'حركته غير منتظمة (سحب تتكوّن وتتلاشى) — راقب الرادار' : 'لا يتجه نحوك حاليًا';
+      const how = r.towards ? 'يتحرك ناحيتك — بعيد، نراقبه' : r.away ? 'يبتعد عنك' : r.still ? 'شبه ثابت في مكانه' : r.irregular ? 'حركته غير منتظمة (سحب تتكوّن وتتلاشى) — راقب الرادار' : 'لا يتجه نحوك حاليًا';
       if(r.kind === 'far' && faint){ icon = '☁️'; t = 'لا مطر قريب منك'; sub = 'سحب ضعيفة على بعد ' + km + ' ' + dir + ' — غالبًا ما ينزل منها مطر · ' + how + mvTxt; cls = 'calm'; }
       else if(r.kind === 'close' && faint && !soft){ icon = '☁️'; t = 'سحب ضعيفة قريبة منك — ' + km + ' ' + dir; sub = dryTxt + mvTxt; cls = 'calm'; showStrip = true; }
       else if(r.kind === 'close'){ icon = soft ? '☁️' : '🌦️'; t = what + (r.weak ? ' قريبة منك — ' : ' قريب منك — ') + km + ' ' + dir; sub = soft ? dryTxt + mvTxt : how + mvTxt + ' — انتبه للأودية والشعبان'; cls = soft ? 'calm' : 'app'; showStrip = true; }
@@ -4062,8 +4062,10 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       : '☀️ لا يُتوقع مطر على ' + where + ' خلال <b>7 أيام</b> — النماذج الثلاثة متفقة.';
     else{
       const end = new Date(main.end.getTime() + 3600e3), same = main.start.toDateString() === end.toDateString();
-      sum = 'احتمال مطر <span class="rc-lv l' + main.lv + '">' + LV_WORD[main.lv] + '</span> <b>' + dayWord(main.start) + ' من ' + hm(main.start) + ' لين ' + (same ? '' : dayWord(end) + ' ') + hm(end) + '</b>'
-        + '، كميته ' + amountWord(main.mm) + (main.mm >= 0.5 ? ' (' + iso(main.mm < 10 ? main.mm.toFixed(1) : Math.round(main.mm)) + ' ملم تقريبًا)' : '')
+      /* 30 نوفمبر (أبو مالك: «مرجّح 93٪ وما فيه شيء»): النماذج متفقة على «شي ينزل» بس الكمية أقل من ملم = رذاذ — ما نسميه «مطر مرجّح» */
+      const drz = main.mm < 1;
+      sum = (drz ? 'احتمال <span class="rc-lv l1">رذاذ أو قطرات</span> <b>' : 'احتمال مطر <span class="rc-lv l' + main.lv + '">' + LV_WORD[main.lv] + '</span> <b>') + dayWord(main.start) + ' من ' + hm(main.start) + ' لين ' + (same ? '' : dayWord(end) + ' ') + hm(end) + '</b>'
+        + (drz ? '، <b>كمية قليلة جدًا</b> (أقل من ملم) — غالبًا ما تحس فيه' : '، كميته ' + amountWord(main.mm)) + (!drz && main.mm >= 0.5 ? ' (' + iso(main.mm < 10 ? main.mm.toFixed(1) : Math.round(main.mm)) + ' ملم تقريبًا)' : '')
         + (main.hail ? '، <b>مع رعد واحتمال برد</b>' : main.thunder ? '، <b>مع رعد</b>' : '') + '.';
       const more = wins.filter(w=>w !== main && w.lv >= 2).slice(0, 2);
       if(more.length) sum += '<br>وبعدها: ' + more.map(w=>dayWord(w.start) + ' ' + hm(w.start) + ' (' + LV_WORD[w.lv] + ')').join('، ') + '.';
@@ -4076,7 +4078,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     let lastDay = '';
     const ticks = next.filter((h, i)=>i % 12 === 0).map(h=>{ const dw = dayWord(h.t), lbl = (dw !== lastDay ? dw + ' ' : '') + hm(h.t); lastDay = dw; return '<span>' + lbl + '</span>'; }).join('');
     // الأيام السبعة
-    const days = {}; for(const h of hrs){ const k = h.t.toDateString(); const d = days[k] || (days[k] = {t:h.t, lv:0, mm:0, prob:0}); d.lv = Math.max(d.lv, h.lv); d.mm += h.mm; d.prob = Math.max(d.prob, h.prob); }
+    const days = {}; for(const h of hrs){ const k = h.t.toDateString(); const d = days[k] || (days[k] = {t:h.t, lv:0, mm:0, prob:0}); d.lv = Math.max(d.lv, h.lv); d.mm += h.mm; d.prob = Math.max(d.prob, h.prob); } for(const k in days) if(days[k].mm < 1 && days[k].lv > 1) days[k].lv = 1;   /* 30 نوفمبر: يوم أقل من ملم = نقطة فاتحة */
     if(where === 'مكانك'){ window.__rainDays = days; try{ window.__wxlPatch && window.__wxlPatch(); }catch(e){} }
     const dayHtml = Object.values(days).slice(0, 7).map(d=>'<div><b>' + (dayWord(d.t) === 'اليوم' || dayWord(d.t) === 'بكرة' ? dayWord(d.t) : d.t.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', {weekday:'short'})) + '</b><span class="d ' + (d.lv ? 'l' + d.lv : '') + '"></span>' + (d.lv ? iso(d.prob) + '%' : '—') + '</div>').join('');
     return {wins, html:'<h3>🌧️ متى المطر؟ <small class="rc-src">📅 التوقعات</small></h3><div class="rc-sum">' + sum + '</div><div class="rc-bars">' + bars + '</div><div class="rc-ticks">' + ticks + '</div><div class="rc-days">' + dayHtml + '</div>'};
