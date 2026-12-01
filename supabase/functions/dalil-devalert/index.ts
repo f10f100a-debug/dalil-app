@@ -53,7 +53,12 @@ Deno.serve(async (req) => {
   // 16 نوفمبر (بطلب أبو مالك): «الخريطة ما أخذت كرت الرسم» يُتجاهل إذا كان المحاولة الأولى أو الثانية (الخريطة تعيد لحالها وتشتغل)
   //   — ينبّه بس إذا فشلت المحاولة الثالثة (try2) يعني المستخدم ما شاف خريطة فعلًا
   const recovered = (e: any) => { const s = String(e.sample || ""); return /dalil:nogl/.test(s) && /api:1/.test(s) && !/try[2-9]/.test(s); };   // api:0 = الرسم مقفل بالجوال (وضع القفل) — هذا ينبّه لأن المستخدم ما شاف خريطة
-  const pick = (errs || []).filter((e: any) => !recovered(e) && (e.is_new || Number(e.users) >= 5));
+  // 2 ديسمبر (أبو مالك: «رقم ١»): api:0 = «نمط المنع» مقفل فيه الرسم كليًا — حالة معروفة والمستخدم يشوف بطاقة الخطوات،
+  //   فما ننبّه عليها (كانت 20+ جهاز باليوم بعد زيادة المستخدمين). نعدّها بس في الملخص اليومي «نمط المنع: N جهاز»
+  const lockdown = (e: any) => { const s = String(e.sample || ""); return (/dalil:nogl/.test(s) && /api:0/.test(s)) || /^map:nostart w2:0 w1:0 /.test(s); };
+  const nLock = Math.max(0, ...(errs || []).filter(lockdown).map((e: any) => Number(e.users || 0)));
+  const errsReal = (errs || []).filter((e: any) => !lockdown(e));
+  const pick = errsReal.filter((e: any) => !recovered(e) && (e.is_new || Number(e.users) >= 5));
   const fresh = pick.filter((e: any) => !seen.has((e.is_new ? "new:" : "wide:" + day + ":") + String(e.sig).slice(0, 120)));
   if (fresh.length) {
     const e: any = fresh[0];
@@ -73,8 +78,9 @@ Deno.serve(async (req) => {
     if (hr >= 9 && !seen.has(dayKey)) {
       // 17 نوفمبر (الإجازة): ملخص يومي كامل حتى لو ما فيه رسايل — الأخطاء وأعلى ضغط على الغرف
       const { data: pk } = await sb.from("room_load").select("n,rooms").gte("at", new Date(Date.now() - 86400e3).toISOString()).order("n", { ascending: false }).limit(1);
-      const nErr = (errs || []).reduce((a: number, e: any) => a + Number(e.users || 0), 0);
-      const sum = (samples > 0 ? line : "ما فيه رسايل صوتية") + " · أعلى ضغط: " + (pk?.[0] ? pk[0].n + " متصل في " + pk[0].rooms + " غرفة" : "—") + " (الحد ~200) · أخطاء: " + (errs || []).length + " نوع عند " + nErr + " جهاز";
+      const nErr = errsReal.reduce((a: number, e: any) => a + Number(e.users || 0), 0);
+      const sum = (samples > 0 ? line : "ما فيه رسايل صوتية") + " · أعلى ضغط: " + (pk?.[0] ? pk[0].n + " متصل في " + pk[0].rooms + " غرفة" : "—") + " (الحد ~200) · أخطاء: " + errsReal.length + " نوع عند " + nErr + " جهاز"
+        + (nLock ? " · نمط المنع (خريطة مقفلة): " + nLock + " جهاز" : "");
       // 17 نوفمبر: حالة الفياض (تاريخ آخر صورة، كم فيضة خضرا) وبلاغات «ربيع عندك؟» آخر 24 ساعة
       let fy = "";
       try {
