@@ -2468,7 +2468,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(++taps < 5) return; taps = 0;
       let box = document.getElementById('labBox'); if(box){ box.remove(); return; }
       box = document.createElement('div'); box.id = 'labBox'; box.style.cssText = 'margin-top:10px;text-align:right;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;line-height:1.9';
-      const LABS = [['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_compat', '🧓 نسخة تشتغل بجوالات الأندرويد القديمة (نفس التطبيق — للتأكد إنه ما تغيّر شي)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_trkghost', '👣 المسار السابق يبقى باهت على الخريطة وأنت تسجل مسار جديد'], ['dalil_lab_trkkeep', '🗺️ المسار المعروض يبقى بعد «بالبوصلة» وبعد فتح التطبيق (لين 12 ساعة)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_sprmap', '🌱 «الربيع على الخريطة» بدل كوبرنيكس + بدايات تأكدها الطبقة + «حولها مزرعة»'], ['dalil_lab_vhq', '🎬 فيديو الأحداث بجودة أعلى (720 بدل 480)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_car', '🚗 وضع شاشة السيارة (الشاشات العريضة بالعرض بس)'], ['dalil_lab_wkradar', '🗓️ مطر الأسبوع يخفي الرادار الحين'], ['dalil_lab_trkdom', '🔗 رابط المسار على dalilbarr.com'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
+      const LABS = [['dalil_lab_sprcard', '🌱 «حالة الربيع حولك» من نفس طبقة الربيع بالخريطة (أدق وأحدث من صور ناسا)'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_compat', '🧓 نسخة تشتغل بجوالات الأندرويد القديمة (نفس التطبيق — للتأكد إنه ما تغيّر شي)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_trkghost', '👣 المسار السابق يبقى باهت على الخريطة وأنت تسجل مسار جديد'], ['dalil_lab_trkkeep', '🗺️ المسار المعروض يبقى بعد «بالبوصلة» وبعد فتح التطبيق (لين 12 ساعة)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_sprmap', '🌱 «الربيع على الخريطة» بدل كوبرنيكس + بدايات تأكدها الطبقة + «حولها مزرعة»'], ['dalil_lab_vhq', '🎬 فيديو الأحداث بجودة أعلى (720 بدل 480)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_car', '🚗 وضع شاشة السيارة (الشاشات العريضة بالعرض بس)'], ['dalil_lab_wkradar', '🗓️ مطر الأسبوع يخفي الرادار الحين'], ['dalil_lab_trkdom', '🔗 رابط المسار على dalilbarr.com'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
       const get = k=>{ try{ if(k === 'dalil_lab_icons') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_font') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_home'){ const v = localStorage.getItem(k); return v === '1' || (v !== '0' && Date.now() >= Date.parse('2026-11-17T17:30:00+03:00')); } return ['dalil_lab_layout', 'dalil_lab_week', 'dalil_lab_nc', 'dalil_lab_camp', 'dalil_lab_where', 'dalil_lab_coords', 'dalil_lab_style', 'dalil_lab_poi', 'dalil_lab_ruler', 'dalil_lab_rainbar', 'dalil_lab_fastgps', 'dalil_lab_pttwait', 'dalil_lab_wkheavy', 'dalil_lab_xclr', 'dalil_lab_xbig', 'dalil_lab_sprdb', 'dalil_lab_rlfit', 'dalil_lab_pinsave', 'dalil_lab_fylbl', 'dalil_lab_fydens', 'dalil_lab_plink', 'dalil_lab_shrfab', 'dalil_lab_trkshort', 'dalil_lab_mapfollow', 'dalil_lab_fynew', 'dalil_lab_fyshelf', 'dalil_lab_spring', 'dalil_lab_fydot', 'dalil_lab_r2', 'dalil_lab_sproff', 'dalil_lab_nogl', 'dalil_lab_sprunder', 'dalil_lab_wk2', 'dalil_lab_fastboot', 'dalil_lab_fyfix', 'dalil_lab_blobs', 'dalil_lab_early2', 'dalil_lab_barrback', 'dalil_lab_trim', 'dalil_lab_names5', 'dalil_lab_bigarrow', 'dalil_lab_tour', 'dalil_lab_pushctx'].includes(k) ? localStorage.getItem(k) !== '0' : k === 'dalil_lab_mapfull' && /iPhone|iPad|iPod|DalilApp\/|Android/i.test(navigator.userAgent || '') ? localStorage.getItem(k) !== '0' : localStorage.getItem(k) === '1'; }catch(e){ return false; } };
@@ -2481,6 +2481,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
           else if(['dalil_lab_layout', 'dalil_lab_week', 'dalil_lab_nc', 'dalil_lab_camp', 'dalil_lab_where', 'dalil_lab_coords', 'dalil_lab_style', 'dalil_lab_poi', 'dalil_lab_ruler', 'dalil_lab_rainbar', 'dalil_lab_fastgps', 'dalil_lab_pttwait', 'dalil_lab_wkheavy', 'dalil_lab_xclr', 'dalil_lab_xbig', 'dalil_lab_sprdb', 'dalil_lab_rlfit', 'dalil_lab_pinsave', 'dalil_lab_fylbl', 'dalil_lab_fydens', 'dalil_lab_plink', 'dalil_lab_shrfab', 'dalil_lab_trkshort', 'dalil_lab_mapfollow', 'dalil_lab_fynew', 'dalil_lab_fyshelf', 'dalil_lab_spring', 'dalil_lab_fydot', 'dalil_lab_r2', 'dalil_lab_sproff', 'dalil_lab_nogl', 'dalil_lab_sprunder', 'dalil_lab_wk2', 'dalil_lab_fastboot', 'dalil_lab_fyfix', 'dalil_lab_blobs', 'dalil_lab_early2', 'dalil_lab_barrback', 'dalil_lab_trim', 'dalil_lab_names5', 'dalil_lab_bigarrow', 'dalil_lab_tour', 'dalil_lab_pushctx'].includes(c.dataset.lab)) c.checked ? localStorage.removeItem(c.dataset.lab) : localStorage.setItem(c.dataset.lab, '0');   // 14 نوفمبر: الرادار بعد 30 د ومخيمك آمن ووين أطلع للكل (تنطفي بـ '0')
           else c.checked ? localStorage.setItem(c.dataset.lab, '1') : localStorage.removeItem(c.dataset.lab); }catch(e){}
         if(c.dataset.lab === 'dalil_lab_compat'){ try{ sessionStorage.removeItem('dalil_compat_hop'); }catch(e){} toast(c.checked ? '🧓 ننقلك للنسخة القديمة الصيغة — نفس التطبيق' : 'رجّعناك للنسخة العادية'); setTimeout(()=>location.replace((c.checked ? 'index-compat.html' : './') + location.search + location.hash), 900); }
+        else if(c.dataset.lab === 'dalil_lab_sprcard'){ toast(c.checked ? '🌱 شغّلنا التجربة — افتح صفحة البر' : 'رجّعنا صور ناسا'); }
         else if(c.dataset.lab === 'dalil_lab_orientfix'){ toast(c.checked ? '🧭 شغّلنا التجربة — افتح الخريطة' : 'رجّعنا الطريقة القديمة'); const f = document.getElementById('trackMapFrame'); if(f && f.src) f.src = f.src; }
         else if(c.dataset.lab === 'dalil_lab_andlite' || c.dataset.lab === 'dalil_lab_spring' || c.dataset.lab === 'dalil_lab_fydot' || c.dataset.lab === 'dalil_lab_sprmap' || c.dataset.lab === 'dalil_lab_sprunder' || c.dataset.lab === 'dalil_lab_fastboot' || c.dataset.lab === 'dalil_lab_fyfix' || c.dataset.lab === 'dalil_lab_blobs' || c.dataset.lab === 'dalil_lab_barrback' || c.dataset.lab === 'dalil_lab_early2' || c.dataset.lab === 'dalil_lab_trim' || c.dataset.lab === 'dalil_lab_names5' || c.dataset.lab === 'dalil_lab_bigarrow' || c.dataset.lab === 'dalil_lab_tour' || c.dataset.lab === 'dalil_lab_pushctx' || c.dataset.lab === 'dalil_lab_barroute' || c.dataset.lab === 'dalil_lab_trkkeep' || c.dataset.lab === 'dalil_lab_trkghost' || c.dataset.lab === 'dalil_lab_xbig' || c.dataset.lab === 'dalil_lab_wk2' || c.dataset.lab === 'dalil_lab_car' || c.dataset.lab === 'dalil_lab_fyreg' || c.dataset.lab === 'dalil_lab_fyempty' || c.dataset.lab === 'dalil_lab_fyshelf' || c.dataset.lab === 'dalil_lab_fynew' || c.dataset.lab === 'dalil_lab_trkshort' || c.dataset.lab === 'dalil_lab_mapfollow' || c.dataset.lab === 'dalil_lab_shrfab' || c.dataset.lab === 'dalil_lab_plink' || c.dataset.lab === 'dalil_lab_fydens' || c.dataset.lab === 'dalil_lab_fylbl' || c.dataset.lab === 'dalil_lab_pinsave' || c.dataset.lab === 'dalil_lab_rlfit' || c.dataset.lab === 'dalil_lab_wkheavy' || c.dataset.lab === 'dalil_lab_xclr' || c.dataset.lab === 'dalil_lab_wkradar' || c.dataset.lab === 'dalil_lab_trkdom' || c.dataset.lab === 'dalil_lab_font' || c.dataset.lab === 'dalil_lab_icons' || c.dataset.lab === 'dalil_lab_home' || c.dataset.lab === 'dalil_lab_rainbar' || c.dataset.lab === 'dalil_lab_sproff' || c.dataset.lab === 'dalil_lab_fyconf' || c.dataset.lab === 'dalil_lab_vhq' || c.dataset.lab === 'dalil_lab_r2' || c.dataset.lab === 'dalil_lab_pttwait' || c.dataset.lab === 'dalil_lab_tiltcmp' || c.dataset.lab === 'dalil_lab_owner' || c.dataset.lab === 'dalil_lab_ruler' || c.dataset.lab === 'dalil_lab_style' || c.dataset.lab === 'dalil_lab_poi' || c.dataset.lab === 'dalil_lab_coords' || c.dataset.lab === 'dalil_lab_fastgps' || c.dataset.lab === 'dalil_lab_layout' || c.dataset.lab === 'dalil_lab_mapfull' || c.dataset.lab === 'dalil_lab_camp' || c.dataset.lab === 'dalil_lab_where'){ toast(c.checked ? 'شغّلنا التجربة — يعيد فتح التطبيق' : 'رجّعنا الشكل الأصلي'); setTimeout(()=>location.reload(), 900); }
         else{ toast(c.dataset.lab === 'dalil_lab_nc' ? (c.checked ? '🔮 شغّلنا الرادار بعد 30 د — افتح الرادار في الخريطة' : 'أُطفئ تنبؤ الرادار') : c.checked ? '🧪 شغّلنا مطر الأسبوع — تلقاه في الخريطة' : 'أُطفئ مطر الأسبوع'); const f = document.getElementById('trackMapFrame'); if(f && f.src) f.src = f.src; }
@@ -7196,6 +7197,43 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const ctx = cv.getContext('2d', {willReadFrequently:true}); ctx.drawImage(bm, 0, 0, 256, 256);
     return ctx;
   }
+  // 4 ديسمبر (تجربة dalil_lab_sprcard، أبو مالك: «ليش جرداء مع إن فيه بداية ربيع وربيع متوسط؟»): بطاقة «حالة الربيع حولك» من نفس طبقة الربيع
+  //   اللي بالخريطة (صور القمر الأوروبي ~20 م، تصنيفنا) بدل صور ناسا (250 م–1 كم، متوسط 8 أيام) — دائرة 3 كم حولك.
+  //   القطع (0.25°) موجودة بس للأماكن اللي فيها شي؛ القطعة الناقصة = ما فيها ربيع. ولو ولا قطعة حولك → نرجع لناسا مثل قبل
+  function sprCardLab(){ try{ return localStorage.getItem('dalil_lab_sprcard') === '1'; }catch(e){ return false; } }
+  async function springLayerAround(lat, lng){
+    const tf = (u, json)=>Promise.race([fetch(u).then(r=>r.ok ? (json ? r.json() : r.blob()) : null).catch(()=>null), new Promise(ok=>setTimeout(()=>ok(null), 12000))]);
+    const h = Math.floor(Date.now() / 36e5), KM = 3, rLat = KM / 111.32, rLng = rLat / Math.cos(lat * Math.PI / 180);
+    for(const B of ['https://spring.dalilbarr.com/', 'data/spring/']){
+      const ix = await tf(B + 'index.json?h=' + h, true); if(!ix || !Array.isArray(ix.chunks) || !ix.res) continue;
+      const res = ix.res, ch = ix.ch || 0.25, key = (a, b)=>a.toFixed(2) + '_' + b.toFixed(2), have = {};
+      ix.chunks.forEach(c=>{ have[key(c[0], c[1])] = c; });
+      const pal = Object.keys(ix.pal || {}).map(k=>[Number(k), ix.pal[k]]);
+      const cls = (R, G, Bl, A)=>{ if(!A) return 0; for(const [k, q] of pal){ if(Math.abs(q[0] - R) < 6 && Math.abs(q[1] - G) < 6 && Math.abs(q[2] - Bl) < 6) return k; } return 0; };
+      const cnt = [0, 0, 0, 0, 0]; let n = 0, found = 0, failed = false;
+      for(let la = Math.floor((lat - rLat) / ch) * ch; la < lat + rLat; la += ch){
+        for(let lo = Math.floor((lng - rLng) / ch) * ch; lo < lng + rLng; lo += ch){
+          const W = Math.round(ch / res), c = have[key(la, lo)];
+          let d = null;
+          if(c){ const blob = await tf(B + key(la, lo) + '.png?v=' + encodeURIComponent(ix.gen || ix.asof), false);
+            if(!blob){ failed = true; break; }
+            try{ const bmp = await createImageBitmap(blob), cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
+              const x = cv.getContext('2d', {willReadFrequently:true}); x.drawImage(bmp, 0, 0); d = x.getImageData(0, 0, bmp.width, bmp.height).data; found++; }catch(e){ failed = true; break; } }
+          const r0 = Math.max(0, Math.floor((la + ch - (lat + rLat)) / res)), r1 = Math.min(W - 1, Math.floor((la + ch - (lat - rLat)) / res));
+          const c0 = Math.max(0, Math.floor((lng - rLng - lo) / res)), c1 = Math.min(W - 1, Math.floor((lng + rLng - lo) / res));
+          for(let r = r0; r <= r1; r++){ const dy = (la + ch - (r + 0.5) * res - lat) / rLat;
+            for(let cc = c0; cc <= c1; cc++){ const dx = (lo + (cc + 0.5) * res - lng) / rLng; if(dx * dx + dy * dy > 1) continue;
+              n++; if(d){ const i = (r * W + cc) * 4; cnt[cls(d[i], d[i + 1], d[i + 2], d[i + 3])]++; } else cnt[0]++; } }
+        }
+        if(failed) break;
+      }
+      if(failed) continue;            // ما وصلت القطع من هالمصدر — نجرب اللي بعده
+      if(!found || !n) return null;   // ولا قطعة حولك: غالبًا خارج تغطية الطبقة → ناسا
+      const P = k=>Math.round(cnt[k] / n * 1000) / 10;
+      return {sp:Math.round((cnt[1] + cnt[2] + cnt[3]) / n * 100), p1:P(1), p2:P(2), p3:P(3), sh:P(4), asof:ix.asof, km:KM};
+    }
+    return null;
+  }
   async function greenAround(lat, lng){
     const Z = 8, n = 2 ** Z, fx = (lng + 180) / 360 * n, s = Math.sin(lat * Math.PI / 180), fy = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n;
     const X = Math.floor(fx), Y = Math.floor(fy), px = Math.floor((fx - X) * 256), py = Math.floor((fy - Y) * 256);
@@ -7722,26 +7760,39 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const body = document.getElementById('springBody'), q = springPos();
     document.getElementById('springTitle').textContent = q && q.name ? 'حالة الربيع في ' + q.name.replace(/^منطقة /, 'منطقة ') : 'حالة الربيع حولك';
     if(!q){ body.innerHTML = '<div class="pl-note">فعّل الموقع حتى نعرض حالة الربيع حولك.</div>'; return; }
-    if(!force && springCache && Date.now() - springCache.at < 3 * 3600e3 && Math.abs(springCache.lat - q.lat) < 0.05 && Math.abs(springCache.lng - q.lng) < 0.05){ renderSpring(springCache); return; }
+    if(!force && springCache && springCache.lab === sprCardLab() && Date.now() - springCache.at < 3 * 3600e3 && Math.abs(springCache.lat - q.lat) < 0.05 && Math.abs(springCache.lng - q.lng) < 0.05){ renderSpring(springCache); return; }
     if(navigator.onLine === false){ body.innerHTML = '<div class="pl-note">حالة الربيع تحتاج اتصالًا بالإنترنت.</div>'; return; }
     body.innerHTML = '<div class="pl-note">جارٍ قراءة صور الأقمار الصناعية والأمطار…</div>';
-    const [g, rain] = await Promise.all([greenAround(q.lat, q.lng).catch(()=>undefined), rainLast30(q.lat, q.lng).catch(()=>undefined), loadFayd()]);
+    const [g, rain, , sl] = await Promise.all([greenAround(q.lat, q.lng).catch(()=>undefined), rainLast30(q.lat, q.lng).catch(()=>undefined), loadFayd(), sprCardLab() ? springLayerAround(q.lat, q.lng).catch(()=>null) : null]);
     let near = [];
     if(faydData && faydSites && Array.isArray(faydData.rows)){
       near = faydData.rows.map(r=>{ const s = faydSites[r[0]]; return s ? {name:s[0], km:haversine(q.lat, q.lng, s[1], s[2]) / 1000, st:r[2], pct:r[3], s2:r[4], flag:r[5] || 0} : null; })
         .filter(x=>x && x.km <= 25).sort((a, b)=>b.st - a.st || a.km - b.km).slice(0, 3);
     }
-    springCache = {at:Date.now(), lat:q.lat, lng:q.lng, live:q.live, name:q.name, g, rain, near, asof:faydData && faydData.asof};
+    springCache = {at:Date.now(), lat:q.lat, lng:q.lng, live:q.live, name:q.name, g, rain, near, asof:faydData && faydData.asof, sl, lab:sprCardLab()};
     renderSpring(springCache);
   }
   function renderSpring(c){
     const body = document.getElementById('springBody'), fmt = n=>Number(n).toLocaleString('ar-SA-u-nu-latn');
-    const g = c.g, rain = c.rain, near = c.near || [];
+    const sl = sprCardLab() ? c.sl : null, rain = c.rain, near = c.near || [];
+    const g = sl ? {pct:sl.sp, strong:Math.round(sl.p2 + sl.p3), farm:0} : c.g;   // (تجربة sprcard) نفس طبقة الخريطة
     // 14 نوفمبر: الخضرة الخفيفة اللي «تحتاج تأكيد» (أقل من 10٪) ما تنحسب «أقرب خضرة» إلا إذا أكدها بلاغ ميداني
     const best = near.find(x=>x.st > 0 && (x.flag === 5 || (x.flag !== 4 && x.pct >= 10)));
     let level, note, color;
     const far = best && best.km > 10;   // أقرب خضرة بعيدة: لا نقول «بداية اخضرار» عن مكانك
-    if(far){
+    const slDate = sl && sl.asof ? ' — صورة القمر الأوروبي ' + new Date(sl.asof + 'T12:00:00Z').toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', {day:'numeric', month:'long'}) : '', pc = v=>fmt(v < 1 && v > 0 ? 1 : Math.round(v)) + '٪';
+    if(sl && sl.sp >= 8){
+      const st = sl.p3 >= 8 || sl.p2 + sl.p3 >= 30 ? 3 : sl.p2 + sl.p3 >= 12 ? 2 : 1;
+      level = st === 1 ? 'بداية اخضرار' : st === 2 ? 'ربيع متوسط' : 'ربيع جيد';
+      note = fmt(sl.sp) + '٪ حولك (' + sl.km + ' كم) أخضر: ' + [sl.p1 >= 0.5 ? pc(sl.p1) + ' بداية ربيع' : '', sl.p2 >= 0.5 ? pc(sl.p2) + ' متوسط' : '', sl.p3 >= 0.5 ? pc(sl.p3) + ' جيد' : ''].filter(Boolean).join('، ') + slDate + '.';
+      color = st === 1 ? '#EEF1DC' : st === 2 ? '#E4F0D6' : '#D7EBC7';
+    }
+    else if(sl){
+      level = sl.sh >= 20 ? 'شجيرات' : 'جرداء';
+      note = (sl.sh >= 20 ? 'حولك شجيرات (' + pc(sl.sh) + ')، والربيع الجديد قليل' : 'ما فيه نبات جديد يُذكر حولك (' + sl.km + ' كم)') + (sl.sp ? ' — ' + pc(sl.sp) + ' بس' : '') + slDate + '.';
+      color = '#F1ECE2';
+    }
+    else if(far){
       level = 'حولك ما اخضرّ';
       note = 'أقرب خضرة: ' + best.name + ' على بعد ' + Math.round(best.km) + ' كم (' + FY_ST[Math.min(4, best.st)][0] + ') — من صور القمر الأوروبي.';
       color = '#F1ECE2';
