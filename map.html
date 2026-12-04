@@ -1053,7 +1053,7 @@ window.addEventListener('resize',()=>{const tracking=view==='follow'||view==='he
 // ---------- keep controls above the navigation card ----------
 let navWasVisible=false;
 function syncNavCardSpace(){const r=navCard.getBoundingClientRect();const visible=navCard.classList.contains('show')&&r.height>0;
-  if(visible&&!navWasVisible&&dockMode()&&parent!==window){try{parent.postMessage({type:'DALIL_MAP_SHOW_BOTTOM'},location.origin)}catch(e){}}navWasVisible=visible;const tall=visible&&r.top<innerHeight*0.42;document.body.classList.toggle('navtall',tall);document.body.style.setProperty('--nav-top',visible&&!tall?Math.round(innerHeight-r.top)+'px':'0px');updateOrigin()}
+  if(visible&&!navWasVisible&&dockMode()&&parent!==window){try{parent.postMessage({type:'DALIL_MAP_SHOW_BOTTOM'},location.origin)}catch(e){}}navWasVisible=visible;const was=document.body.classList.contains('navtall'),tall=visible&&(was?r.top<innerHeight*0.5:r.top<innerHeight*0.42);if(tall!==was)document.body.classList.toggle('navtall',tall);document.body.style.setProperty('--nav-top',visible?Math.round(innerHeight-r.top)+'px':'0px');updateOrigin()}
 if('ResizeObserver'in window)new ResizeObserver(syncNavCardSpace).observe(navCard);
 window.addEventListener('resize',syncNavCardSpace);
 
