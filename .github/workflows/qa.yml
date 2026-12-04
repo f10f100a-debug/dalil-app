@@ -32,7 +32,7 @@ jobs:
         id: oldand
         continue-on-error: true
         run: |
-          mkdir -p qa-out; node tools/check-old-android.cjs index.html room.js events.js > qa-out/oldand-qa.md 2>&1 || { cat qa-out/oldand-qa.md; exit 1; }
+          mkdir -p qa-out; node tools/check-old-android.cjs index.html room.js events.js map.html > qa-out/oldand-qa.md 2>&1 || { cat qa-out/oldand-qa.md; exit 1; }
       # 4 ديسمبر: بطاقة «حالة الربيع حولك» مع شبكة مقطوعة — ما تقول «جرداء» عن مكان ما قرأته، وما تناقض القائمة
       - name: Spring card (weak network)
         id: sprcard
