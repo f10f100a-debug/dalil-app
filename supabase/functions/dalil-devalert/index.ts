@@ -15,7 +15,7 @@ const CHECKS = [
 ];
 Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-  const { data: cfg } = await sb.from("private_config").select("key,value").in("key", ["cron_key", "apns_key_p8", "apns_key_id", "dev_token", "dev_alert_seen"]);
+  const { data: cfg } = await sb.from("private_config").select("key,value").in("key", ["cron_key", "apns_key_p8", "apns_key_id", "dev_token", "dev_alert_seen", "renewals", "renew_seen"]);
   const c = Object.fromEntries((cfg || []).map((r) => [r.key, r.value]));
   if (!c.cron_key || req.headers.get("x-cron-key") !== c.cron_key) return new Response("forbidden", { status: 403 });
   if (!c.dev_token) return new Response(JSON.stringify({ ok: false, why: "no dev_token" }));
@@ -116,6 +116,46 @@ Deno.serve(async (req) => {
       out.push({ load: n, sent: res.status }); if (res.ok) { seen.add(k); changed = true; }
     }
   }
+  // 4 ديسمبر (أبو مالك: «جدولة تذكير لجميع الاشتراكات حتى لا تنتهي»): تذكير قبل 30 ثم 7 ثم يوم من انتهاء كل اشتراك.
+  //   القائمة تتعدّل من private_config.renewals (JSON) بدون نشر؛ هذي الافتراضية. المرسول ينحفظ بـ renew_seen (منفصل حتى ما ينمسح)
+  const RENEW_DEF = [
+    { k: "domain", name: "نطاق dalilbarr.com (Cloudflare)", date: "2027-10-22", url: "dash.cloudflare.com", note: "تأكد إن التجديد التلقائي شغّال والبطاقة صالحة" },
+    { k: "apple", name: "حساب مطوّر أبل (99$ سنويًا)", date: "2027-10-01", url: "developer.apple.com/account", note: "التاريخ تقديري — شوف Membership details وعدّله" },
+  ];
+  let RENEW = RENEW_DEF; try { const j = JSON.parse(c.renewals || "null"); if (Array.isArray(j) && j.length) RENEW = j; } catch { /* الافتراضية */ }
+  const rseen = new Set(String(c.renew_seen || "").split("\n").filter(Boolean)); let rchanged = false;
+  const hrR = new Date(Date.now() + 3 * 3600e3).getUTCHours();
+  if (hrR >= 9) {
+    for (const r of RENEW) {
+      const dl = Math.ceil((Date.parse(r.date + "T09:00:00+03:00") - Date.now()) / 86400e3), th = dl <= 1 ? 1 : dl <= 7 ? 7 : dl <= 30 ? 30 : 0;
+      const k = r.k + ":" + r.date + ":" + th;
+      if (!th || rseen.has(k)) continue;
+      const res = await push(dl <= 1 ? "🚨 اشتراك ينتهي " + (dl <= 0 ? "اليوم" : "بكرة") : "⏰ تذكير تجديد اشتراك",
+        r.name + " ينتهي " + r.date + " (باقي " + Math.max(dl, 0) + " يوم) — " + (r.note || "") + " · " + (r.url || ""));
+      out.push({ renew: r.k, dl, sent: res.status });
+      if (res.ok) { [30, 7, 1].filter((t) => t >= th).forEach((t) => rseen.add(r.k + ":" + r.date + ":" + t)); rchanged = true; }
+    }
+    // Supabase خطة Pro تنخصم كل شهر من البطاقة — تذكير يوم 20 من كل شهر
+    const ym = day.slice(0, 7);
+    if (Number(day.slice(8, 10)) >= 20 && !rseen.has("sb:" + ym)) {
+      const res = await push("💳 خصم Supabase الشهري قريب", "خطة Pro (~25$) تنخصم من البطاقة كل شهر — لو البطاقة منتهية أو ما فيها رصيد يتوقف سيرفر دليل كله. تأكد منها · supabase.com/dashboard/org/_/billing");
+      out.push({ renew: "supabase", sent: res.status }); if (res.ok) { rseen.add("sb:" + ym); rchanged = true; }
+    }
+    // رصيد Anthropic (مستشار الطلعة و«اسأل»): فحص يومي بطلب صغير جدًا (توكن وحدة) — إذا خلص الرصيد أو المفتاح انلغى نبّه فورًا
+    if (!rseen.has("ai:" + day)) {
+      const key = Deno.env.get("ANTHROPIC_API_KEY") || "";
+      let st = 0, body = "";
+      if (key) {
+        const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({ model: Deno.env.get("ADVISOR_MODEL") || "claude-haiku-5-5", max_tokens: 1, messages: [{ role: "user", content: "." }] }) }).catch(() => null);
+        st = r ? r.status : -1; body = r ? (await r.text().catch(() => "")).slice(0, 400) : "";
+      }
+      const bad = !key ? "المفتاح ANTHROPIC_API_KEY مو موجود" : /credit balance|billing|insufficient/i.test(body) ? "رصيد Anthropic خلص" : st === 401 || st === 403 ? "مفتاح Anthropic مرفوض (انلغى أو تغيّر)" : "";
+      if (bad) { const res = await push("⚠️ مستشار الطلعة و«اسأل» متوقفين", bad + " — اشحن الرصيد من platform.claude.com"); out.push({ ai: st, sent: res.status }); if (res.ok) { rseen.add("ai:" + day); rchanged = true; } }
+      else if (st >= 200 && st < 300) { rseen.add("ai:" + day); rchanged = true; out.push({ ai: "ok" }); }
+    }
+  }
+  if (rchanged) await sb.from("private_config").upsert({ key: "renew_seen", value: [...rseen].slice(-200).join("\n") });
   if (changed) await sb.from("private_config").upsert({ key: "dev_alert_seen", value: [...seen].slice(-60).join("\n") });
   return new Response(JSON.stringify({ ok: true, out }), { headers: { "content-type": "application/json" } });
 });
