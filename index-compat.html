@@ -8285,7 +8285,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       let tries = 0; const moveLook = ()=>{ const lb = document.getElementById('lookBtns'); if(lb && lb.parentNode !== adv){ adv.appendChild(lb); } if(++tries < 20) setTimeout(moveLook, 500); }; moveLook();
       // زر «تفعيل الأذونات» بس إذا فيه إذن ناقص
       const rp = document.getElementById('reqPermBtn'), pl = document.getElementById('permLoc'), pc = document.getElementById('permCompass');
-      const permSync = ()=>{ if(rp) rp.hidden = !!(pl && pc && /مفعّل/.test(pl.textContent) && /مفعّل/.test(pc.textContent)); };
+      const permSync = ()=>{ if(rp) rp.style.display = (pl && pc && /مفعّل/.test(pl.textContent) && /مفعّل/.test(pc.textContent)) ? 'none' : ''; };   // (4 ديسمبر) «hidden» ما يكفي: كلاس .btn يفرض display
       permSync(); [pl, pc].forEach(x=>x && new MutationObserver(permSync).observe(x, {childList:true, characterData:true, subtree:true}));
       const soc = document.getElementById('aboutSocial'); if(soc) soc.remove();   // (أبو مالك: «أكتفي بالبريد وزر الدعم والتواصل»)
       const FMT = {dd:'عشري', dms:'درجات ودقائق وثوانٍ', ddm:'درجات ودقائق'};
