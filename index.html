@@ -7203,7 +7203,9 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   //   القطع (0.25°) موجودة بس للأماكن اللي فيها شي؛ القطعة الناقصة = ما فيها ربيع. ولو ولا قطعة حولك → نرجع لناسا مثل قبل
   function sprCardLab(){ try{ return localStorage.getItem('dalil_lab_sprcard') === '1'; }catch(e){ return false; } }
   async function springLayerAround(lat, lng){
-    const tf = (u, json)=>Promise.race([fetch(u).then(r=>r.ok ? (json ? r.json() : r.blob()) : null).catch(()=>null), new Promise(ok=>setTimeout(()=>ok(null), 12000))]);
+    const tf = (u, json)=>Promise.race([fetch(u).then(r=>r.ok ? (json ? r.json() : r.blob()) : null).catch(()=>null), new Promise(ok=>setTimeout(()=>ok(null), 15000))]);
+    // 4 ديسمبر (أبو مالك: «ليش قرأ جرداء ويوم سويت تحديث رجع للصحيح؟»): أول فتحة على 4G القطع (واحدة ورا الثانية، 12 ث لكل وحدة) ما لحقت ← رجعنا لناسا «جرداء».
+    //   الحين: القطع مع بعض، والفشل يرجع {fail} (ما نقول «جرداء» عن مكان ما قرأناه)، وآخر قراءة ناجحة تنحفظ وتنعرض لين تنجح الجديدة
     const h = Math.floor(Date.now() / 36e5), KM = 3, rLat = KM / 111.32, rLng = rLat / Math.cos(lat * Math.PI / 180);
     for(const B of ['https://spring.dalilbarr.com/', 'data/spring/']){
       const ix = await tf(B + 'index.json?h=' + h, true); if(!ix || !Array.isArray(ix.chunks) || !ix.res) continue;
@@ -7212,29 +7214,34 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       const pal = Object.keys(ix.pal || {}).map(k=>[Number(k), ix.pal[k]]);
       const cls = (R, G, Bl, A)=>{ if(!A) return 0; for(const [k, q] of pal){ if(Math.abs(q[0] - R) < 6 && Math.abs(q[1] - G) < 6 && Math.abs(q[2] - Bl) < 6) return k; } return 0; };
       const cnt = [0, 0, 0, 0, 0]; let n = 0, found = 0, failed = false;
-      for(let la = Math.floor((lat - rLat) / ch) * ch; la < lat + rLat; la += ch){
-        for(let lo = Math.floor((lng - rLng) / ch) * ch; lo < lng + rLng; lo += ch){
-          const W = Math.round(ch / res), c = have[key(la, lo)];
-          let d = null;
-          if(c){ const blob = await tf(B + key(la, lo) + '.png?v=' + encodeURIComponent(ix.gen || ix.asof), false);
-            if(!blob){ failed = true; break; }
-            try{ const bmp = await createImageBitmap(blob), cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
-              const x = cv.getContext('2d', {willReadFrequently:true}); x.drawImage(bmp, 0, 0); d = x.getImageData(0, 0, bmp.width, bmp.height).data; found++; }catch(e){ failed = true; break; } }
+      const cells = [];
+      for(let la = Math.floor((lat - rLat) / ch) * ch; la < lat + rLat; la += ch) for(let lo = Math.floor((lng - rLng) / ch) * ch; lo < lng + rLng; lo += ch) cells.push([la, lo]);
+      const pix = await Promise.all(cells.map(async ([la, lo])=>{ if(!have[key(la, lo)]) return null;
+        const blob = await tf(B + key(la, lo) + '.png?v=' + encodeURIComponent(ix.gen || ix.asof), false); if(!blob) return 'x';
+        try{ const bmp = await createImageBitmap(blob), cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
+          const x = cv.getContext('2d', {willReadFrequently:true}); x.drawImage(bmp, 0, 0); return x.getImageData(0, 0, bmp.width, bmp.height).data; }catch(e){ return 'x'; } }));
+      if(pix.includes('x')) continue;   // قطعة ما وصلت — نجرب المصدر اللي بعده
+      for(let ci = 0; ci < cells.length; ci++){
+        { const [la, lo] = cells[ci], W = Math.round(ch / res), d = pix[ci]; if(d) found++;
           const r0 = Math.max(0, Math.floor((la + ch - (lat + rLat)) / res)), r1 = Math.min(W - 1, Math.floor((la + ch - (lat - rLat)) / res));
           const c0 = Math.max(0, Math.floor((lng - rLng - lo) / res)), c1 = Math.min(W - 1, Math.floor((lng + rLng - lo) / res));
           for(let r = r0; r <= r1; r++){ const dy = (la + ch - (r + 0.5) * res - lat) / rLat;
             for(let cc = c0; cc <= c1; cc++){ const dx = (lo + (cc + 0.5) * res - lng) / rLng; if(dx * dx + dy * dy > 1) continue;
               n++; if(d){ const i = (r * W + cc) * 4; cnt[cls(d[i], d[i + 1], d[i + 2], d[i + 3])]++; } else cnt[0]++; } }
         }
-        if(failed) break;
       }
       if(failed) continue;            // ما وصلت القطع من هالمصدر — نجرب اللي بعده
-      if(!found || !n) return null;   // ولا قطعة حولك: غالبًا خارج تغطية الطبقة → ناسا
+      if(!found || !n){ if(B.startsWith('http')) return null; break; }   // ولا قطعة حولك بالطبقة الحية = خارج التغطية → ناسا. النسخة اللي داخل الموقع قديمة وناقصة: ما نحكم منها
       const P = k=>Math.round(cnt[k] / n * 1000) / 10;
       const shown = v=>v >= 0.5 ? Math.round(v) : 0;   // نفس تقريب النص — حتى «55٪» = مجموع الأجزاء المكتوبة بالضبط
-      return {sp:shown(P(1)) + shown(P(2)) + shown(P(3)), p1:P(1), p2:P(2), p3:P(3), sh:P(4), asof:ix.asof, km:KM};
+      const out = {sp:shown(P(1)) + shown(P(2)) + shown(P(3)), p1:P(1), p2:P(2), p3:P(3), sh:P(4), asof:ix.asof, km:KM};
+      try{ localStorage.setItem('dalil_sprcard_last', JSON.stringify({lat, lng, at:Date.now(), r:out})); }catch(e){}
+      return out;
     }
-    return null;
+    // ما قدرنا نقرأ الطبقة: آخر قراءة ناجحة لنفس المكان (2 كم، يومين) — وإلا {fail}
+    try{ const L = JSON.parse(localStorage.getItem('dalil_sprcard_last') || 'null');
+      if(L && L.r && Date.now() - L.at < 48 * 3600e3 && haversine(lat, lng, L.lat, L.lng) < 2000) return Object.assign({}, L.r, {old:true}); }catch(e){}
+    return {fail:true};
   }
   async function greenAround(lat, lng){
     const Z = 8, n = 2 ** Z, fx = (lng + 180) / 360 * n, s = Math.sin(lat * Math.PI / 180), fy = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n;
@@ -7576,7 +7583,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
         && !greenNames.some(x=>x.name === r.name && haversine(x.lat, x.lng, r.lat, r.lng) < 5000))
       .sort((a, b)=>faydFilter === 'near' ? a.km - b.km : b.g - a.g);
     const earlyAll = early.slice(); early.splice(faydMore ? 20 : 6);
-    try{ window.__fyEarly = new Set(earlyAll.map(r=>r.i)); }catch(e){}   // (تجربة sprcard) بطاقة «حالة الربيع» تعرف البدايات الأولى — ما تقول «ما اخضرّت» عن فيضة بالقائمة «بداية ربيع»
+    try{ const was = window.__fyEarly, now = new Set(earlyAll.map(r=>r.i)); window.__fyEarly = now;
+      if(sprCardLab() && springCache && (!was || was.size !== now.size || [...now].some(i=>!was.has(i)))) renderSpring(springCache); }catch(e){}   // (تجربة sprcard) بطاقة «حالة الربيع» تعرف البدايات الأولى — ما تقول «ما اخضرّت» عن فيضة بالقائمة «بداية ربيع»
     const earlyHtml = early.length ? `<div class="fy-early"><div class="fy-early-h">🌱 بدايات أولى <span>(${early.length})</span></div><div class="fy-early-s">عشب صغير، يبان بالميدان أكثر من القمر. القمر شاف زيادة خفيفة عن قبل الموسم، وما نرسل عليها تنبيه — شفتها؟ بلّغ من فوق 🌱</div>`
       + early.map(r=>`<button type="button" class="fy-row" data-fy-i="${r.i}"><span class="fy-n">·</span><span><span class="fy-name">${fyNm(r)}</span><span class="fy-meta" style="display:block">${escapeHtml(r.region)}${r.km != null ? ' · ' + (r.dir ? r.dir.arr + ' ' : '') + (r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)) + ' كم' + (r.dir ? ' ' + r.dir.word : '') : ''}${r.d ? ' · صورة ' + fmt(r.d) : ''}${r.repLv ? ' · بلاغ قريب' : ''}</span></span><span class="fy-pill" style="background:transparent;color:#8A6A3A;border:1px solid #E2CFA8">بدايات أولى</span></button>`).join('') + '</div>' : '';
     // 20 نوفمبر (تجربة dalil_lab_fynew): خضرة جديدة خارج الفياض — الأقرب لي (150 كم) أو الكل (الأكبر مساحة). فلاتر المناطق ما تعرضها
@@ -7777,18 +7785,23 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
         .filter(x=>x && x.km <= 25).sort((a, b)=>b.st - a.st || a.km - b.km).slice(0, 3);
     }
     springCache = {at:Date.now(), lat:q.lat, lng:q.lng, live:q.live, name:q.name, g, rain, near, asof:faydData && faydData.asof, sl, lab:sprCardLab()};
+    if(sl && (sl.fail || sl.old)) springCache.at = 0;   // ما نحفظ قراءة فاشلة/قديمة 3 ساعات — الفتحة الجاية تحاول من جديد
     renderSpring(springCache);
   }
   function renderSpring(c){
     const body = document.getElementById('springBody'), fmt = n=>Number(n).toLocaleString('ar-SA-u-nu-latn');
     const sl = sprCardLab() ? c.sl : null, rain = c.rain, near = c.near || [];
-    const g = sl ? {pct:sl.sp, strong:Math.round(sl.p2 + sl.p3), farm:0} : c.g;   // (تجربة sprcard) نفس طبقة الخريطة
+    const slFail = !!(sl && sl.fail);
+    const g = slFail ? undefined : sl ? {pct:sl.sp, strong:Math.round(sl.p2 + sl.p3), farm:0} : c.g;   // (تجربة sprcard) نفس طبقة الخريطة
     // 14 نوفمبر: الخضرة الخفيفة اللي «تحتاج تأكيد» (أقل من 10٪) ما تنحسب «أقرب خضرة» إلا إذا أكدها بلاغ ميداني
     const best = near.find(x=>x.st > 0 && (x.flag === 5 || (x.flag !== 4 && x.pct >= 10)));
     let level, note, color;
     const far = best && best.km > 10;   // أقرب خضرة بعيدة: لا نقول «بداية اخضرار» عن مكانك
     const slDate = sl && sl.asof ? ' — صورة القمر الأوروبي ' + new Date(sl.asof + 'T12:00:00Z').toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', {day:'numeric', month:'long'}) : '', pc = v=>fmt(Math.round(v)) + '٪';
-    if(sl && sl.sp >= 8){
+    if(slFail){
+      level = 'جارٍ قراءة الربيع'; note = 'ما وصلت صورة طبقة الربيع (الشبكة ضعيفة) — اضغط 🔄 للمحاولة مرة ثانية.'; color = '#F1ECE2';
+    }
+    else if(sl && sl.sp >= 8){
       const st = sl.p3 >= 8 || sl.p2 + sl.p3 >= 30 ? 3 : sl.p2 + sl.p3 >= 12 ? 2 : 1;
       level = st === 1 ? 'بداية اخضرار' : st === 2 ? 'ربيع متوسط' : 'ربيع جيد';
       note = fmt(sl.sp) + '٪ حولك (' + sl.km + ' كم) أخضر: ' + [sl.p1 >= 0.5 ? pc(sl.p1) + ' بداية ربيع' : '', sl.p2 >= 0.5 ? pc(sl.p2) + ' متوسط' : '', sl.p3 >= 0.5 ? pc(sl.p3) + ' جيد' : ''].filter(Boolean).join('، ') + slDate + '.';
