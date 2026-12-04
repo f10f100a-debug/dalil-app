@@ -58,11 +58,19 @@ Deno.serve(async (req) => {
   const lockdown = (e: any) => { const s = String(e.sample || ""); return (/dalil:nogl/.test(s) && /api:0/.test(s)) || /^map:nostart w2:0 w1:0 /.test(s); };
   const nLock = Math.max(0, ...(errs || []).filter(lockdown).map((e: any) => Number(e.users || 0)));
   const errsReal = (errs || []).filter((e: any) => !lockdown(e));
-  const pick = errsReal.filter((e: any) => !recovered(e) && (e.is_new || Number(e.users) >= 5));
+  // 4 ديسمبر (أبو مالك: «نفذه»): التنبيه بالنسبة بدل العدد — المستخدمين صاروا من 200 إلى 6000 باليوم وحد «5 أجهزة» صار يرن على كل شي.
+  //   خطأ جديد: فورًا (غالبًا من تحديث) · خطأ معروف: 1٪ من أجهزة اليوم · قطع الاتصال (نت ضعيف): 5٪ (لو أكثر = غالبًا خادم طايح)
+  const day0 = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10), dayB = new Date(Date.now() + 3 * 3600e3 - 86400e3).toISOString().slice(0, 10);
+  const cnt = async (d: string) => { const { count } = await sb.from("ping_seen").select("ip_hash", { count: "exact", head: true }).eq("day", d); return Number(count || 0); };
+  const active = Math.max(await cnt(day0).catch(() => 0), await cnt(dayB).catch(() => 0));   // اليوم ناقص الصبح → نأخذ الأكبر مع أمس
+  const aborted = (e: any) => /operation was aborted|AbortError|The user aborted/i.test(String(e.sample || ""));
+  const need = (pct: number) => Math.max(5, Math.ceil(active * pct));
+  const nAbort = (errsReal.filter(aborted).reduce((a: number, e: any) => Math.max(a, Number(e.users || 0)), 0));
+  const pick = errsReal.filter((e: any) => !recovered(e) && (aborted(e) ? Number(e.users) >= need(0.05) : (e.is_new || Number(e.users) >= need(0.01))));
   const fresh = pick.filter((e: any) => !seen.has((e.is_new ? "new:" : "wide:" + day + ":") + String(e.sig).slice(0, 120)));
   if (fresh.length) {
     const e: any = fresh[0];
-    const body = (e.is_new ? "خطأ جديد" : "خطأ منتشر") + " عند " + e.users + (Number(e.users) === 1 ? " جهاز" : " أجهزة") + ": " + String(e.sample).slice(0, 110)
+    const body = (e.is_new ? "خطأ جديد" : aborted(e) ? "قطع اتصال كثير (خادم؟)" : "خطأ منتشر") + " عند " + e.users + (Number(e.users) === 1 ? " جهاز" : " أجهزة") + (active ? " (" + (Math.round(Number(e.users) / active * 1000) / 10) + "٪)" : "") + ": " + String(e.sample).slice(0, 110)
       + (fresh.length > 1 ? " (+" + (fresh.length - 1) + " غيره)" : "") + " — راجعه مع Claude";
     const res = await push("🐞 أخطاء عند المستخدمين", body);
     out.push({ errors: fresh.length, sent: res.status });
@@ -78,9 +86,10 @@ Deno.serve(async (req) => {
     if (hr >= 9 && !seen.has(dayKey)) {
       // 17 نوفمبر (الإجازة): ملخص يومي كامل حتى لو ما فيه رسايل — الأخطاء وأعلى ضغط على الغرف
       const { data: pk } = await sb.from("room_load").select("n,rooms").gte("at", new Date(Date.now() - 86400e3).toISOString()).order("n", { ascending: false }).limit(1);
-      const nErr = errsReal.reduce((a: number, e: any) => a + Number(e.users || 0), 0);
-      const sum = (samples > 0 ? line : "ما فيه رسايل صوتية") + " · أعلى ضغط: " + (pk?.[0] ? pk[0].n + " متصل في " + pk[0].rooms + " غرفة" : "—") + " (الحد ~200) · أخطاء: " + errsReal.length + " نوع عند " + nErr + " جهاز"
-        + (nLock ? " · نمط المنع (خريطة مقفلة): " + nLock + " جهاز" : "");
+      const real = errsReal.filter((e: any) => !aborted(e) && !recovered(e)), nErr = real.reduce((a: number, e: any) => a + Number(e.users || 0), 0);
+      const pctTxt = active ? (Math.round(Math.min(nErr, active) / active * 1000) / 10) + "٪ من " + active + " جهاز" : nErr + " جهاز";
+      const sum = (samples > 0 ? line : "ما فيه رسايل صوتية") + " · أعلى ضغط: " + (pk?.[0] ? pk[0].n + " متصل في " + pk[0].rooms + " غرفة" : "—") + " (الحد ~200) · أخطاء: " + pctTxt + " (" + real.length + " نوع)"
+        + (nAbort ? " · قطع اتصال (نت ضعيف): " + nAbort + " جهاز" : "") + (nLock ? " · نمط المنع (خريطة مقفلة): " + nLock + " جهاز" : "");
       // 17 نوفمبر: حالة الفياض (تاريخ آخر صورة، كم فيضة خضرا) وبلاغات «ربيع عندك؟» آخر 24 ساعة
       let fy = "";
       try {
