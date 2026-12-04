@@ -315,17 +315,90 @@ jobs:
           done
           [ "$FGS" = yes ] && { grep -q 'DalilRoomService' $M || sed -i 's#</application>#    <service android:name=".DalilRoomService" android:exported="false" android:foregroundServiceType="microphone|location" />\n    </application>#' $M; }
           grep -n 'DalilRoomService\|FOREGROUND\|WAKE_LOCK' $M || true
+          # 4 ديسمبر (أبو مالك: «رابط المسار أو الموقع يفتح على طول في التطبيق»): روابط dalilbarr.com/p /t /r و dalil://
+          # تفتح دليل مباشرة. التحقق (autoVerify) من ملف assetlinks.json على dalilbarr.com ببصمة توقيع Google Play.
+          node -e '
+            const fs=require("fs"),f=process.argv[1];let m=fs.readFileSync(f,"utf8");
+            if(!m.includes("dalilbarr.com")){
+              const add=`
+                      <intent-filter android:autoVerify="true">
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="https" />
+                          <data android:host="dalilbarr.com" />
+                          <data android:pathPrefix="/p/" />
+                          <data android:pathPrefix="/t/" />
+                          <data android:path="/t" />
+                          <data android:pathPrefix="/r/" />
+                      </intent-filter>
+                      <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="dalil" />
+                      </intent-filter>`;
+              const i=m.indexOf("android.intent.category.LAUNCHER");const j=m.indexOf("</intent-filter>",i);
+              if(i<0||j<0){console.error("::error::LAUNCHER intent-filter not found");process.exit(1)}
+              m=m.slice(0,j+16)+add+m.slice(j+16);fs.writeFileSync(f,m);
+            }' $M
+          grep -n 'MainActivity\|launchMode\|intent-filter\|android:scheme\|android:host\|pathPrefix\|android:path=' $M
+          # هل Capacitor نفسه يفتح الرابط في الصفحة؟ (للسجل فقط — نحن نمرّره لـ __dalilOpenUrl)
+          grep -n "intentUri" node_modules/@capacitor/android/capacitor/src/main/java/com/getcapacitor/Bridge.java | head -8 || true
           cat > $J/MainActivity.java <<'JAVA'
           package com.alluhaybi.dalil;
 
+          import android.content.Intent;
+          import android.net.Uri;
           import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.webkit.WebView;
           import com.getcapacitor.BridgeActivity;
+          import org.json.JSONObject;
 
           public class MainActivity extends BridgeActivity {
+              private final Handler h = new Handler(Looper.getMainLooper());
+              private String pending;
+              private int tries;
+
               @Override public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(DalilNative.class);
                   super.onCreate(savedInstanceState);
+                  take(getIntent());
               }
+
+              @Override protected void onNewIntent(Intent intent) {
+                  super.onNewIntent(intent);
+                  setIntent(intent);
+                  take(intent);
+              }
+
+              // رابط وصل للتطبيق (من الواتساب أو زر «افتح في دليل») → ننتظر الصفحة لين تجهز ونسلّمه لـ __dalilOpenUrl (نفس الآيفون)
+              private void take(Intent i) {
+                  if (i == null || !Intent.ACTION_VIEW.equals(i.getAction())) return;
+                  Uri u = i.getData();
+                  if (u == null) return;
+                  String s = u.toString();
+                  if (!(s.startsWith("dalil:") || s.startsWith("https://dalilbarr.com/"))) return;
+                  pending = s;
+                  tries = 0;
+                  h.removeCallbacks(tick);
+                  h.postDelayed(tick, 400);
+              }
+
+              private final Runnable tick = new Runnable() {
+                  @Override public void run() {
+                      if (pending == null) return;
+                      if (++tries > 90) { pending = null; return; }
+                      WebView w = getBridge() != null ? getBridge().getWebView() : null;
+                      if (w == null) { h.postDelayed(this, 500); return; }
+                      final Runnable self = this;
+                      w.evaluateJavascript("window.__dalilOpenUrl ? window.__dalilOpenUrl(" + JSONObject.quote(pending) + ") : false", r -> {
+                          if ("true".equals(r)) pending = null; else h.postDelayed(self, 500);
+                      });
+                  }
+              };
           }
           JAVA
           sed -i 's/^          //' $J/MainActivity.java

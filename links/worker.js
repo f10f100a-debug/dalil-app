@@ -3,11 +3,17 @@
 //   dalilbarr.com                → صفحة التطبيق في App Store (والأندرويد → Google Play)
 //   dalilbarr.com/t#…           → صفحة مسار مشترك (18 نوفمبر)
 //   /.well-known/apple-app-site-association → لفتح التطبيق مباشرة من 1.5 فما فوق
+//   /.well-known/assetlinks.json → نفس الشي للأندرويد (4 ديسمبر)
 const APP = "https://f10f100a-debug.github.io/dalil-app/";
 const STORE = "https://apps.apple.com/app/id6822651903";
 const PLAY = "https://play.google.com/store/apps/details?id=com.alluhaybi.dalil";   // 29 نوفمبر: دليل للأندرويد نزل على Google Play
 const GUIDE = "https://f10f100a-debug.github.io/dalil-app/guide/";   // 30 نوفمبر: صفحات خفيفة بدل PDF 15.7 ميجا (الـPDF من زر فوق)
 const OG_IMG = APP + "assets/og-room.jpg", ICON = APP + "assets/icon-192.png";
+// 4 ديسمبر: Android App Links — بصمة شهادة توقيع التطبيق في Google Play (Play Console ← توقيع التطبيق)
+const ASSETLINKS = [{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "com.alluhaybi.dalil",
+  sha256_cert_fingerprints: ["9B:8C:2F:99:D6:27:97:79:14:41:21:D4:08:FC:76:19:BE:BD:AB:62:1F:11:E3:5F:DF:08:03:1D:F9:EB:5E:08"] } }];
+// زر «افتح في دليل» على الأندرويد: intent:// يفتح التطبيق، وإذا ما هو مثبّت (أو نسخة قديمة) يروح لـ Google Play
+const andIntent = (path) => "intent://" + path + "#Intent;scheme=dalil;package=com.alluhaybi.dalil;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end";
 const AASA = {
   applinks: { details: [{ appIDs: ["M3FNP2GR5Z.com.alluhaybi.dalil"], components: [{ "/": "/r/*" }, { "/": "/t", "comment": "مسار مشترك" }, { "/": "/t/*" }, { "/": "/p/*", "comment": "أرسل موقعي (1.11)" }, { "/": "/f/*", "comment": "رابط فيضة (محجوز)" }] }] },
 };
@@ -19,6 +25,8 @@ export default {
     const p = url.pathname;
     if (p === "/.well-known/apple-app-site-association" || p === "/apple-app-site-association")
       return new Response(JSON.stringify(AASA), { headers: { "content-type": "application/json", "cache-control": "max-age=3600" } });
+    if (p === "/.well-known/assetlinks.json")
+      return new Response(JSON.stringify(ASSETLINKS), { headers: { "content-type": "application/json", "cache-control": "max-age=3600" } });
     const m = p.match(/^\/r\/(\d{4,8})(?:\/([0-9A-Za-z]{1,12}))?\/?$/);
     // الرمز من المسار أو ?p= — أرقام وحروف إنجليزية فقط، وإلا يُتجاهل (حماية من حقن الصفحة)
     if (m) { const pin = m[2] || url.searchParams.get("p") || ""; return room(m[1], /^[0-9A-Za-z]{1,12}$/.test(pin) ? pin : ""); }
@@ -75,9 +83,9 @@ a.b{display:block;text-decoration:none;border-radius:16px;padding:15px;font-weig
 <p>نتكلم بالصوت مثل اللاسلكي ونشوف مواقع بعض في البر</p>
 <div class="code">رقم الغرفة ${code}${pin ? " · الرمز " + pin : ""}</div>
 <a class="b g" href="${web}">ادخل الغرفة في تطبيق دليل</a>
-<a class="b w" href="${scheme}">عندي التطبيق وما انفتح؟ اضغط هنا</a>
+<a class="b w" id="op" href="${scheme}">عندي التطبيق وما انفتح؟ اضغط هنا</a>
 <a class="b w" id="dl" href="${STORE}">ما عندي التطبيق — حمّله مجانًا</a>
-<script>if(/Android/i.test(navigator.userAgent))document.getElementById("dl").href="${PLAY}"</script>
+<script>if(/Android/i.test(navigator.userAgent)){document.getElementById("dl").href="${PLAY}";document.getElementById("op").href=${JSON.stringify(andIntent(scheme.slice(8)))}}</script>
 <small>دليل — بوصلة البر</small>
 </main></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "max-age=300" } });
@@ -107,10 +115,10 @@ a.b{display:block;text-decoration:none;border-radius:16px;padding:15px;font-weig
 <h1>📍 موقع مُرسَل لك</h1>
 <p>توجّه له بالبوصلة في دليل — يشتغل حتى بدون شبكة في البر</p>
 <div class="code">${lat}, ${lng}</div>
-<a class="b g" href="${scheme}">عندي دليل — افتح الموقع فيه</a>
+<a class="b g" id="op" href="${scheme}">عندي دليل — افتح الموقع فيه</a>
 <a class="b w" href="${g}">افتحه في خرائط قوقل</a>
 <a class="b w" id="dl" href="${STORE}">ما عندي دليل — حمّله مجانًا</a>
-<script>if(/Android/i.test(navigator.userAgent))document.getElementById("dl").href="${PLAY}"</script>
+<script>if(/Android/i.test(navigator.userAgent)){document.getElementById("dl").href="${PLAY}";document.getElementById("op").href=${JSON.stringify(andIntent(scheme.slice(8)))}}</script>
 <small>دليل — بوصلة البر</small>
 </main></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "max-age=3600" } });
