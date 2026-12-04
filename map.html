@@ -361,6 +361,9 @@ function setHeadingPref(v){if(orientMode!=='auto')return;headingPref=v;try{local
 // اتجاه الخريطة من الإعدادات: auto (تلقائي) · course (اتجاه الحركة) · compass (اتجاه البوصلة) · north (الشمال للأعلى)
 // + «تتبعني تلقائيًا» عند فتح الخريطة. التدوير اليدوي بإصبعين يبقى في كل الأوضاع، وزر الشمال يرجّعها.
 let orientMode='auto',autoFollow=false,autoFollowPending=false;
+// 4 ديسمبر (تجربة dalil_lab_orientfix، أبو مالك: «الخريطة ما تلتزم بالإعدادات — أسويها من أيقونة الخريطة»، وضعه «اتجاه الحركة»):
+// كل ما تنفتح الخريطة أو يتغيّر الإعداد ترجع لوضع الإعدادات، حتى لو حوّلتها شمال للأعلى من الأيقونة آخر مرة (الأيقونة تبقى للتغيير المؤقت)
+function orientFix(){try{return localStorage.getItem('dalil_lab_orientfix')==='1'}catch(e){return false}}
 function readMapPrefs(){try{const o=localStorage.getItem('dalil_map_orient');orientMode=['auto','course','compass','north'].includes(o)?o:'auto';autoFollow=localStorage.getItem('dalil_map_autofollow')!=='0'}catch(e){}if(orientMode==='north')headingPref='north';else if(orientMode!=='auto')headingPref='auto'}
 readMapPrefs();
 // إبقاء الشاشة مضاءة أثناء التوجيه على الخريطة (خارج التطبيق المضمّن).
@@ -1630,9 +1633,9 @@ render();
 autoFollowPending=autoFollow&&!targetPoint&&query.get('view')!=='spring'&&query.get('from')!=='alert';
 // كل مرة تنفتح فيها الخريطة (التبويب) نركّز من جديد بالوضع المختار — إلا إذا فيه توجيه أو وجهة محددة، أو انفتحت من تنبيه مطر (أول مرة)
 let skipShow=query.get('from')==='alert';
-window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='DALIL_MAP_SHOWN')return;if(skipShow){skipShow=false;return}readMapPrefs();if(!autoFollow||navigationActive||targetPoint||query.get('view')==='spring')return;if(!gps){autoFollowPending=true;return}if(view==='free')applyAutoFollow()});
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='DALIL_MAP_SHOWN')return;if(skipShow){skipShow=false;return}readMapPrefs();if(!autoFollow||navigationActive||targetPoint||query.get('view')==='spring')return;if(!gps){autoFollowPending=true;return}if(view==='free')applyAutoFollow();else if(orientFix()&&view==='follow'&&(orientMode==='course'||orientMode==='compass')){manualRot=false;if(orientMode==='compass')ensureOrientation();enterHeading()}});
 function applyAutoFollow(){if(view!=='free'||navigationActive||!gps)return;startWatch();if(orientMode==='course'||orientMode==='compass'){if(orientMode==='compass')ensureOrientation();z=Math.max(z,detailZ());enterHeading()}else{setRot(0);setView('follow');z=Math.max(z,detailZ());centerOnGps();render()}}
-window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='DALIL_MAP_PREFS')return;readMapPrefs();if(orientMode==='north'&&view==='heading'){setRot(0);setView('follow');render()}updateGpsBtn()});
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='DALIL_MAP_PREFS')return;readMapPrefs();if(orientMode==='north'&&view==='heading'){setRot(0);setView('follow');render()}else if(orientFix()&&view==='follow'&&(orientMode==='course'||orientMode==='compass')){manualRot=false;enterHeading()}updateGpsBtn()});
 locateUser(false,!targetPoint&&query.get('view')!=='spring');
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register((()=>{try{return localStorage.getItem('dalil_lab_fastboot')!=='0'}catch(e){return true}})()?'./sw.js?nc=1':'./sw.js').catch(()=>{}));
 // مقبض سحب للبطاقات: اسحب لتحت = أصغر، لفوق = أكبر، ضغطة = تبديل. pos='top' (البطاقات تحت) أو 'bottom' (البطاقات فوق)
