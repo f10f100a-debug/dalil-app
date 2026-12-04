@@ -1,7 +1,8 @@
 // يفحص أن كود الصفحات يشتغل في متصفح أندرويد القديم (ES2019 — WebView/Chrome أقدم من 80):
 // يطلع كل استخدام لـ ?. و ?? و ??= ||= &&= وحقول الكلاس و BigInt و فواصل الأرقام 1_000
-const fs=require('fs');const base=process.env.ACORN_DIR||'/opt/node-tools/node_modules/';
-const acorn=require(base+'acorn'),walk=require(base+'acorn-walk');
+// الاستخدام: node tools/check-old-android.cjs index-compat.html room-compat.js events.js   (يحتاج: npm i --no-save acorn acorn-walk)
+const fs=require('fs');const req=n=>{try{return require(n)}catch(e){return require((process.env.ACORN_DIR||'/opt/node-tools/node_modules/')+n)}};
+const acorn=req('acorn'),walk=req('acorn-walk');
 let bad=0;
 for(const f of process.argv.slice(2)){
   const src=fs.readFileSync(f,'utf8');const chunks=[];

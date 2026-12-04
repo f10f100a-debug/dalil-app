@@ -4,7 +4,7 @@ name: QA
 on:
   push:
     branches: [main]
-    paths: ["index.html", "map.html", "events.js", "sw.js", "tools/qa/**"]
+    paths: ["index.html", "index-compat.html", "room.js", "room-compat.js", "map.html", "events.js", "sw.js", "tools/qa/**", "tools/check-old-android.cjs"]
   schedule: [{ cron: "23 6 * * *" }]
   workflow_dispatch:
 concurrency: { group: qa, cancel-in-progress: true }
@@ -27,6 +27,18 @@ jobs:
           # محوّل صوت غرفة الرحلة للأندرويد (M4A/AAC مثل الآيفون)
           command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
           node tools/qa/aac_mux_check.js
+      # 4 ديسمبر: صيغة الكود لأندرويد القديم (WebView أقدم من 80 ما يفهم ?. و ??) — بعد «عمم» نضيف index.html و room.js هنا
+      - name: Old Android syntax
+        id: oldand
+        continue-on-error: true
+        run: |
+          npm i --no-save --silent acorn acorn-walk
+          mkdir -p qa-out; node tools/check-old-android.cjs index-compat.html room-compat.js events.js > qa-out/oldand-qa.md 2>&1 || { cat qa-out/oldand-qa.md; exit 1; }
+      # 4 ديسمبر: بطاقة «حالة الربيع حولك» مع شبكة مقطوعة — ما تقول «جرداء» عن مكان ما قرأته، وما تناقض القائمة
+      - name: Spring card (weak network)
+        id: sprcard
+        continue-on-error: true
+        run: OUT=qa-out node tools/qa/spring_card_check.js
       - name: Speed + spring layer
         id: perf
         continue-on-error: true
@@ -49,6 +61,8 @@ jobs:
           rm -f data/ui-qa.md
           if [ "${{ steps.ui.outcome }}" = failure ]; then cat qa-out/ui-qa.md >> data/ui-qa.md; fi
           if [ "${{ steps.perf.outcome }}" = failure ]; then { echo; cat qa-out/perf-qa.md; } >> data/ui-qa.md; fi
+          if [ "${{ steps.oldand.outcome }}" = failure ]; then { echo; echo "صيغة أندرويد القديم:"; tail -20 qa-out/oldand-qa.md; } >> data/ui-qa.md; fi
+          if [ "${{ steps.sprcard.outcome }}" = failure ]; then { echo; cat qa-out/spring-qa.md; } >> data/ui-qa.md; fi
           if [ "${{ steps.live.outcome }}" = failure ]; then { echo; echo "(بيانات حية)"; cat qa-live/ui-qa.md; } >> data/ui-qa.md; fi
           git config user.email ci@dalil && git config user.name "dalil-bot"
           git add -A data/ui-qa.md data/data-qa.md 2>/dev/null || true
