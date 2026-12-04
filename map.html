@@ -1063,7 +1063,8 @@ const OFFLINE_MAPS='dalil-offline-maps-v1';
 let REGIONS=[],glReady=false,regionTimer=0,layerBox='',outsideShown=false,unsavedShown=false;
 const savedRegions=new Set(),activeRegions=new Set();
 /* 30 نوفمبر (خطأ Can't find variable: maplibregl — 3 أجهزة اليوم، ومن 18 نوفمبر): ملف محرك الخريطة ما تحمّل (شبكة ضعيفة بالبر) — نعيد تحميل الصفحة مرتين بالكثير بدل خريطة ميتة */
-if(typeof maplibregl==='undefined'){let n=0;try{n=+(sessionStorage.getItem('dalil_ml_retry')||0)}catch(e){}try{status.textContent=n<2?'يحمّل محرك الخريطة… الشبكة ضعيفة':'تعذّر تحميل الخريطة — تأكد من النت واقفل الصفحة وافتحها'}catch(e){}if(n<2){try{sessionStorage.setItem('dalil_ml_retry',n+1)}catch(e){}setTimeout(()=>location.reload(),2500+n*2500)}throw new Error('dalil:noml try'+n)}
+/* 4 ديسمبر (خطأ pmtiles is not defined — جهاز أندرويد بشبكة ضعيفة): ملف pmtiles.js نفس الشي */
+if(typeof maplibregl==='undefined'||typeof pmtiles==='undefined'){let n=0;try{n=+(sessionStorage.getItem('dalil_ml_retry')||0)}catch(e){}try{status.textContent=n<2?'يحمّل محرك الخريطة… الشبكة ضعيفة':'تعذّر تحميل الخريطة — تأكد من النت واقفل الصفحة وافتحها'}catch(e){}if(n<2){try{sessionStorage.setItem('dalil_ml_retry',n+1)}catch(e){}setTimeout(()=>location.reload(),2500+n*2500)}throw new Error('dalil:noml try'+n)}
 try{sessionStorage.removeItem('dalil_ml_retry')}catch(e){}
 maplibregl.setWorkerUrl(abs('vendor/maplibre-gl-csp-worker.js'));
 // 28 نوفمبر: أجهزة فحص قوقل (أندرويد قديم/محاكي) — «updateTransitions of null» داخل maplibre قبل ما يكتمل الستايل. نتجاهل هالإطار بدل ما يوقف الرسم
