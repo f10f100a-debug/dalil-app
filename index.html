@@ -2468,7 +2468,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(++taps < 5) return; taps = 0;
       let box = document.getElementById('labBox'); if(box){ box.remove(); return; }
       box = document.createElement('div'); box.id = 'labBox'; box.style.cssText = 'margin-top:10px;text-align:right;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;line-height:1.9';
-      const LABS = [['dalil_lab_setclean', '⚙️ ترتيب الإعدادات (بدون Zello، التواصل بالبريد، التشخيص والأشكال القديمة داخل «متقدم»)'], ['dalil_lab_sprcard', '🌱 «حالة الربيع حولك» من نفس طبقة الربيع بالخريطة (أدق وأحدث من صور ناسا)'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_compat', '🧓 نسخة تشتغل بجوالات الأندرويد القديمة (نفس التطبيق — للتأكد إنه ما تغيّر شي)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_trkghost', '👣 المسار السابق يبقى باهت على الخريطة وأنت تسجل مسار جديد'], ['dalil_lab_trkkeep', '🗺️ المسار المعروض يبقى بعد «بالبوصلة» وبعد فتح التطبيق (لين 12 ساعة)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_sprmap', '🌱 «الربيع على الخريطة» بدل كوبرنيكس + بدايات تأكدها الطبقة + «حولها مزرعة»'], ['dalil_lab_vhq', '🎬 فيديو الأحداث بجودة أعلى (720 بدل 480)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_car', '🚗 وضع شاشة السيارة (الشاشات العريضة بالعرض بس)'], ['dalil_lab_wkradar', '🗓️ مطر الأسبوع يخفي الرادار الحين'], ['dalil_lab_trkdom', '🔗 رابط المسار على dalilbarr.com'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
+      const LABS = [['dalil_lab_setclean', '⚙️ ترتيب الإعدادات (بدون Zello، التواصل بالبريد، التشخيص والأشكال القديمة داخل «متقدم»)'], ['dalil_lab_sprcard', '🌱 شاشة البر: «حالة الربيع حولك» من طبقة الربيع بالخريطة + مسافة وحدة «كم منك» وأسماء موحّدة'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_compat', '🧓 نسخة تشتغل بجوالات الأندرويد القديمة (نفس التطبيق — للتأكد إنه ما تغيّر شي)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_trkghost', '👣 المسار السابق يبقى باهت على الخريطة وأنت تسجل مسار جديد'], ['dalil_lab_trkkeep', '🗺️ المسار المعروض يبقى بعد «بالبوصلة» وبعد فتح التطبيق (لين 12 ساعة)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_sprmap', '🌱 «الربيع على الخريطة» بدل كوبرنيكس + بدايات تأكدها الطبقة + «حولها مزرعة»'], ['dalil_lab_vhq', '🎬 فيديو الأحداث بجودة أعلى (720 بدل 480)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_car', '🚗 وضع شاشة السيارة (الشاشات العريضة بالعرض بس)'], ['dalil_lab_wkradar', '🗓️ مطر الأسبوع يخفي الرادار الحين'], ['dalil_lab_trkdom', '🔗 رابط المسار على dalilbarr.com'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
       const get = k=>{ try{ if(k === 'dalil_lab_icons') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_font') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_home'){ const v = localStorage.getItem(k); return v === '1' || (v !== '0' && Date.now() >= Date.parse('2026-11-17T17:30:00+03:00')); } return ['dalil_lab_layout', 'dalil_lab_week', 'dalil_lab_nc', 'dalil_lab_camp', 'dalil_lab_where', 'dalil_lab_coords', 'dalil_lab_style', 'dalil_lab_poi', 'dalil_lab_ruler', 'dalil_lab_rainbar', 'dalil_lab_fastgps', 'dalil_lab_pttwait', 'dalil_lab_wkheavy', 'dalil_lab_xclr', 'dalil_lab_xbig', 'dalil_lab_sprdb', 'dalil_lab_rlfit', 'dalil_lab_pinsave', 'dalil_lab_fylbl', 'dalil_lab_fydens', 'dalil_lab_plink', 'dalil_lab_shrfab', 'dalil_lab_trkshort', 'dalil_lab_mapfollow', 'dalil_lab_fynew', 'dalil_lab_fyshelf', 'dalil_lab_spring', 'dalil_lab_fydot', 'dalil_lab_r2', 'dalil_lab_sproff', 'dalil_lab_nogl', 'dalil_lab_sprunder', 'dalil_lab_wk2', 'dalil_lab_fastboot', 'dalil_lab_fyfix', 'dalil_lab_blobs', 'dalil_lab_early2', 'dalil_lab_barrback', 'dalil_lab_trim', 'dalil_lab_names5', 'dalil_lab_bigarrow', 'dalil_lab_tour', 'dalil_lab_pushctx'].includes(k) ? localStorage.getItem(k) !== '0' : k === 'dalil_lab_mapfull' && /iPhone|iPad|iPod|DalilApp\/|Android/i.test(navigator.userAgent || '') ? localStorage.getItem(k) !== '0' : localStorage.getItem(k) === '1'; }catch(e){ return false; } };
@@ -7231,7 +7231,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(failed) continue;            // ما وصلت القطع من هالمصدر — نجرب اللي بعده
       if(!found || !n) return null;   // ولا قطعة حولك: غالبًا خارج تغطية الطبقة → ناسا
       const P = k=>Math.round(cnt[k] / n * 1000) / 10;
-      return {sp:Math.round((cnt[1] + cnt[2] + cnt[3]) / n * 100), p1:P(1), p2:P(2), p3:P(3), sh:P(4), asof:ix.asof, km:KM};
+      const shown = v=>v >= 0.5 ? Math.round(v) : 0;   // نفس تقريب النص — حتى «55٪» = مجموع الأجزاء المكتوبة بالضبط
+      return {sp:shown(P(1)) + shown(P(2)) + shown(P(3)), p1:P(1), p2:P(2), p3:P(3), sh:P(4), asof:ix.asof, km:KM};
     }
     return null;
   }
@@ -7358,8 +7359,12 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   function fyShelfRender(o){
     const list = document.getElementById('faydList'); if(!list) return;
     const {green, earlyAll, newAll, peopleAll, rows, pos, fmt, LV_AR} = o;
-    const kmT = r=>r.km != null ? (r.dir ? r.dir.arr + ' ' : '') + (r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)) + ' كم' : '';
-    const dens = r=>r.pct != null ? (r.g < 150 ? 'خفيفة' : r.g < 300 ? 'متوسطة' : 'كثيفة') : '';
+    // 4 ديسمبر (تجربة dalil_lab_sprcard، أبو مالك: «هل هذه الشاشة مناسبة وليس فيها أخطاء؟»): مسافة وحدة واضحة «X كم منك» (الوصف «غرب القصعاء» بدون رقم)،
+    //   واسم واحد للحالة (بداية ربيع/متوسط/كثيف) بدل خفيفة/بداية/بداية ربيع، و«الخضراء» بالهمزة
+    const SL = (()=>{ try{ return localStorage.getItem('dalil_lab_sprcard') === '1'; }catch(e){ return false; } })();
+    const kmT = r=>r.km != null ? (r.dir ? r.dir.arr + ' ' : '') + (r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)) + (SL ? ' كم منك' : ' كم') : '';
+    const noKm = t=>SL ? String(t).replace(/(·\s*)?\d+(?:\.\d+)?\s*كم\s+(?=(?:شمال|جنوب|شرق|غرب))/g, (m, dot)=>dot || '') : t;   // «23 كم غرب القصعاء» ← «غرب القصعاء»
+    const dens = r=>SL ? '' : r.pct != null ? (r.g < 150 ? 'خفيفة' : r.g < 300 ? 'متوسطة' : 'كثيفة') : '';
     const img = r=>r.d ? fmt(r.d) + (r.stale ? ' (قديمة)' : '') : '';
     const CHK = {13:'🛰️ من طبقة الربيع الدقيقة (20 م)', 12:'🌿 فيها شجيرات دائمة — الخضرة ممكن من الشجيرات (ورّقت بعد المطر) مو عشب', 11:'🌱 خضرة جديدة بعد الزيارة الميدانية — غالبًا عشب بين السدر', 9:'🌳 فيها شجر (سدر/طلح) — الخضرة ممكن من الشجر مو ربيع', 8:'حولها مزارع — تحتاج تأكيد من الميدان', 7:'ظهرت بصورة وحدة — ننتظر صورة ثانية', 6:'خضرة مفاجئة بعد المطر — ننتظر صورة أحدث', 2:'ما لقينا مطر يأكدها — تحتاج تأكيد من الميدان', 3:'المطر المسجل هنا قليل — تحتاج تأكيد من الميدان', 4:'خضرة خفيفة (أقل من 10٪ من مساحتها) — تحتاج تأكيد من الميدان'};
     const max = Math.max(...green.map(r=>r.g), 60);
@@ -7369,17 +7374,17 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       return `<div class="fs-shelf ${cls}"><div class="fs-h"><h3>${title} <span class="fs-n">${items.length}</span></h3>${items.length > lim ? `<button type="button" class="fs-all" data-fs-more="${key}">${open ? 'أقل' : 'الكل (' + Math.min(cap, items.length) + ') ‹'}</button>` : ''}</div>${sub ? `<div class="fs-sub">${sub}</div>` : ''}${show.map(cardFn).join('')}</div>`;
     };
     const join = a=>a.filter(Boolean).join(' · ');
-    const gCard = (r, k)=>`<button type="button" class="fs-card" data-fy-i="${r.i}"><span class="fs-rk">${k + 1}</span><span class="fs-t"><b>${fyNm(r)}</b><span>${join([escapeHtml(r.region), kmT(r), dens(r), r.d ? fmt(r.d) + (r.stale ? ' (قديمة)' : '') : ''])}</span>${r.field ? '<em class="ok">✓ أكدها الميدان</em>' : r.nearRep ? '<em>🌱 بلاغ قريب — القمر لسه ما أكده</em>' : nearFarm && nearFarm.has(r.i) ? '<em>🚜 مزرعة قريبة — تأكد إن الأخضر ربيع</em>' : ''}<i class="fs-bar"><i style="width:${Math.max(6, Math.min(100, r.pct != null ? r.pct : r.g / max * 100))}%"></i></i></span><span class="fs-tag${r.chk ? ' w' : ''}">${r.chk ? 'تحتاج تأكيد' : (r.lay ? '🛰️ ' : '') + FY_ST[r.st][0]}</span>${bell(r)}</button>`;
-    const eCard = r=>`<button type="button" class="fs-card" data-fy-i="${r.i}"><span class="fs-dot"></span><span class="fs-t"><b>${fyNm(r)}</b><span>${join([escapeHtml(r.region), kmT(r), img(r)])}</span></span><span class="fs-tag">${sprMapOn() && nearFarm && nearFarm.has(r.i) ? '🚜 بداية' : 'بداية'}</span></button>`;
-    const xCard = r=>`<button type="button" class="fs-card" data-fn-i="${r.i}"><span class="fs-dot"></span><span class="fs-t"><b>${escapeHtml(fnName(r).replace(/^خضرة جديدة · /, '').replace(/ (فيضة|روضة|فياض) /, ' '))}</b><span>${join([r.ha >= 100 ? (r.ha / 100).toFixed(1) + ' كم²' : Math.round(r.ha) + ' هكتار', r.pct < 35 ? 'بقع متفرقة' : 'تغطي أغلب المكان', kmT(r)])}</span></span>${r.nd != null ? `<span class="fs-tag">${r.nd < 22 ? 'خفيفة' : r.nd < 30 ? 'متوسطة' : 'كثيفة'}</span>` : ''}</button>`;
+    const gCard = (r, k)=>`<button type="button" class="fs-card" data-fy-i="${r.i}"><span class="fs-rk">${k + 1}</span><span class="fs-t"><b>${noKm(fyNm(r))}</b><span>${join([escapeHtml(r.region), kmT(r), dens(r), r.d ? fmt(r.d) + (r.stale ? ' (قديمة)' : '') : ''])}</span>${r.field ? '<em class="ok">✓ أكدها الميدان</em>' : r.nearRep ? '<em>🌱 بلاغ قريب — القمر لسه ما أكده</em>' : nearFarm && nearFarm.has(r.i) ? '<em>🚜 مزرعة قريبة — تأكد إن الأخضر ربيع</em>' : ''}<i class="fs-bar"><i style="width:${Math.max(6, Math.min(100, r.pct != null ? r.pct : r.g / max * 100))}%"></i></i></span><span class="fs-tag${r.chk ? ' w' : ''}">${r.chk ? 'تحتاج تأكيد' : (r.lay ? '🛰️ ' : '') + FY_ST[r.st][0]}</span>${bell(r)}</button>`;
+    const eCard = r=>`<button type="button" class="fs-card" data-fy-i="${r.i}"><span class="fs-dot"></span><span class="fs-t"><b>${noKm(fyNm(r))}</b><span>${join([escapeHtml(r.region), kmT(r), img(r)])}</span></span><span class="fs-tag">${sprMapOn() && nearFarm && nearFarm.has(r.i) ? '🚜 ' : ''}${SL ? 'بداية ربيع' : 'بداية'}</span></button>`;
+    const xCard = r=>`<button type="button" class="fs-card" data-fn-i="${r.i}"><span class="fs-dot"></span><span class="fs-t"><b>${escapeHtml(fnName(r).replace(/^خضرة جديدة · /, '').replace(/ (فيضة|روضة|فياض) /, ' '))}</b><span>${join([r.ha >= 100 ? (r.ha / 100).toFixed(1) + ' كم²' : Math.round(r.ha) + ' هكتار', r.pct < 35 ? 'بقع متفرقة' : 'تغطي أغلب المكان', kmT(r)])}</span></span>${r.nd != null ? `<span class="fs-tag">${r.nd < 22 ? (SL ? 'بداية ربيع' : 'خفيفة') : r.nd < 30 ? (SL ? 'متوسط' : 'متوسطة') : (SL ? 'كثيف' : 'كثيفة')}</span>` : ''}</button>`;
     const pCard = r=>`<button type="button" class="fs-card" data-fy-i="${r.i}"><span class="fs-dot"></span><span class="fs-t"><b>${fyNm(r)}</b><span>${join([escapeHtml(r.region), kmT(r)])}</span></span><span class="fs-tag">${LV_AR[r.repLv || 1] || 'بداية'}</span></button>`;
     const farmN = Array.isArray(faydData.farm) ? faydData.farm.length : 0;
-    let h = `<div class="fs-src">🛰️ أحدث صورة ${faydData.asof ? fmt(faydData.asof) : ''}${farmN ? ' · ' + farmN + ' فيضة فيها زراعة ما تنقاس' : ''}</div>`;
+    let h = `<div class="fs-src">🛰️ أحدث صورة ${faydData.asof ? fmt(faydData.asof) : ''}${farmN ? ' · ' + farmN + (SL ? ' فيضة لم تُقَس لوجود مزارع فيها' : ' فيضة فيها زراعة ما تنقاس') : ''}</div>`;
     if(faydFilter === 'near' && !pos) h += '<div class="pl-note">فعّل الموقع عشان نرتب الفياض القريبة منك.</div>';
     // 20 نوفمبر (تجربة dalil_lab_fyempty): ما فيه ولا فيضة مسجلة خلال 150 كم (تبوك، المدينة، الجنوب…) — نقولها صريح بدل صفحة فاضية
     else if(faydFilter === 'near' && !rows.length && (()=>{ try{ return localStorage.getItem('dalil_lab_fyempty') === '1'; }catch(e){ return false; } })())
       h += `<div class="fs-empty"><b>ما عندنا فياض مسجلة قريبة منك</b><span>نفحص بالقمر الصناعي حوالي 2000 فيضة، أغلبها في الشمال والوسط والشرقية. وهذا ما يعني إن ما حولك ربيع:</span><span>✨ شوف «خضرة جديدة» تحت لو فيه شي قريب · 🌱 بلّغ عن الربيع حولك من فوق · أو اختر «الكل» تشوف أخضر الفياض بالمملكة</span></div>`;
-    else if(green.length) h += shelf('g', 'fs-g', '🌿 الفياض الخضرا', '', green, gCard);
+    else if(green.length) h += shelf('g', 'fs-g', SL ? '🌿 الفياض الخضراء' : '🌿 الفياض الخضرا', '', green, gCard);
     else {
       const near = pos ? rows.filter(r=>r.km != null).sort((a, b)=>a.km - b.km).slice(0, 5) : [];
       h += `<div class="pl-note" style="margin:10px 0 4px"><b>الفياض ما اخضرّت للحين</b>${faydFilter === 'near' ? ' خلال 150 كم منك' : ''} — أول ما تبدأ تخضرّ تطلع هنا. تتحدث كل يوم.</div>`;
@@ -7395,7 +7400,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(faydFilter === 'near') L = pos ? L.filter(r=>r.km <= 150).sort((a, b)=>a.km - b.km) : [];
       else{ if(FY_GROUPS[faydFilter]) L = L.filter(r=>FY_GROUPS[faydFilter].includes(r.region)); L.sort((a, b)=>b.ha - a.ha); }
       const bLv = r=>r.d >= 50 && r.f >= 55 ? 'كثيف' : 'متوسط';
-      const bCard = r=>`<button type="button" class="fs-card" data-blob-i="${r.i}"><span class="fs-dot" style="background:#2E8B3E"></span><span class="fs-t"><b>بقعة ربيع · ${escapeHtml(r.name)}</b><span>${join([(r.ha >= 1000 ? (r.ha / 100).toFixed(0) + ' كم²' : r.ha + ' هكتار'), r.region ? escapeHtml(r.region) : '', kmT(r)])}</span></span><span class="fs-tag">🛰️ ${bLv(r)}</span></button>`;
+      const bCard = r=>`<button type="button" class="fs-card" data-blob-i="${r.i}"><span class="fs-dot" style="background:#2E8B3E"></span><span class="fs-t"><b>بقعة ربيع · ${noKm(escapeHtml(r.name))}</b><span>${join([(r.ha >= 1000 ? (r.ha / 100).toFixed(0) + ' كم²' : r.ha + ' هكتار'), r.region ? escapeHtml(r.region) : '', kmT(r)])}</span></span><span class="fs-tag">🛰️ ${bLv(r)}</span></button>`;
       h += shelf('b', 'fs-x', '🌿 بقع ربيع كبيرة', 'برا الفياض المسجلة — من طبقة الربيع' + (blobs.asof ? ' (صورة ' + fmt(blobs.asof) + ')' : ''), L, bCard);
     }
     if(blobsOn()) h += earlyH;
@@ -7571,6 +7576,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
         && !greenNames.some(x=>x.name === r.name && haversine(x.lat, x.lng, r.lat, r.lng) < 5000))
       .sort((a, b)=>faydFilter === 'near' ? a.km - b.km : b.g - a.g);
     const earlyAll = early.slice(); early.splice(faydMore ? 20 : 6);
+    try{ window.__fyEarly = new Set(earlyAll.map(r=>r.i)); }catch(e){}   // (تجربة sprcard) بطاقة «حالة الربيع» تعرف البدايات الأولى — ما تقول «ما اخضرّت» عن فيضة بالقائمة «بداية ربيع»
     const earlyHtml = early.length ? `<div class="fy-early"><div class="fy-early-h">🌱 بدايات أولى <span>(${early.length})</span></div><div class="fy-early-s">عشب صغير، يبان بالميدان أكثر من القمر. القمر شاف زيادة خفيفة عن قبل الموسم، وما نرسل عليها تنبيه — شفتها؟ بلّغ من فوق 🌱</div>`
       + early.map(r=>`<button type="button" class="fy-row" data-fy-i="${r.i}"><span class="fy-n">·</span><span><span class="fy-name">${fyNm(r)}</span><span class="fy-meta" style="display:block">${escapeHtml(r.region)}${r.km != null ? ' · ' + (r.dir ? r.dir.arr + ' ' : '') + (r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)) + ' كم' + (r.dir ? ' ' + r.dir.word : '') : ''}${r.d ? ' · صورة ' + fmt(r.d) : ''}${r.repLv ? ' · بلاغ قريب' : ''}</span></span><span class="fy-pill" style="background:transparent;color:#8A6A3A;border:1px solid #E2CFA8">بدايات أولى</span></button>`).join('') + '</div>' : '';
     // 20 نوفمبر (تجربة dalil_lab_fynew): خضرة جديدة خارج الفياض — الأقرب لي (150 كم) أو الكل (الأكبر مساحة). فلاتر المناطق ما تعرضها
@@ -7767,7 +7773,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const [g, rain, , sl] = await Promise.all([greenAround(q.lat, q.lng).catch(()=>undefined), rainLast30(q.lat, q.lng).catch(()=>undefined), loadFayd(), sprCardLab() ? springLayerAround(q.lat, q.lng).catch(()=>null) : null]);
     let near = [];
     if(faydData && faydSites && Array.isArray(faydData.rows)){
-      near = faydData.rows.map(r=>{ const s = faydSites[r[0]]; return s ? {name:s[0], km:haversine(q.lat, q.lng, s[1], s[2]) / 1000, st:r[2], pct:r[3], s2:r[4], flag:r[5] || 0} : null; })
+      near = faydData.rows.map(r=>{ const s = faydSites[r[0]]; return s ? {i:r[0], name:s[0], km:haversine(q.lat, q.lng, s[1], s[2]) / 1000, st:r[2], pct:r[3], s2:r[4], flag:r[5] || 0} : null; })
         .filter(x=>x && x.km <= 25).sort((a, b)=>b.st - a.st || a.km - b.km).slice(0, 3);
     }
     springCache = {at:Date.now(), lat:q.lat, lng:q.lng, live:q.live, name:q.name, g, rain, near, asof:faydData && faydData.asof, sl, lab:sprCardLab()};
@@ -7781,7 +7787,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const best = near.find(x=>x.st > 0 && (x.flag === 5 || (x.flag !== 4 && x.pct >= 10)));
     let level, note, color;
     const far = best && best.km > 10;   // أقرب خضرة بعيدة: لا نقول «بداية اخضرار» عن مكانك
-    const slDate = sl && sl.asof ? ' — صورة القمر الأوروبي ' + new Date(sl.asof + 'T12:00:00Z').toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', {day:'numeric', month:'long'}) : '', pc = v=>fmt(v < 1 && v > 0 ? 1 : Math.round(v)) + '٪';
+    const slDate = sl && sl.asof ? ' — صورة القمر الأوروبي ' + new Date(sl.asof + 'T12:00:00Z').toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', {day:'numeric', month:'long'}) : '', pc = v=>fmt(Math.round(v)) + '٪';
     if(sl && sl.sp >= 8){
       const st = sl.p3 >= 8 || sl.p2 + sl.p3 >= 30 ? 3 : sl.p2 + sl.p3 >= 12 ? 2 : 1;
       level = st === 1 ? 'بداية اخضرار' : st === 2 ? 'ربيع متوسط' : 'ربيع جيد';
@@ -7832,8 +7838,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       const lvBox = document.getElementById('fsLevel');
       const lvHtml = `<div class="fs-lvw"><div><div class="fs-lv">${level}<i style="background:${dot}"></i></div><small class="fs-note">${note}</small></div></div>`;
       body.innerHTML = (lvBox ? '' : lvHtml) + `<div class="fs-tiles"><div><b>${rain ? fmt(rain.sum30) + ' ملم' : '—'}</b><span>مطر آخر 30 يوم</span></div><div><b>${ds}</b><span>آخر مطر</span></div><div><b>${g ? fmt(Math.round(g.pct)) + '٪' : '—'}</b><span>خضرة حولك</span></div></div>`
-        + (near.length ? (()=>{ const N = near.filter((x, i, A)=>A.findIndex(y=>y.name === x.name) === i).slice(0, 2), ST = ['ما اخضرّت','بداية','ربيع متوسط','ربيع كثيف','كثيف جدًا'], same = N.every(x=>x.st === N[0].st);
-          return `<div class="fs-near">أقرب الفياض: ${N.map(x=>`<b>${escapeHtml(x.name)}</b> ${x.km < 10 ? x.km.toFixed(1) : Math.round(x.km)} كم` + (same ? '' : ' (' + (ST[x.st] || '') + ')')).join(' · ')}${same ? ' — ' + (ST[N[0].st] || '') : ''}</div>`; })() : '')
+        + (near.length ? (()=>{ const N = near.filter((x, i, A)=>A.findIndex(y=>y.name === x.name) === i).slice(0, 2), ST0 = ['ما اخضرّت','بداية','ربيع متوسط','ربيع كثيف','كثيف جدًا'], EA = sprCardLab() && window.__fyEarly, stOf = x=>EA && x.st === 0 && EA.has(x.i) ? 'بداية ربيع' : ST0[x.st], ST = N.map(stOf), same = ST.every(t=>t === ST[0]);
+          return `<div class="fs-near">أقرب الفياض: ${N.map(x=>`<b>${escapeHtml(x.name)}</b> ${x.km < 10 ? x.km.toFixed(1) : Math.round(x.km)} كم` + (same ? '' : ' (' + (stOf(x) || '') + ')')).join(' · ')}${same ? ' — ' + (ST[0] || '') : ''}</div>`; })() : '')
         + (tip ? `<div class="sp-tip" style="padding:8px 10px;font-size:12.5px;line-height:1.7">${tip}</div>` : '')
         + `<div class="fs-pos">${c.name ? 'حسب: ' + escapeHtml(c.name) : c.live ? 'حسب موقعك الحالي' : 'حسب آخر موقع معروف'} · ${new Date(c.at).toLocaleTimeString('ar-SA-u-nu-latn', {hour:'numeric', minute:'2-digit'})}</div>`;
       // 20 نوفمبر: الحالة بصندوق لحالها فوق صف الموقع — الصف ما يدخل springBody أبد (كان ينمسح وقت «جارٍ التحميل» ← خطأ springLoc null)
