@@ -6,7 +6,7 @@
  © 2026 أبو مالك اللهيبي — جميع الحقوق محفوظة
 -->
 <html lang="ar" dir="rtl">
-<head><script>/* 29 نوفمبر (تجربة dalil_lab_bootdiag، أبو مالك: «لازم نعرف سبب تأخر الدخول»): أوقات مراحل الفتح بالملّي ثانية — بدون موقع أو بيانات شخصية */
+<head><script>/* 4 ديسمبر: Object.fromEntries لمتصفحات الأندرويد الأقدم من 73 */if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it,function(e){o[e[0]]=e[1]});return o};</script><script>/* 29 نوفمبر (تجربة dalil_lab_bootdiag، أبو مالك: «لازم نعرف سبب تأخر الدخول»): أوقات مراحل الفتح بالملّي ثانية — بدون موقع أو بيانات شخصية */
 try{if(localStorage.getItem('dalil_lab_bootdiag')==='1'){window.__bt={h:Math.round(performance.now()),vis:document.visibilityState};addEventListener('load',function(){setTimeout(function(){try{var n=performance.getEntriesByType('navigation')[0]||{},B=window.__bt,r=function(x){return x>0?Math.round(x):-1};
 var o={typ:(n.type||'').slice(0,3),ws:r(n.workerStart),rs:r(n.responseStart),head:B.h,ssh:B.ssh,dcl:r(n.domContentLoadedEventEnd),bs:B.bs,tx:n.transferSize,fn:localStorage.getItem('dalil_lab_fastnav')==='1'?1:0};
 var send=function(){var ck=o.ck||'boot';delete o.ck;var b=JSON.stringify({msg:JSON.stringify(o).slice(0,300),src:ck.slice(0,160),ver:'boot-diag',page:'index'}),U='https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err';if(navigator.sendBeacon)navigator.sendBeacon(U,new Blob([b],{type:'text/plain'}));else fetch(U,{method:'POST',body:b,keepalive:true})};if(!window.caches)return send();caches.open('dalil-flags').then(function(c){return c.match('/__diag/nav')}).then(function(x){return x?x.json():null}).then(function(d){if(d){o.sw=d.v;o.sf=d.f;o.sh=d.h1;o.sa=d.a;o.sb=d.b;o.sup=d.up;o.st0=Math.round(d.t0-performance.timeOrigin)}return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.open(k).then(function(c){return c.keys()}).then(function(r){return k.replace(/^dalil-/,'').slice(0,14)+':'+r.length})}))}).then(function(a){o.ck=a.join(',')})}).then(send,send)}catch(e){}},3000)})}}catch(e){}</script><script>/* 29 نوفمبر (تجربة dalil_lab_sprdb): صور الربيع المحفوظة من صندوق caches (يأخر فتح التطبيق) إلى IndexedDB — النقل بالخلفية مرة وحدة، ويكمل من وين وقف */
@@ -7055,7 +7055,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     localStorage.removeItem('dalil_tracks');
     localStorage.removeItem('dalil_zello_link');
     localStorage.removeItem('dalil_car');
-    document.getElementById('zelloLinkInput').value = '';
+    { const zi = document.getElementById('zelloLinkInput'); if(zi) zi.value = ''; }   // 4 ديسمبر: خانة Zello انشالت من الإعدادات — كان الخطأ يوقف «مسح البيانات» قبل ما يمسح الأماكن
     state.places = []; state.tracks = [];
     if(state.navTarget && state.navTarget.id === '__car__') restoreDefaultTarget();
     updateCarQuick();
