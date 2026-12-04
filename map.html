@@ -1234,7 +1234,7 @@ const playSet=()=>LP.radar&&RADAR_FRAMES.length?{name:'الرادار',id:'radar
 // الشبكة الضعيفة: نحمّل صورة الرادار المعروضة فقط (وكل اللقطات وقت التحريك)، ونبقي الظاهرة حتى تكتمل التالية
 let radarShown='',radarWant='',radarWaitT=0;
 // 18 نوفمبر (تجربة dalil_lab_wkradar — جوال أبو مالك أول): الرادار الحين يختفي وقت لوحة «مطر الأسبوع»
-function wkHideLive(){try{return document.body.classList.contains('wk-on')&&localStorage.getItem('dalil_lab_wkradar')==='1'}catch(e){return false}}
+function wkHideLive(){try{return document.body.classList.contains('wk-on')&&localStorage.getItem('dalil_lab_wkradar')!=='0'}catch(e){return false}}
 function radarApply(){
   const ids=RADAR_FRAMES.map(radarId);
   for(const id of new Set([...ids,radarShown]))if(gl.getLayer(id)){
@@ -1623,7 +1623,7 @@ function updateFaydCard(){const el=$('#navFayd'),b=$('#satNav');if(!el||!b)retur
     if(r&&r[6])t+=' · صورة '+fyDate(r[6]);
     el.textContent=t;el.className='nav-fayd'+(c?' '+c:'');el.hidden=false;satPoint={lat:D.sites[hit][1],lng:D.sites[hit][2]};b.hidden=false;try{syncNavCardSpace()}catch(e){}}).catch(()=>{})}
 // 23 نوفمبر (تجربة dalil_lab_sprmap): الطبقة هي الأساس هنا — زر كوبرنيكس صار «صورة أحدث»
-try{if(localStorage.getItem('dalil_lab_sprmap')==='1'){const b=document.getElementById('satNav');if(b)b.textContent='🛰️ صورة أحدث (Copernicus) — الدوائر الغامقة مزارع'}}catch(e){}
+try{if(localStorage.getItem('dalil_lab_sprmap')!=='0'){const b=document.getElementById('satNav');if(b)b.textContent='🛰️ صورة أحدث (Copernicus) — الدوائر الغامقة مزارع'}}catch(e){}
 function openSat(){const p=satPoint||targetPoint;if(!p)return;if(!navigator.onLine){status.textContent='صورة القمر الصناعي تحتاج اتصالًا بالإنترنت';return}
   const day=x=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(x);
   const q=new URLSearchParams({zoom:'14',lat:p.lat.toFixed(5),lng:p.lng.toFixed(5),themeId:'DEFAULT-THEME',datasetId:'S2_L2A_CDAS',fromTime:day(new Date(Date.now()-10*864e5))+'T00:00:00.000Z',toTime:day(new Date())+'T23:59:59.999Z',layerId:'3_NDVI',cloudCoverage:'30',dateMode:'MOSAIC'});
@@ -1829,7 +1829,7 @@ body.wkc .wk-panel:not(.open) .wk-leg{display:none}body.wkc .wk-panel{padding:6p
       gl.addLayer({id:'wkt',type:'circle',source:'wkt',paint:{'circle-radius':5,'circle-color':'#F2C14E','circle-stroke-color':'#5C3A0E','circle-stroke-width':1.5}},'slot:dalil')}
     for(const id of['wk','wkt'])gl.setLayoutProperty(id,'visibility',on?'visible':'none');render()}
   // الرادار والمطر الحين يختفون وقت لوحة الأسبوع، ويرجعون بعد ما تسكرها
-  function wkLive(show){try{if(localStorage.getItem('dalil_lab_wkradar')!=='1')return}catch(e){return}try{radarApply()}catch(e){}try{for(const id of['nc30','nc30l'])if(gl.getLayer(id))gl.setLayoutProperty(id,'visibility',show&&LP.radar?'visible':'none')}catch(e){}
+  function wkLive(show){try{if(localStorage.getItem('dalil_lab_wkradar')==='0')return}catch(e){return}try{radarApply()}catch(e){}try{for(const id of['nc30','nc30l'])if(gl.getLayer(id))gl.setLayoutProperty(id,'visibility',show&&LP.radar?'visible':'none')}catch(e){}
     try{for(const set of['rain','clouds'])for(let k=0;k<12;k++)if(gl.getLayer(set+'-'+k)&&!show)gl.setPaintProperty(set+'-'+k,'raster-opacity',0)}catch(e){}
     if(show){try{applyPrefs()}catch(e){}}render()}
   // أقرب مطر متوقع لموقعك (أو وسط الخريطة) في اليوم المختار — من «أقوى الأماكن» بكل المناطق
