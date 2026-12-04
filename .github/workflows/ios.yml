@@ -538,10 +538,15 @@ jobs:
                           // 1.9: التطبيق قدام المستخدم والصوت مو مفعّل: نفعّله ونعيد مرة
                           if !ok && self.active { try? AVAudioSession.sharedInstance().setActive(true); ok = p.play() }
                           if ok { self.pev("nplay", vid) }
-                          else if !self.sessionOn && !self.active && !self.waitIds.contains(vid) {
+                          else if !self.active && !self.waitIds.contains(vid) {
                               // 1.9: بالخلفية والنظام لسه ما فعّل الصوت: نرجّعها أول الطابور وننتظر didActivate بدل ما نفشل (play_nosession)
+                              // 1.11 (4 ديسمبر، تجربة أبو مالك: أندرويد يرسل والآيفون بالخلفية «ما يطلع الصوت حتى أفتح الآيفون» — nfail «play» مرتين):
+                              //   رسالة وصلت والنظام لسه يقفل صوت الرسالة اللي قبلها، فـ sessionOn باقي true والتشغيل ينرفض. نعامله مثل «ما فيه صوت»:
+                              //   ننتظر didActivate (النظام يفتح الصوت للمتكلم الجديد)، وإعادة محاولة وحدة بعد 1.5 ث احتياط لو ما انادى
+                              let stale = self.sessionOn; if stale { self.sessionOn = false }
                               self.waitIds.insert(vid); if self.waitIds.count > 50 { self.waitIds.removeAll() }
-                              self.player = nil; self.playingId = ""; self.pre[u] = d; self.queue.insert((u, vid), at: 0); self.arm(); self.nd("waitact", vid)
+                              self.player = nil; self.playingId = ""; self.pre[u] = d; self.queue.insert((u, vid), at: 0); self.arm(); self.nd("waitact", vid, stale ? "stale" : "")
+                              DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { if self.player == nil && !self.loading && !self.queue.isEmpty { self.playNext() } }
                           }
                           else { self.player = nil; self.playingId = ""; self.pev("nfail", vid, self.sessionOn ? "play" : "play_nosession"); self.nd("fail", vid, self.sessionOn ? "play" : "nosession"); self.playNext() }
                       }
