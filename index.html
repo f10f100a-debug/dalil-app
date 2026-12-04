@@ -7839,6 +7839,19 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       note = fmt(sl.sp) + '٪ حولك (' + sl.km + ' كم) أخضر: ' + [sl.p1 >= 0.5 ? pc(sl.p1) + ' بداية ربيع' : '', sl.p2 >= 0.5 ? pc(sl.p2) + ' متوسط' : '', sl.p3 >= 0.5 ? pc(sl.p3) + ' جيد' : ''].filter(Boolean).join('، ') + slDate + '.';
       color = st === 1 ? '#EEF1DC' : st === 2 ? '#E4F0D6' : '#D7EBC7';
     }
+    // 5 ديسمبر (أبو مالك: «مثال 🤔» — «جرداء» وجنبه فيضة ربيعها كثيف على 0.9 كم وبقع خضرا غامقة على الخريطة): الدائرة 3 كم تخفف البقع —
+    //   فيه ربيع متوسط/كثيف في الدائرة (1.5٪ وأكثر) أو فيضة خضرا (متوسط فأكثر) خلال 2 كم ← «بقع ربيع»، والخضرة الخفيفة 3–8٪ ← «خضرة خفيفة» مو «جرداء»
+    else if(sl && (sl.p2 + sl.p3 >= 1.5 || near.some(x=>x.km <= 2 && x.st >= 2))){
+      const nb = near.filter(x=>x.km <= 2 && x.st >= 2).sort((a, b)=>b.st - a.st || a.km - b.km)[0];
+      level = 'بقع ربيع';
+      note = 'الربيع متركّز في بقع' + (nb ? '، أقواها ' + nb.name + ' على ' + (nb.km < 10 ? nb.km.toFixed(1) : Math.round(nb.km)) + ' كم' : '') + ' — ' + pc(sl.sp) + ' من الدائرة حولك (' + sl.km + ' كم) أخضر' + (sl.p2 + sl.p3 >= 0.5 ? '، منها ' + pc(sl.p2 + sl.p3) + ' متوسط وكثيف' : '') + slDate + '.';
+      color = '#EEF1DC';
+    }
+    else if(sl && sl.sp >= 3 && sl.sh < 20){
+      level = 'خضرة خفيفة';
+      note = 'نبات خفيف متفرق — ' + pc(sl.sp) + ' من الدائرة حولك (' + sl.km + ' كم)' + slDate + '.';
+      color = '#F1ECE2';
+    }
     else if(sl){
       level = sl.sh >= 20 ? 'شجيرات' : 'جرداء';
       note = (sl.sh >= 20 ? 'حولك شجيرات (' + pc(sl.sh) + ')، والربيع الجديد قليل' : 'ما فيه نبات جديد يُذكر حولك (' + sl.km + ' كم)') + (sl.sp ? ' — ' + pc(sl.sp) + ' بس' : '') + slDate + '.';
@@ -7877,6 +7890,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       else if(rain.sum30 >= 10) tip = 'الربيع ظاهر والأمطار مستمرة؛ وقت مناسب للكشتة.';
       else tip = 'الربيع ظاهر حولك. افتح الخريطة لترى أين يتركّز.';
     }
+    if(level === 'بقع ربيع' && !best) tip = 'الربيع بادي في بقع قريبة منك. اضغط «اعرض الربيع على الخريطة» تشوف وين يتركّز.';   // 5 ديسمبر: ما نقول «لا يُتوقع ربيع» مع «بقع ربيع»
     if(fyShelfOn()){
       const dot = /^#F1ECE2$/i.test(color) ? '#C9B48C' : color === '#EEF1DC' ? '#A3B85A' : color === '#E4F0D6' ? '#6FA84A' : '#2F7A3E';
       const ds = !rain ? '—' : rain.daysSince === null ? 'ما فيه' : rain.daysSince === 0 ? 'اليوم' : rain.daysSince === 1 ? 'أمس' : rain.daysSince === 2 ? 'قبل يومين' : 'قبل ' + fmt(rain.daysSince) + (rain.daysSince <= 10 ? ' أيام' : ' يوم');
