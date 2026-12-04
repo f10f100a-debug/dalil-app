@@ -4,7 +4,7 @@ name: QA
 on:
   push:
     branches: [main]
-    paths: ["index.html", "index-compat.html", "room.js", "room-compat.js", "map.html", "events.js", "sw.js", "tools/qa/**", "tools/check-old-android.cjs"]
+    paths: ["index.html", "room.js", "map.html", "events.js", "sw.js", "tools/qa/**", "tools/check-old-android.cjs"]
   schedule: [{ cron: "23 6 * * *" }]
   workflow_dispatch:
 concurrency: { group: qa, cancel-in-progress: true }
@@ -27,12 +27,12 @@ jobs:
           # محوّل صوت غرفة الرحلة للأندرويد (M4A/AAC مثل الآيفون)
           command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
           node tools/qa/aac_mux_check.js
-      # 4 ديسمبر: صيغة الكود لأندرويد القديم (WebView أقدم من 80 ما يفهم ?. و ??) — بعد «عمم» نضيف index.html و room.js هنا
+      # 4 ديسمبر: صيغة الكود لأندرويد القديم (WebView أقدم من 80 ما يفهم ?. و ??) — أي ?. أو ?? جديدة توقف الفحص
       - name: Old Android syntax
         id: oldand
         continue-on-error: true
         run: |
-          mkdir -p qa-out; node tools/check-old-android.cjs index-compat.html room-compat.js events.js > qa-out/oldand-qa.md 2>&1 || { cat qa-out/oldand-qa.md; exit 1; }
+          mkdir -p qa-out; node tools/check-old-android.cjs index.html room.js events.js > qa-out/oldand-qa.md 2>&1 || { cat qa-out/oldand-qa.md; exit 1; }
       # 4 ديسمبر: بطاقة «حالة الربيع حولك» مع شبكة مقطوعة — ما تقول «جرداء» عن مكان ما قرأته، وما تناقض القائمة
       - name: Spring card (weak network)
         id: sprcard

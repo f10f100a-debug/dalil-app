@@ -1187,7 +1187,8 @@
     const el = $('rmMembers'); if(!el) return;
     const a = B.getPos(), list = [...R.members.values()];
     $('rmMemTitle').textContent = 'الأعضاء (' + list.length + '/15) · الأقرب أولًا';
-    list.sort((x, y)=>(x.member_id === me() ? -1 : y.member_id === me() ? 1 : (distTo(x.member_id) ?? 1e12) - (distTo(y.member_id) ?? 1e12)));
+    const distOr = id=>{ const d = distTo(id); return d != null ? d : 1e12; };
+    list.sort((x, y)=>(x.member_id === me() ? -1 : y.member_id === me() ? 1 : (distOr(x.member_id)) - (distOr(y.member_id))));
     el.innerHTML = list.map(m=>{
       const mine = m.member_id === me(), p = R.pos.get(m.member_id), stale = p && Date.now() - p.t > STALE_MS;
       let sub;

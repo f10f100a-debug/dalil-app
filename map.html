@@ -180,7 +180,7 @@ body.embed #saveCard{top:54px;left:8px;right:8px;font-size:12px;padding:8px 10px
 </style><script>/* 21 نوفمبر (شاشة سيارة: الخريطة بيضاء بدون أي خطأ مسجل): حارس بسيط (ES5) — إذا ما اشتغلت الخريطة خلال 12 ث يرسل نوع المتصفح ودعم WebGL وأول خطأ */
 (function(){var first='';window.addEventListener('error',function(e){if(!first)first=String((e&&e.message)||'')+' @'+(e&&e.lineno)},true);
 /* 4 ديسمبر (تجربة dalil_lab_compat): 33 من 35 بلاغ «ml:0» كانت والخريطة مخفية (0x0، تتجهز بالخلفية) — ما نحكم إلا والخريطة ظاهرة، وبعد ما تظهر نعطيها 12 ث */
-var hid=0;function chk(){if(window.__mapOk)return;var lab=0;try{lab=localStorage.getItem('dalil_lab_compat')==='1'}catch(x){}
+var hid=0;function chk(){if(window.__mapOk)return;var lab=1;   /* عُمّمت 4 ديسمبر */
 if(lab&&(document.hidden||!innerWidth||!innerHeight)){hid=1;setTimeout(chk,3000);return}if(hid){hid=0;setTimeout(chk,12000);return}try{var w2=0,w1=0;try{w2=document.createElement('canvas').getContext('webgl2')?1:0}catch(x){}try{w1=document.createElement('canvas').getContext('webgl')?1:0}catch(x){}
 var st=document.getElementById('status');var msg='map:nostart w2:'+w2+' w1:'+w1+' ml:'+(window.maplibregl?1:0)+' st:'+(st?String(st.textContent||'').slice(0,50):'-')+' err:'+first.slice(0,90);
 var r=new XMLHttpRequest();r.open('POST','https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err');r.setRequestHeader('Content-Type','application/json');

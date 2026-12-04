@@ -6,10 +6,7 @@
  © 2026 أبو مالك اللهيبي — جميع الحقوق محفوظة
 -->
 <html lang="ar" dir="rtl">
-<head><script>/* 4 ديسمبر (تجربة dalil_lab_compat، أبو مالك: «جرب على جوالي اولا»): نسخة index-compat.html — نفس الكود بصيغة يفهمها متصفح أندرويد القديم (بدون ?. و ??).
-   التجربة تنقل هذا الجوال لها، وإطفاؤها يرجعه. ما يتكرر النقل خلال 8 ث (بدون نت ما نعلق بين الصفحتين) */
-(function(){try{var on=localStorage.getItem('dalil_lab_compat')==='1',cp=/index-compat\.html$/.test(location.pathname);if(on===cp)return;var k='dalil_compat_hop',t=+(sessionStorage.getItem(k)||0);if(Date.now()-t<8000)return;sessionStorage.setItem(k,String(Date.now()));location.replace((on?'index-compat.html':'./')+location.search+location.hash)}catch(e){}})();</script>
-<script>/* 29 نوفمبر (تجربة dalil_lab_bootdiag، أبو مالك: «لازم نعرف سبب تأخر الدخول»): أوقات مراحل الفتح بالملّي ثانية — بدون موقع أو بيانات شخصية */
+<head><script>/* 29 نوفمبر (تجربة dalil_lab_bootdiag، أبو مالك: «لازم نعرف سبب تأخر الدخول»): أوقات مراحل الفتح بالملّي ثانية — بدون موقع أو بيانات شخصية */
 try{if(localStorage.getItem('dalil_lab_bootdiag')==='1'){window.__bt={h:Math.round(performance.now()),vis:document.visibilityState};addEventListener('load',function(){setTimeout(function(){try{var n=performance.getEntriesByType('navigation')[0]||{},B=window.__bt,r=function(x){return x>0?Math.round(x):-1};
 var o={typ:(n.type||'').slice(0,3),ws:r(n.workerStart),rs:r(n.responseStart),head:B.h,ssh:B.ssh,dcl:r(n.domContentLoadedEventEnd),bs:B.bs,tx:n.transferSize,fn:localStorage.getItem('dalil_lab_fastnav')==='1'?1:0};
 var send=function(){var ck=o.ck||'boot';delete o.ck;var b=JSON.stringify({msg:JSON.stringify(o).slice(0,300),src:ck.slice(0,160),ver:'boot-diag',page:'index'}),U='https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err';if(navigator.sendBeacon)navigator.sendBeacon(U,new Blob([b],{type:'text/plain'}));else fetch(U,{method:'POST',body:b,keepalive:true})};if(!window.caches)return send();caches.open('dalil-flags').then(function(c){return c.match('/__diag/nav')}).then(function(x){return x?x.json():null}).then(function(d){if(d){o.sw=d.v;o.sf=d.f;o.sh=d.h1;o.sa=d.a;o.sb=d.b;o.sup=d.up;o.st0=Math.round(d.t0-performance.timeOrigin)}return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.open(k).then(function(c){return c.keys()}).then(function(r){return k.replace(/^dalil-/,'').slice(0,14)+':'+r.length})}))}).then(function(a){o.ck=a.join(',')})}).then(send,send)}catch(e){}},3000)})}}catch(e){}</script><script>/* 29 نوفمبر (تجربة dalil_lab_sprdb): صور الربيع المحفوظة من صندوق caches (يأخر فتح التطبيق) إلى IndexedDB — النقل بالخلفية مرة وحدة، ويكمل من وين وقف */
@@ -2468,7 +2465,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(++taps < 5) return; taps = 0;
       let box = document.getElementById('labBox'); if(box){ box.remove(); return; }
       box = document.createElement('div'); box.id = 'labBox'; box.style.cssText = 'margin-top:10px;text-align:right;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;line-height:1.9';
-      const LABS = [['dalil_lab_navbig', '📏 المسافة المتبقية كبيرة وواضحة أثناء التوجّه'], ['dalil_lab_setclean', '⚙️ ترتيب الإعدادات (بدون Zello، التواصل بالبريد، التشخيص والأشكال القديمة داخل «متقدم»)'], ['dalil_lab_sprcard', '🌱 شاشة البر: «حالة الربيع حولك» من طبقة الربيع بالخريطة + مسافة وحدة «كم منك» وأسماء موحّدة'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_compat', '🧓 نسخة تشتغل بجوالات الأندرويد القديمة (نفس التطبيق — للتأكد إنه ما تغيّر شي)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_trkghost', '👣 المسار السابق يبقى باهت على الخريطة وأنت تسجل مسار جديد'], ['dalil_lab_trkkeep', '🗺️ المسار المعروض يبقى بعد «بالبوصلة» وبعد فتح التطبيق (لين 12 ساعة)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_sprmap', '🌱 «الربيع على الخريطة» بدل كوبرنيكس + بدايات تأكدها الطبقة + «حولها مزرعة»'], ['dalil_lab_vhq', '🎬 فيديو الأحداث بجودة أعلى (720 بدل 480)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_car', '🚗 وضع شاشة السيارة (الشاشات العريضة بالعرض بس)'], ['dalil_lab_wkradar', '🗓️ مطر الأسبوع يخفي الرادار الحين'], ['dalil_lab_trkdom', '🔗 رابط المسار على dalilbarr.com'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
+      const LABS = [['dalil_lab_navbig', '📏 المسافة المتبقية كبيرة وواضحة أثناء التوجّه'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_trkghost', '👣 المسار السابق يبقى باهت على الخريطة وأنت تسجل مسار جديد'], ['dalil_lab_trkkeep', '🗺️ المسار المعروض يبقى بعد «بالبوصلة» وبعد فتح التطبيق (لين 12 ساعة)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_sprmap', '🌱 «الربيع على الخريطة» بدل كوبرنيكس + بدايات تأكدها الطبقة + «حولها مزرعة»'], ['dalil_lab_vhq', '🎬 فيديو الأحداث بجودة أعلى (720 بدل 480)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_car', '🚗 وضع شاشة السيارة (الشاشات العريضة بالعرض بس)'], ['dalil_lab_wkradar', '🗓️ مطر الأسبوع يخفي الرادار الحين'], ['dalil_lab_trkdom', '🔗 رابط المسار على dalilbarr.com'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
       const get = k=>{ try{ if(k === 'dalil_lab_icons') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_font') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_home'){ const v = localStorage.getItem(k); return v === '1' || (v !== '0' && Date.now() >= Date.parse('2026-11-17T17:30:00+03:00')); } return ['dalil_lab_layout', 'dalil_lab_week', 'dalil_lab_nc', 'dalil_lab_camp', 'dalil_lab_where', 'dalil_lab_coords', 'dalil_lab_style', 'dalil_lab_poi', 'dalil_lab_ruler', 'dalil_lab_rainbar', 'dalil_lab_fastgps', 'dalil_lab_pttwait', 'dalil_lab_wkheavy', 'dalil_lab_xclr', 'dalil_lab_xbig', 'dalil_lab_sprdb', 'dalil_lab_rlfit', 'dalil_lab_pinsave', 'dalil_lab_fylbl', 'dalil_lab_fydens', 'dalil_lab_plink', 'dalil_lab_shrfab', 'dalil_lab_trkshort', 'dalil_lab_mapfollow', 'dalil_lab_fynew', 'dalil_lab_fyshelf', 'dalil_lab_spring', 'dalil_lab_fydot', 'dalil_lab_r2', 'dalil_lab_sproff', 'dalil_lab_nogl', 'dalil_lab_sprunder', 'dalil_lab_wk2', 'dalil_lab_fastboot', 'dalil_lab_fyfix', 'dalil_lab_blobs', 'dalil_lab_early2', 'dalil_lab_barrback', 'dalil_lab_trim', 'dalil_lab_names5', 'dalil_lab_bigarrow', 'dalil_lab_tour', 'dalil_lab_pushctx'].includes(k) ? localStorage.getItem(k) !== '0' : k === 'dalil_lab_mapfull' && /iPhone|iPad|iPod|DalilApp\/|Android/i.test(navigator.userAgent || '') ? localStorage.getItem(k) !== '0' : localStorage.getItem(k) === '1'; }catch(e){ return false; } };
@@ -2480,10 +2477,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
           else if(c.dataset.lab === 'dalil_lab_mapfull') localStorage.setItem(c.dataset.lab, c.checked ? '1' : '0');
           else if(['dalil_lab_layout', 'dalil_lab_week', 'dalil_lab_nc', 'dalil_lab_camp', 'dalil_lab_where', 'dalil_lab_coords', 'dalil_lab_style', 'dalil_lab_poi', 'dalil_lab_ruler', 'dalil_lab_rainbar', 'dalil_lab_fastgps', 'dalil_lab_pttwait', 'dalil_lab_wkheavy', 'dalil_lab_xclr', 'dalil_lab_xbig', 'dalil_lab_sprdb', 'dalil_lab_rlfit', 'dalil_lab_pinsave', 'dalil_lab_fylbl', 'dalil_lab_fydens', 'dalil_lab_plink', 'dalil_lab_shrfab', 'dalil_lab_trkshort', 'dalil_lab_mapfollow', 'dalil_lab_fynew', 'dalil_lab_fyshelf', 'dalil_lab_spring', 'dalil_lab_fydot', 'dalil_lab_r2', 'dalil_lab_sproff', 'dalil_lab_nogl', 'dalil_lab_sprunder', 'dalil_lab_wk2', 'dalil_lab_fastboot', 'dalil_lab_fyfix', 'dalil_lab_blobs', 'dalil_lab_early2', 'dalil_lab_barrback', 'dalil_lab_trim', 'dalil_lab_names5', 'dalil_lab_bigarrow', 'dalil_lab_tour', 'dalil_lab_pushctx'].includes(c.dataset.lab)) c.checked ? localStorage.removeItem(c.dataset.lab) : localStorage.setItem(c.dataset.lab, '0');   // 14 نوفمبر: الرادار بعد 30 د ومخيمك آمن ووين أطلع للكل (تنطفي بـ '0')
           else c.checked ? localStorage.setItem(c.dataset.lab, '1') : localStorage.removeItem(c.dataset.lab); }catch(e){}
-        if(c.dataset.lab === 'dalil_lab_compat'){ try{ sessionStorage.removeItem('dalil_compat_hop'); }catch(e){} toast(c.checked ? '🧓 ننقلك للنسخة القديمة الصيغة — نفس التطبيق' : 'رجّعناك للنسخة العادية'); setTimeout(()=>location.replace((c.checked ? 'index-compat.html' : './') + location.search + location.hash), 900); }
-        else if(c.dataset.lab === 'dalil_lab_navbig'){ toast(c.checked ? '📏 شغّلنا التجربة — توجّه لأي مكان' : 'رجّعنا البطاقة كما كانت'); const f = document.getElementById('trackMapFrame'); if(f && f.src) f.src = f.src; }
-        else if(c.dataset.lab === 'dalil_lab_setclean'){ toast(c.checked ? '⚙️ شغّلنا التجربة — يعيد فتح التطبيق' : 'رجّعنا الإعدادات كما كانت'); setTimeout(()=>location.reload(), 900); }
-        else if(c.dataset.lab === 'dalil_lab_sprcard'){ toast(c.checked ? '🌱 شغّلنا التجربة — افتح صفحة البر' : 'رجّعنا صور ناسا'); }
+        if(c.dataset.lab === 'dalil_lab_navbig'){ toast(c.checked ? '📏 شغّلنا التجربة — توجّه لأي مكان' : 'رجّعنا البطاقة كما كانت'); const f = document.getElementById('trackMapFrame'); if(f && f.src) f.src = f.src; }
         else if(c.dataset.lab === 'dalil_lab_orientfix'){ toast(c.checked ? '🧭 شغّلنا التجربة — افتح الخريطة' : 'رجّعنا الطريقة القديمة'); const f = document.getElementById('trackMapFrame'); if(f && f.src) f.src = f.src; }
         else if(c.dataset.lab === 'dalil_lab_andlite' || c.dataset.lab === 'dalil_lab_spring' || c.dataset.lab === 'dalil_lab_fydot' || c.dataset.lab === 'dalil_lab_sprmap' || c.dataset.lab === 'dalil_lab_sprunder' || c.dataset.lab === 'dalil_lab_fastboot' || c.dataset.lab === 'dalil_lab_fyfix' || c.dataset.lab === 'dalil_lab_blobs' || c.dataset.lab === 'dalil_lab_barrback' || c.dataset.lab === 'dalil_lab_early2' || c.dataset.lab === 'dalil_lab_trim' || c.dataset.lab === 'dalil_lab_names5' || c.dataset.lab === 'dalil_lab_bigarrow' || c.dataset.lab === 'dalil_lab_tour' || c.dataset.lab === 'dalil_lab_pushctx' || c.dataset.lab === 'dalil_lab_barroute' || c.dataset.lab === 'dalil_lab_trkkeep' || c.dataset.lab === 'dalil_lab_trkghost' || c.dataset.lab === 'dalil_lab_xbig' || c.dataset.lab === 'dalil_lab_wk2' || c.dataset.lab === 'dalil_lab_car' || c.dataset.lab === 'dalil_lab_fyreg' || c.dataset.lab === 'dalil_lab_fyempty' || c.dataset.lab === 'dalil_lab_fyshelf' || c.dataset.lab === 'dalil_lab_fynew' || c.dataset.lab === 'dalil_lab_trkshort' || c.dataset.lab === 'dalil_lab_mapfollow' || c.dataset.lab === 'dalil_lab_shrfab' || c.dataset.lab === 'dalil_lab_plink' || c.dataset.lab === 'dalil_lab_fydens' || c.dataset.lab === 'dalil_lab_fylbl' || c.dataset.lab === 'dalil_lab_pinsave' || c.dataset.lab === 'dalil_lab_rlfit' || c.dataset.lab === 'dalil_lab_wkheavy' || c.dataset.lab === 'dalil_lab_xclr' || c.dataset.lab === 'dalil_lab_wkradar' || c.dataset.lab === 'dalil_lab_trkdom' || c.dataset.lab === 'dalil_lab_font' || c.dataset.lab === 'dalil_lab_icons' || c.dataset.lab === 'dalil_lab_home' || c.dataset.lab === 'dalil_lab_rainbar' || c.dataset.lab === 'dalil_lab_sproff' || c.dataset.lab === 'dalil_lab_fyconf' || c.dataset.lab === 'dalil_lab_vhq' || c.dataset.lab === 'dalil_lab_r2' || c.dataset.lab === 'dalil_lab_pttwait' || c.dataset.lab === 'dalil_lab_tiltcmp' || c.dataset.lab === 'dalil_lab_owner' || c.dataset.lab === 'dalil_lab_ruler' || c.dataset.lab === 'dalil_lab_style' || c.dataset.lab === 'dalil_lab_poi' || c.dataset.lab === 'dalil_lab_coords' || c.dataset.lab === 'dalil_lab_fastgps' || c.dataset.lab === 'dalil_lab_layout' || c.dataset.lab === 'dalil_lab_mapfull' || c.dataset.lab === 'dalil_lab_camp' || c.dataset.lab === 'dalil_lab_where'){ toast(c.checked ? 'شغّلنا التجربة — يعيد فتح التطبيق' : 'رجّعنا الشكل الأصلي'); setTimeout(()=>location.reload(), 900); }
         else{ toast(c.dataset.lab === 'dalil_lab_nc' ? (c.checked ? '🔮 شغّلنا الرادار بعد 30 د — افتح الرادار في الخريطة' : 'أُطفئ تنبؤ الرادار') : c.checked ? '🧪 شغّلنا مطر الأسبوع — تلقاه في الخريطة' : 'أُطفئ مطر الأسبوع'); const f = document.getElementById('trackMapFrame'); if(f && f.src) f.src = f.src; }
@@ -2737,7 +2731,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const embedded=(()=>{try{return window.self!==window.top}catch(e){return true}})();
     document.getElementById('diagMode').textContent=window.DALIL_ANDROID?'تطبيق أندرويد '+(((navigator.userAgent.match(/DalilAndroid\/([0-9.]+)/)||[])[1])||'1.0'):window.DALIL_NATIVE?'تطبيق الآيفون '+(((navigator.userAgent.match(/DalilApp\/([0-9.]+)/)||[])[1])||'1.0'):isStandalone?'تطبيق مثبت':embedded?'داخل متصفح مضمّن':isIOS?(isSafari?'Safari':'متصفح داخل تطبيق'):'متصفح عادي';
     document.getElementById('diagSecure').textContent=window.isSecureContext?'✅ HTTPS':'❌ غير آمن';
-    const accuracy=state.pos?.accuracy!=null?' — دقة ±'+Math.round(state.pos.accuracy)+'م':'';
+    const accuracy=(state.pos&&state.pos.accuracy)!=null?' — دقة ±'+Math.round(state.pos.accuracy)+'م':'';
     document.getElementById('diagGps').textContent=state.pos?'✅ يعمل '+ageText(lastPositionAt)+accuracy:(lastPositionError||'⏳ لم تصل إشارة بعد');
     const source=state.headingSource==='compass'?(Date.now()-nativeHeadingAt<3000?'بوصلة الآيفون المدمجة':'مستشعر الجهاز'):state.headingSource==='gps'?'اتجاه الحركة GPS':state.headingSource==='fused'?'GPS مع المستشعر (أثناء القيادة)':'';
     document.getElementById('diagCompass').textContent=state.heading!==null?'✅ يعمل '+ageText(lastHeadingAt)+(source?' — '+source:''):(compassStarted?'⏳ بانتظار بيانات الاتجاه':'⚠️ غير مشغّل');
@@ -4942,14 +4936,14 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     if(ri < 0){ into.regions.push(region); ri = into.regions.length - 1; }
     let added = 0;
     for(const pm of doc.getElementsByTagName('Placemark')){
-      const coordsEl = pm.getElementsByTagName('Point')[0]?.getElementsByTagName('coordinates')[0];
+      const ptEl = pm.getElementsByTagName('Point')[0], coordsEl = ptEl ? ptEl.getElementsByTagName('coordinates')[0] : undefined;
       if(!coordsEl) continue;
       const nameEl = [...pm.children].find(el=>el.localName === 'name');
       const name = (nameEl ? nameEl.textContent : '').replace(/\s+/g,' ').trim();
       const [lng, lat] = coordsEl.textContent.trim().split(',').map(Number);
       if(!validLatLng(lat, lng)) continue;
       const nm0 = name || fallbackName + ' — نقطة ' + (added + 1);
-      const folder = pm.parentElement && pm.parentElement.localName === 'Folder' ? [...pm.parentElement.children].find(el=>el.localName === 'name')?.textContent : '';
+      const folder = pm.parentElement && pm.parentElement.localName === 'Folder' ? ([...pm.parentElement.children].find(el=>el.localName === 'name') || {}).textContent : '';
       const kind = catalogCategory(folder);
       let ci = into.cats.indexOf(kind);
       if(ci < 0){ into.cats.push(kind); ci = into.cats.length - 1; }
@@ -5076,7 +5070,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   function kmlLines(text, base){
     let doc; try{ doc = parseXml(text); }catch(e){ return 0; } let n = 0;
     for(const pm of doc.getElementsByTagName('Placemark')){
-      const nm = [...pm.children].find(el=>el.localName === 'name')?.textContent?.trim() || base;
+      const nm = (([...pm.children].find(el=>el.localName === 'name') || {}).textContent || '').trim() || base;
       for(const ls of pm.getElementsByTagName('LineString')){
         const c = ls.getElementsByTagName('coordinates')[0]; if(!c) continue;
         n += importTrack(nm, c.textContent.trim().split(/\s+/).map(t=>{ const [lng, lat] = t.split(',').map(Number); return {lat, lng}; }));
@@ -5089,7 +5083,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   function importGpxText(text, base, into){
     const xml = parseXml(text);
     let pts = 0, lines = 0;
-    const nameOf = el=>[...el.children].find(c=>c.localName === 'name')?.textContent?.trim();
+    const nameOf = el=>{ const n = [...el.children].find(c=>c.localName === 'name'); return n ? n.textContent.trim() : undefined; };
     for(const w of xml.getElementsByTagNameNS('*', 'wpt')) pts += addPoint(into, base, 'معلم', nameOf(w), Number(w.getAttribute('lat')), Number(w.getAttribute('lon')));
     for(const t of [...xml.getElementsByTagNameNS('*', 'trk'), ...xml.getElementsByTagNameNS('*', 'rte')]){
       const nodes = [...t.getElementsByTagNameNS('*', 'trkpt'), ...t.getElementsByTagNameNS('*', 'rtept')];
@@ -5321,7 +5315,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
             const MI = await loadMI(), zip = isZip ? await MI.zipEntries(buf) : null;
             const resolve = async href=>{
               const h = decodeURIComponent(href).replace(/\\/g, '/').replace(/^\.\//, '').toLowerCase();
-              if(zip){ const get = zip.get(h) || [...zip.entries()].find(([k])=>k.split('/').pop() === h.split('/').pop())?.[1]; return get ? get() : null; }
+              if(zip){ const get = zip.get(h) || ([...zip.entries()].find(([k])=>k.split('/').pop() === h.split('/').pop()) || [])[1]; return get ? get() : null; }
               const f = findFile(h); if(f) used.add(f); return f;
             };
             const blob = await MI.fromGroundOverlays(parseXml(text), resolve, progress);
@@ -5623,7 +5617,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     renderPlaces();
     toast('تم حذف «'+place.name+'»');
   });
-  function escapeHtml(s){ return String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function escapeHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
   async function shareLocation(place){
     if(!place || !validLatLng(Number(place.lat), Number(place.lng))){
@@ -5867,8 +5861,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     // 10 نوفمبر: كان يقرأ احتمال المطر لليوم كامل، فيظل الشريط الأحمر لين نص الليل بعد ما وقف المطر → الـ 6 ساعات الجاية بس
     const ht=(hourly&&hourly.time)||[], nk=String(current.time||'').slice(0,13);
     let h0=ht.findIndex(t=>String(t).slice(0,13)>=nk);
-    const rain=h0<0?(ht.length?0:Number(daily.precipitation_probability_max?.[0])||0):Math.max(0,...ht.slice(h0,h0+6).map((_,k)=>Number(hourly.precipitation_probability?.[h0+k])||0));
-    const max=Number(daily.temperature_2m_max?.[0]), min=Number(daily.temperature_2m_min?.[0]);
+    const rain=h0<0?(ht.length?0:Number((daily.precipitation_probability_max || [])[0])||0):Math.max(0,...ht.slice(h0,h0+6).map((_,k)=>Number((hourly.precipitation_probability || [])[h0+k])||0));
+    const max=Number((daily.temperature_2m_max || [])[0]), min=Number((daily.temperature_2m_min || [])[0]);
     const code=Number(current.weather_code);
     if(gust>=50 || wind>=40) warnings.push('رياح قوية؛ تجنّب الأماكن المكشوفة وثبّت معدات الرحلة');
     if(rain>=70 || code>=95) warnings.push('احتمال أمطار أو عواصف مرتفع');
@@ -5916,14 +5910,14 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
 
     // المربعات: لا نعرض أي قيمة غير متوفرة
     const tiles = [];
-    const max = Number(daily.temperature_2m_max?.[0]), min = Number(daily.temperature_2m_min?.[0]);
+    const max = Number((daily.temperature_2m_max || [])[0]), min = Number((daily.temperature_2m_min || [])[0]);
     if(Number.isFinite(max) && Number.isFinite(min)) tiles.push(wxTile('therm', 'العظمى / الصغرى', iso(Math.round(max) + '° / ' + Math.round(min) + '°')));
     const wind = Number(current.wind_speed_10m), gust = Number(current.wind_gusts_10m), wdir = Number(current.wind_direction_10m);
     if(Number.isFinite(wind)){
       const arrow = Number.isFinite(wdir) ? `<span class="cp-ic" style="width:18px;height:18px;margin-inline-start:6px;transform:rotate(${(wdir+180)%360}deg)" title="اتجاه هبوب الرياح">${ico('nav')}</span>` : '';
       tiles.push(wxTile('wind', 'الرياح', iso(Math.round(wind)) + ' كم/س', (Number.isFinite(wdir) ? windName(wdir) : '') + (Number.isFinite(gust) ? ' · هبّات ' + iso(Math.round(gust)) : ''), arrow));
     }
-    const rain = Number(daily.precipitation_probability_max?.[0]), hum = Number(current.relative_humidity_2m);
+    const rain = Number((daily.precipitation_probability_max || [])[0]), hum = Number(current.relative_humidity_2m);
     if(Number.isFinite(rain)) tiles.push(wxTile('drop', 'احتمال المطر', iso(Math.round(rain) + '%'), Number.isFinite(hum) ? 'الرطوبة ' + iso(Math.round(hum) + '%') : ''));
     const dust = bundle.dust ? Number(bundle.dust.dust) : NaN;
     if(dustLevel(dust)) tiles.push(wxTile('dust', 'الغبار', dustLevel(dust), iso(Math.round(dust)) + ' ميكروغرام/م³ · تقدير'));
@@ -5939,9 +5933,9 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     if(start < 0) start = 0;
     let hoursHtml = '';
     for(let i=start; i<Math.min(times.length, start+12); i++){
-      const g = Number(hourly.wind_gusts_10m?.[i]), w = Number(hourly.wind_speed_10m?.[i]), t = Number(hourly.temperature_2m?.[i]);
-      const r = Number(hourly.precipitation_probability?.[i]);
-      hoursHtml += `<div class="wx-hour${i===start?' now':''}"><div class="t">${i===start?'الآن':wxHour(times[i])}</div>${icoSpan(WEATHER_ICON_BY_CODE(Number(hourly.weather_code?.[i])))}`+
+      const g = Number((hourly.wind_gusts_10m || [])[i]), w = Number((hourly.wind_speed_10m || [])[i]), t = Number((hourly.temperature_2m || [])[i]);
+      const r = Number((hourly.precipitation_probability || [])[i]);
+      hoursHtml += `<div class="wx-hour${i===start?' now':''}"><div class="t">${i===start?'الآن':wxHour(times[i])}</div>${icoSpan(WEATHER_ICON_BY_CODE(Number((hourly.weather_code || [])[i])))}`+
         `<div class="v">${Number.isFinite(t)?iso(Math.round(t)+'°'):''}</div>`+
         `<div class="w${g>=40?' strong':''}">${Number.isFinite(w)?iso(Math.round(w))+' كم/س':''}</div>`+
         (Number.isFinite(g) ? `<div class="w g${g>=40?' strong':''}">هبّات ${iso(Math.round(g))}</div>` : '')+
@@ -5954,12 +5948,12 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     let daysHtml = '';
     days.forEach((d, i)=>{
       const name = i === 0 ? 'اليوم' : i === 1 ? 'غدًا' : new Date(d + 'T12:00:00').toLocaleDateString('ar-SA', {weekday:'long'});
-      const dm = Number(daily.temperature_2m_max?.[i]), dn = Number(daily.temperature_2m_min?.[i]);
-      const dg = Number(daily.wind_gusts_10m_max?.[i]), dr = Number(daily.precipitation_probability_max?.[i]);
+      const dm = Number((daily.temperature_2m_max || [])[i]), dn = Number((daily.temperature_2m_min || [])[i]);
+      const dg = Number((daily.wind_gusts_10m_max || [])[i]), dr = Number((daily.precipitation_probability_max || [])[i]);
       const meta = [];
       if(Number.isFinite(dg)) meta.push('هبّات ' + iso(Math.round(dg)) + ' كم/س');
       if(Number.isFinite(dr) && dr >= 10) meta.push('مطر ' + iso(Math.round(dr) + '%'));
-      daysHtml += `<div class="wx-day"><div class="d">${name}</div>${icoSpan(WEATHER_ICON_BY_CODE(Number(daily.weather_code?.[i])))}<div class="m">${meta.join(' · ')}</div>`+
+      daysHtml += `<div class="wx-day"><div class="d">${name}</div>${icoSpan(WEATHER_ICON_BY_CODE(Number((daily.weather_code || [])[i])))}<div class="m">${meta.join(' · ')}</div>`+
         `<div class="r">${Number.isFinite(dm)?iso(Math.round(dm)+'°'):''} <span>${Number.isFinite(dn)?iso(Math.round(dn)+'°'):''}</span></div></div>`;
     });
     document.getElementById('wxDays').innerHTML = daysHtml;
@@ -6400,7 +6394,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     }
     const last = state.trackPoints[state.trackPoints.length-1];
     const d = last ? haversine(last.lat, last.lng, state.pos.lat, state.pos.lng) : 999;
-    const elapsed = last?.t ? Math.max(1,(Date.now()-last.t)/1000) : 1;
+    const elapsed = last && last.t ? Math.max(1,(Date.now()-last.t)/1000) : 1;
     if(last && d/elapsed > 70){
       document.getElementById('trackGpsStatus').textContent = '🟠 تم تجاهل قفزة GPS غير منطقية — التسجيل مستمر';
       return;
@@ -6812,7 +6806,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   }
 
   function xmlEscape(value){
-    return String(value ?? '').replace(/[<>&'\"]/g, c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
+    return String(value == null ? '' : value).replace(/[<>&'\"]/g, c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
   }
 
   // 18 نوفمبر (أبو مالك: «كثير من الناس ما تعرف تستقبل ملف المسار»): المشاركة صارت رابط — اللي يضغطه يفتح دليل
@@ -6952,8 +6946,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     }).filter(p=>validLatLng(p.lat,p.lng));
     if(points.length<2) throw new Error('few points');
     const nameNode=[...xml.getElementsByTagNameNS('*','name')][0];
-    const firstTime=points.find(p=>p.t)?.t, lastTime=[...points].reverse().find(p=>p.t)?.t;
-    return {id:'gpx-'+Date.now().toString(36), name:(nameNode?.textContent||String(fileName||'').replace(/\.gpx$/i,'')||'مسار مستلم').trim().slice(0,60),
+    const firstTime=(points.find(p=>p.t)||{}).t, lastTime=([...points].reverse().find(p=>p.t)||{}).t;
+    return {id:'gpx-'+Date.now().toString(36), name:((nameNode&&nameNode.textContent)||String(fileName||'').replace(/\.gpx$/i,'')||'مسار مستلم').trim().slice(0,60),
       points, dist:trackDistance(points), duration:firstTime&&lastTime&&lastTime>=firstTime?lastTime-firstTime:0, createdAt:Date.now(), imported:true};
   }
   // 1.11: ملف مسار انفتح بدليل من واتساب/الملفات/الإيميل — يفتح الخريطة والمسار مرسوم وشريط «اتبعه» (مثل رابط المسار)
@@ -6967,7 +6961,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   };
   document.getElementById('importGpxBtn').addEventListener('click',()=>document.getElementById('importGpxInput').click());
   document.getElementById('importGpxInput').addEventListener('change',async e=>{
-    const file=e.target.files?.[0];
+    const file=(e.target.files||[])[0];
     e.target.value='';
     if(!file) return;
     try{
@@ -7020,7 +7014,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
         await navigator.share({title:'نسخة دليل الاحتياطية',files:[file]});
         return;
       }catch(err){
-        if(err?.name==='AbortError') return;
+        if(err&&err.name==='AbortError') return;
       }
     }
     downloadFile(file);
@@ -7028,16 +7022,16 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   });
   document.getElementById('importBackupBtn').addEventListener('click',()=>document.getElementById('importBackupInput').click());
   document.getElementById('importBackupInput').addEventListener('change',async e=>{
-    const file=e.target.files?.[0];
+    const file=(e.target.files||[])[0];
     e.target.value='';
     if(!file) return;
     try{
       const backup=JSON.parse(await file.text());
-      if(backup?.app!=='Dalil'||!backup.data||typeof backup.data!=='object') throw new Error('invalid backup');
+      if(!backup||backup.app!=='Dalil'||!backup.data||typeof backup.data!=='object') throw new Error('invalid backup');
       const entries=Object.entries(backup.data).filter(([key,value])=>key.startsWith('dalil_')&&typeof value==='string');
       if(!entries.length) throw new Error('empty backup');
       if(!confirm('استعادة النسخة ستستبدل محفوظات دليل الحالية. هل تريد المتابعة؟')) return;
-      [...Array(localStorage.length)].map((_,i)=>localStorage.key(i)).filter(k=>k?.startsWith('dalil_')).forEach(k=>localStorage.removeItem(k));
+      [...Array(localStorage.length)].map((_,i)=>localStorage.key(i)).filter(k=>k&&k.startsWith('dalil_')).forEach(k=>localStorage.removeItem(k));
       entries.forEach(([key,value])=>localStorage.setItem(key,value));
       alert('تمت استعادة النسخة بنجاح. سيُعاد تحميل التطبيق الآن.');
       location.reload();
@@ -7127,7 +7121,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     if(roomLoading) return roomLoading;
     roomLoading = new Promise((resolve, reject)=>{
       const sc = document.createElement('script');
-      sc.src = 'room.js?v=37';
+      sc.src = 'room.js?v=38';
       sc.onload = ()=>window.DalilRoom ? resolve(window.DalilRoom) : reject(new Error('room'));
       sc.onerror = ()=>{ roomLoading = null; reject(new Error('room')); };
       document.head.appendChild(sc);
@@ -7162,7 +7156,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     if(eventsLoading) return eventsLoading;
     eventsLoading = new Promise((resolve, reject)=>{
       const sc = document.createElement('script');
-      sc.src = 'events.js?v=31';
+      sc.src = 'events.js?v=32';
       sc.onload = ()=>window.DalilEvents ? resolve(window.DalilEvents) : reject(new Error('events'));
       sc.onerror = ()=>{ eventsLoading = null; reject(new Error('events')); };
       document.head.appendChild(sc);
@@ -7202,7 +7196,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   // 4 ديسمبر (تجربة dalil_lab_sprcard، أبو مالك: «ليش جرداء مع إن فيه بداية ربيع وربيع متوسط؟»): بطاقة «حالة الربيع حولك» من نفس طبقة الربيع
   //   اللي بالخريطة (صور القمر الأوروبي ~20 م، تصنيفنا) بدل صور ناسا (250 م–1 كم، متوسط 8 أيام) — دائرة 3 كم حولك.
   //   القطع (0.25°) موجودة بس للأماكن اللي فيها شي؛ القطعة الناقصة = ما فيها ربيع. ولو ولا قطعة حولك → نرجع لناسا مثل قبل
-  function sprCardLab(){ try{ return localStorage.getItem('dalil_lab_sprcard') === '1'; }catch(e){ return false; } }
+  function sprCardLab(){ return true; }   // عُمّمت 4 ديسمبر (أبو مالك: «عمم»)
   async function springLayerAround(lat, lng){
     const tf = (u, json)=>Promise.race([fetch(u).then(r=>r.ok ? (json ? r.json() : r.blob()) : null).catch(()=>null), new Promise(ok=>setTimeout(()=>ok(null), 15000))]);
     // 4 ديسمبر (أبو مالك: «ليش قرأ جرداء ويوم سويت تحديث رجع للصحيح؟»): أول فتحة على 4G القطع (واحدة ورا الثانية، 12 ث لكل وحدة) ما لحقت ← رجعنا لناسا «جرداء».
@@ -7369,7 +7363,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const {green, earlyAll, newAll, peopleAll, rows, pos, fmt, LV_AR} = o;
     // 4 ديسمبر (تجربة dalil_lab_sprcard، أبو مالك: «هل هذه الشاشة مناسبة وليس فيها أخطاء؟»): مسافة وحدة واضحة «X كم منك» (الوصف «غرب القصعاء» بدون رقم)،
     //   واسم واحد للحالة (بداية ربيع/متوسط/كثيف) بدل خفيفة/بداية/بداية ربيع، و«الخضراء» بالهمزة
-    const SL = (()=>{ try{ return localStorage.getItem('dalil_lab_sprcard') === '1'; }catch(e){ return false; } })();
+    const SL = true;   // عُمّمت 4 ديسمبر
     const kmT = r=>r.km != null ? (r.dir ? r.dir.arr + ' ' : '') + (r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)) + (SL ? ' كم منك' : ' كم') : '';
     const noKm = t=>SL ? String(t).replace(/(·\s*)?\d+(?:\.\d+)?\s*كم\s+(?=(?:شمال|جنوب|شرق|غرب))/g, (m, dot)=>dot || '') : t;   // «23 كم غرب القصعاء» ← «غرب القصعاء»
     const dens = r=>SL ? '' : r.pct != null ? (r.g < 150 ? 'خفيفة' : r.g < 300 ? 'متوسطة' : 'كثيفة') : '';
@@ -7570,7 +7564,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     // 17 نوفمبر: اسم الفلتر المختار وعدد الفياض فوق القائمة (الزر ممكن يكون برا الشاشة بعد سحب الشريط)
     { const fl = document.getElementById('faydFilt'), FN = {near:'📍 الأقرب لي (خلال 150 كم)', riyadh:'الرياض', east:'الصمان والشرقية', north:'الحدود الشمالية والجوف', hail:'حائل والقصيم', west:'تبوك والمدينة', south:'مكة والجنوب'};
       if(fl){ fl.hidden = !FN[faydFilter]; if(FN[faydFilter]) fl.innerHTML = 'تعرض: <b>' + FN[faydFilter] + '</b> · ' + green.length + (green.length === 1 ? ' فيضة' : ' فيضة') + ' خضرا'; } }
-    const peopleAll = rows.filter(r=>r.people).sort((a, b)=>(b.repLv || 0) - (a.repLv || 0) || (a.km ?? 1e9) - (b.km ?? 1e9)), people = peopleAll.slice(0, 5);
+    const peopleAll = rows.filter(r=>r.people).sort((a, b)=>(b.repLv || 0) - (a.repLv || 0) || (a.km != null ? a.km : 1e9) - (b.km != null ? b.km : 1e9)), people = peopleAll.slice(0, 5);
     const LV_AR = ['', 'بداية', 'متوسط', 'كثيف'];
     const peopleHtml = people.length ? `<div class="fy-sub" style="margin:12px 0 4px">🌱 بلاغات الناس — ما أكدها القمر بعد</div>` + people.map(r=>`<button type="button" class="fy-row" data-fy-i="${r.i}"><span class="fy-n">·</span><span><span class="fy-name">${fyNm(r)}</span><span class="fy-meta" style="display:block">${escapeHtml(r.region)}${r.km != null ? ' · ' + (r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)) + ' كم' : ''} · بلاغ «${LV_AR[r.repLv] || 'ربيع'}» خلال 1.5 كم</span></span></button>`).join('') : '';
     // 17 نوفمبر (رفحاء): «🌱 بدايات أولى» — القمر شاف زيادة خفيفة (تحت حد «بدأ الربيع») بصورة حديثة: عشب صغير يبان بالميدان أكثر من القمر.
@@ -7631,7 +7625,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     setText('fqSub', 'موسم ' + fqData.season + '/' + (fqData.season + 1 + '').slice(2) + ' · مطر الوسم من 16 أكتوبر · آخر تحديث ' + fqDay(fqData.asof));
     const pos = state.pos;
     const rows = fqData.rows.map(r=>({...r, km: pos ? haversine(pos.lat, pos.lng, r.lat, r.lng) / 1000 : null}))
-      .sort((a, b)=>b.st - a.st || b.mm - a.mm || (a.km ?? 0) - (b.km ?? 0));
+      .sort((a, b)=>b.st - a.st || b.mm - a.mm || (a.km != null ? a.km : 0) - (b.km != null ? b.km : 0));
     const max = Math.max(fqData.great || 40, ...rows.map(r=>r.mm));
     const ST = [['ما نزل مطر كافي','fy-p0'],['مطر جيد','fy-p3'],['مطر ممتاز','fy-p4']];
     const shown = rows.slice(0, faydMore ? 30 : 8);
@@ -8223,7 +8217,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       const mk = (ic, t, key, kind)=>{ const l = document.createElement('label'); l.className = 'push-row';
         l.innerHTML = '<span>' + ic + ' ' + t + ' <button type="button" class="lab-play" aria-label="اسمع">▶ اسمع</button></span><select class="text-input" aria-label="' + t + '"><option value="1">تشغيل</option><option value="0">إيقاف</option></select>';
         const play = ()=>(window.__dalilTone ? Promise.resolve() : loadEvents()).then(()=>window.__dalilTone && window.__dalilTone(kind, true)).catch(()=>{});
-        const sel = l.querySelector('select'); sel.value = get(key) ?? base;
+        const sel = l.querySelector('select'); const selV = get(key); sel.value = selV != null ? selV : base;
         sel.addEventListener('change', ()=>{ try{ localStorage.setItem(key, sel.value); }catch(e){} if(sel.value === '1') play(); });
         l.querySelector('.lab-play').addEventListener('click', e=>{ e.preventDefault(); e.stopPropagation(); play(); });
         return l; };
@@ -8256,7 +8250,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     // 4 ديسمبر (تجربة dalil_lab_setclean، أبو مالك: «هل تحتاج ترتيب بحيث اللي يراها يرى إنه تطبيق رسمي؟» ← «افعل ما تراه» + «غرفة zello لا أريدها»):
     //   بدون Zello · «البيانات» = النسخة الاحتياطية والأذونات (زر التفعيل يختفي إذا الإذنين مفعّلة) · «عن التطبيق» تحت ·
     //   التشخيص وأزرار «رجّع … القديم» داخل «⚙️ متقدم» مطويّة آخر الصفحة · صيغ الإحداثيات بالعربي
-    const CLEAN = (()=>{ try{ return localStorage.getItem('dalil_lab_setclean') === '1'; }catch(e){ return false; } })();
+    const CLEAN = true;   // عُمّمت 4 ديسمبر (أبو مالك: «عمم»)
     if(CLEAN){ (blocks['قناة الرحلة في Zello'] || []).forEach(el=>el.remove()); delete blocks['قناة الرحلة في Zello']; }
     const GROUPS = CLEAN ? [['🔔 التنبيهات', ['التنبيهات']],
       ['🗺️ الخريطة', ['خرائط البر', 'اتجاه الخريطة', 'حجم أسماء الخريطة', 'صيغة الإحداثيات الافتراضية']],
@@ -9084,7 +9078,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const b = e.target.closest('[data-wind-day]'); if(!b) return;
     const i = +b.dataset.windDay; windOpenDay = windOpenDay === i ? -1 : i; drawWindChart();
     document.querySelectorAll('#windWeek .wd-row').forEach(r=>{ const on = +r.dataset.windDay === windOpenDay; r.setAttribute('aria-expanded', on); r.nextElementSibling.hidden = !on; });
-    const open = b.nextElementSibling; if(!open.hidden){ const n = open.querySelector('.now'); (n || open.firstElementChild)?.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'}); }
+    const open = b.nextElementSibling; if(!open.hidden){ const n = open.querySelector('.now'); const sv = n || open.firstElementChild; if(sv) sv.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'}); }
   });
   document.getElementById('windLoc').addEventListener('change', ()=>{ windOpenDay = -1; loadWind(false); });
   document.getElementById('windRefresh').addEventListener('click', ()=>loadWind(true));
@@ -9311,7 +9305,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       let parts = m.innerHTML.split(' · ').filter(t=>!/^مطر /.test(t.replace(/<[^>]*>|[⁦⁩]/g, '')));
       if(d && d.lv) parts.push('مطر ' + iso(d.prob + '%'));
       const h = parts.join(' · '); if(m.innerHTML !== h) m.innerHTML = h; });
-    const t = [...document.querySelectorAll('#wxGrid .wx-tile')].find(x=>/احتمال المطر/.test(x.querySelector('.wx-tile-h')?.textContent || ''));
+    const t = [...document.querySelectorAll('#wxGrid .wx-tile')].find(x=>/احتمال المطر/.test((x.querySelector('.wx-tile-h') || {}).textContent || ''));
     const d0 = D[new Date().toDateString()];
     if(t){ const v = t.querySelector('.wx-tile-v'), h = d0 && d0.lv ? iso(d0.prob + '%') : 'ما فيه'; if(v && v.innerHTML !== h) v.innerHTML = h; }
   }
