@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: npm i --no-save --silent playwright@1.48.2 && npx playwright install --with-deps chromium >/dev/null
+      - run: npm i --no-save --silent playwright@1.48.2 acorn acorn-walk && npx playwright install --with-deps chromium >/dev/null   # كلها بأمر واحد: npm i ثاني بـ--no-save يمسح playwright
       - name: Screens
         id: ui
         continue-on-error: true
@@ -32,7 +32,6 @@ jobs:
         id: oldand
         continue-on-error: true
         run: |
-          npm i --no-save --silent acorn acorn-walk
           mkdir -p qa-out; node tools/check-old-android.cjs index-compat.html room-compat.js events.js > qa-out/oldand-qa.md 2>&1 || { cat qa-out/oldand-qa.md; exit 1; }
       # 4 ديسمبر: بطاقة «حالة الربيع حولك» مع شبكة مقطوعة — ما تقول «جرداء» عن مكان ما قرأته، وما تناقض القائمة
       - name: Spring card (weak network)
