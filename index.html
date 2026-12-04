@@ -2945,6 +2945,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       poll = setInterval(()=>{ permState().then(st=>{ if(st === 'denied') fin(false); else if(st === 'granted' && Date.now() - t0 > 4000) fin(state.pos ? true : 'nofix'); }); }, 1000);
       setTimeout(()=>{ permState().then(st=>fin(state.pos ? true : st === 'denied' ? false : 'nofix')); }, 20000);
       try{
+        if(!window.__gpsW) window.__gpsW = performance.now();
         geoWatchId = navigator.geolocation.watchPosition(position=>{
           onPosition(position);
           fin(true);
@@ -2985,6 +2986,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     }
     if(geoWatchId !== null) return;
     try{
+      if(!window.__gpsW) window.__gpsW = performance.now();
       geoWatchId = navigator.geolocation.watchPosition(onPosition, onPositionError, geoOpts());
     }catch(e){
       showDiag('❌ تعذّر استدعاء واجهة الموقع: ' + e.message);
@@ -3014,6 +3016,12 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
 
   function onPosition(p){
     perfStats.gps++;
+    // 4 ديسمبر (أبو مالك: «الـGPS يتأخر بجوالي حتى بالسيارة قدام الزجاج») — مع تجربة قياس الفتح فقط: أول القراءات [وقت الوصول بالملّي ثانية من طلب الموقع، الدقة بالمتر، عمر القراءة بالثواني] — بدون الإحداثيات
+    try{ if(localStorage.getItem('dalil_lab_bootdiag') === '1' && !window.__gpsSent){ const g = window.__gpsTr || (window.__gpsTr = []), now = performance.now();
+      g.push([Math.round(now - (window.__gpsW || 0)), Math.round(p.coords.accuracy || -1), Math.round((Date.now() - p.timestamp) / 1000)]);
+      if((p.coords.accuracy || 999) <= 15 || g.length >= 14 || now - (window.__gpsW || 0) > 120000){ window.__gpsSent = 1;
+        const b = JSON.stringify({msg: JSON.stringify({s:'gps', w:Math.round(window.__gpsW || 0), r:g, vis:document.visibilityState}).slice(0, 300), src: 'gps ' + String(navigator.userAgent).replace(/.*(iPhone OS [\d_]+|Android [\d.]+).*?((?:DalilApp|DalilAndroid)\/[\d.]+)?$/, '$1 $2').slice(0, 60), ver: 'boot-diag', page: 'index'});
+        navigator.sendBeacon && navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err', new Blob([b], {type:'text/plain'})); } } }catch(e){}
     lastPositionAt=Date.now();
     lastPositionError='';
     document.getElementById('permLoc').textContent = '✅ مفعّل';
