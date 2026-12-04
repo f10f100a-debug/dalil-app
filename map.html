@@ -291,13 +291,17 @@ function isRotated(){const n=normRot();return n>.5&&n<359.5}
 let courseOffset=null,deviceHeadingAt=0;
 const angleDiff=(a,b)=>((a-b+540)%360)-180,norm360=a=>((a%360)+360)%360;
 function isDriving(){return gpsCourse!==null&&Date.now()-gpsCourseAt<4000&&gps&&Number.isFinite(gps.speed)&&gps.speed*3.6>GPS_COURSE_MIN_KMH}
+let lastDriveAt=0,lastDriveHdg=null;
 function currentHeading(){
   if(orientMode==='compass')return deviceHeading;
   if(orientMode==='course')return isDriving()?gpsCourse:null;   // واقف: تبقى الخريطة على آخر اتجاه
   if(isDriving()){
-    if(courseOffset!==null&&deviceHeading!==null&&Date.now()-deviceHeadingAt<2000)return norm360(deviceHeading+courseOffset);
-    return gpsCourse;
+    const hd=(courseOffset!==null&&deviceHeading!==null&&Date.now()-deviceHeadingAt<2000)?norm360(deviceHeading+courseOffset):gpsCourse;
+    lastDriveAt=Date.now();lastDriveHdg=hd;return hd;
   }
+  // 4 ديسمبر (تجربة orientfix، أبو مالك: تسجيل الخريطة تتأرجح): كنت تسوق وخفّت سرعتك (زحمة/إشارة/طريق ترابي) → نبقى على آخر اتجاه للسيارة
+  //   دقيقة، بدل بوصلة الجوال اللي يشوّشها حديد السيارة. أكثر من دقيقة واقف = نزلت غالبًا → بوصلة الجوال
+  if(orientFix()&&lastDriveHdg!==null&&Date.now()-lastDriveAt<60000)return lastDriveHdg;
   return deviceHeading;
 }
 // عند الالتفات أكثر من 90° تنقلب الكتابة رأسًا على عقب لأن الخريطة تُدار بـ CSS؛ فنقلب طبقة الرسم 180° ونرسمها
@@ -896,8 +900,9 @@ function glideStep(t){glideRAF=0;if(!glideTo||!gps)return;if(t-glideLast<28&&t-g
   if(k<1)glideRAF=requestAnimationFrame(glideStep);else{glideTo=null;updateNavigation()}}
 // دوران ناعم مع اتجاه السيارة (يتجاهل الرجفات الصغيرة)
 let rotTarget=null,rotRAF=0;
-function smoothRot(h){if(rotTarget!==null&&Math.abs(((h-rotTarget)%360+540)%360-180)<1.5)return;rotTarget=h;if(!rotRAF)rotRAF=requestAnimationFrame(rotStep)}
-function rotStep(){rotRAF=0;if(rotTarget===null||view!=='heading')return;const d=((rotTarget-rot)%360+540)%360-180;if(Math.abs(d)<0.4){setRot(rotTarget);return}setRot(rot+d*0.16);rotRAF=requestAnimationFrame(rotStep)}
+// (نفس التجربة) دوران الخريطة أهدأ: نتجاهل أقل من 4° ونلتف بنعومة (~نص ثانية) — سهمك الأزرق يبقى سريع مثل ما هو
+function smoothRot(h){if(rotTarget!==null&&Math.abs(((h-rotTarget)%360+540)%360-180)<(orientFix()?4:1.5))return;rotTarget=h;if(!rotRAF)rotRAF=requestAnimationFrame(rotStep)}
+function rotStep(){rotRAF=0;if(rotTarget===null||view!=='heading')return;const d=((rotTarget-rot)%360+540)%360-180;if(Math.abs(d)<0.4){setRot(rotTarget);return}setRot(rot+d*(orientFix()?0.07:0.16));rotRAF=requestAnimationFrame(rotStep)}
 function acceptPosition(p,center=true){
   const c=p.coords;ownGpsAt=Date.now();setGpsSmooth({lat:c.latitude,lng:c.longitude,acc:c.accuracy,speed:Number.isFinite(c.speed)?c.speed:null});
   if(typeof c.heading==='number'&&Number.isFinite(c.heading)&&c.heading>=0&&gps.speed!==null&&gps.speed*3.6>GPS_COURSE_MIN_KMH){
