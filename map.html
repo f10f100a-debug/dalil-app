@@ -664,8 +664,8 @@ body.full .lp-g{margin-top:6px;width:100%}
         for(const t of['touchend','mousedown','mouseup','click'])document.addEventListener(t,sw,{capture:true,passive:false})}
       // ضغطة على الخريطة تختار نقطة وتطلع بطاقة التوجّه، فتتحرك الأزرار تحت الإصبع والنقرة اللي يولّدها الجوال بعدها تضغط زر الطبقات بالغلط — نمنع هالنقرة (الخريطة على اللمس تشتغل بـ touchend أصلًا)
       if(!document.body.dataset.ghost){document.body.dataset.ghost='1';document.addEventListener('touchend',e=>{const t=e.target;if(t&&t.closest&&t.closest('#map')&&!t.closest('button,a,input,select,label')&&e.cancelable)e.preventDefault()},{capture:true,passive:false})}
-      // التوجّه للهدف: لتحت = تصغير (وقت الملاحة)، لفوق/ضغطة = تكبير
-      addGrip(navCard,{zone:'.nav-name,.nav-head',down:()=>{if(navigationActive&&!navCard.classList.contains('mini'))$('#navClose').click()},up:()=>{if(navCard.classList.contains('mini'))navCard.click()},tap:()=>{if(navCard.classList.contains('mini'))navCard.click();else if(navigationActive)$('#navClose').click()}});
+      // التوجّه للهدف: لتحت = تصغير (وقت الملاحة)، لفوق/ضغطة = تكبير — 5 ديسمبر (أبو مالك: «إغلاق البطاقة للأسفل»): بدون توجّه لتحت = يطوي صيغ الإحداثيات إذا مفتوحة، وإلا يقفل البطاقة مثل ✕
+      addGrip(navCard,{zone:'.nav-name,.nav-head',down:()=>{if(navCard.classList.contains('mini'))return;if(navigationActive){$('#navClose').click();return}const fx=navCard.querySelector('.cx-fmts.open');if(fx){fx.classList.remove('open');return}$('#navClose').click()},up:()=>{if(navCard.classList.contains('mini'))navCard.click()},tap:()=>{if(navCard.classList.contains('mini'))navCard.click();else if(navigationActive)$('#navClose').click()}});
       // دليل الرادار (فوق): المقبض تحت — لتحت = يفتح، لفوق = يطوي
       // بطاقات البلاغ: لتحت = تقفل
       for(const id of['#rainSheet','#springSheet']){const sh=$(id);addGrip(sh,{down:()=>{sh.hidden=true}})}
