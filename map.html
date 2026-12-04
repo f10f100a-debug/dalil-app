@@ -125,6 +125,8 @@ body.has-target #quick{top:42%}
 #layersPanel{display:none;position:fixed;z-index:75;left:78px;right:14px;bottom:max(20px,env(safe-area-inset-bottom));max-height:calc(100% - 150px);overflow:auto;background:#FFFFFFf7;border:1px solid #E4DED3;border-radius:18px;padding:12px 14px;box-shadow:0 6px 24px rgba(60,45,20,.22);color:#1C1A17;font-size:14px}
 #layersPanel.show{display:block}
 body.has-target #layersPanel{bottom:calc(var(--nav-top,170px) + 12px)}
+/* 5 ديسمبر (لقطة أبو مالك): بطاقة النقطة طويلة (صيغ الإحداثيات) ← أزرار الخريطة كانت تنرفع فوق الشاشة وتغطي العنوان؛ وقت البطاقة الطويلة نخفيها */
+body.navtall .ctrl,body.navtall .badge,body.navtall .attribution,body.navtall .rain-bar{opacity:0!important;pointer-events:none!important}
 .lp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.lp-head b{font-size:15px}
 .lp-close{width:34px;height:34px;border-radius:10px;font-size:16px;box-shadow:none}
 .lp-sec{font-size:12px;color:#6B645A;font-weight:600;margin:10px 0 6px}
@@ -1051,7 +1053,7 @@ window.addEventListener('resize',()=>{const tracking=view==='follow'||view==='he
 // ---------- keep controls above the navigation card ----------
 let navWasVisible=false;
 function syncNavCardSpace(){const r=navCard.getBoundingClientRect();const visible=navCard.classList.contains('show')&&r.height>0;
-  if(visible&&!navWasVisible&&dockMode()&&parent!==window){try{parent.postMessage({type:'DALIL_MAP_SHOW_BOTTOM'},location.origin)}catch(e){}}navWasVisible=visible;document.body.style.setProperty('--nav-top',visible?Math.round(innerHeight-r.top)+'px':'0px');updateOrigin()}
+  if(visible&&!navWasVisible&&dockMode()&&parent!==window){try{parent.postMessage({type:'DALIL_MAP_SHOW_BOTTOM'},location.origin)}catch(e){}}navWasVisible=visible;const tall=visible&&r.top<innerHeight*0.42;document.body.classList.toggle('navtall',tall);document.body.style.setProperty('--nav-top',visible&&!tall?Math.round(innerHeight-r.top)+'px':'0px');updateOrigin()}
 if('ResizeObserver'in window)new ResizeObserver(syncNavCardSpace).observe(navCard);
 window.addEventListener('resize',syncNavCardSpace);
 
