@@ -171,7 +171,7 @@ async function gmResolve(url) {
   const out = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: Object.assign({ "cache-control": o.lat != null ? "max-age=86400" : "no-store" }, H) });
   const u = url.searchParams.get("u") || "";
   if (!/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\/[A-Za-z0-9_\-\/?=&.%]+$/.test(u)) return out({ err: "bad" }, 400);
-  let cur = u;
+  let cur = u; const dbg = url.searchParams.get("dbg") === "1", hops = [];
   try {
     for (let i = 0; i < 6; i++) {
       if (!GM_OK(new URL(cur).hostname)) return out({ err: "host" });
@@ -180,11 +180,13 @@ async function gmResolve(url) {
       if (r.status >= 300 && r.status < 400 && loc) {
         let n = new URL(loc, cur).toString();
         if (/^https:\/\/consent\.google\./.test(n)) { const c = new URL(n).searchParams.get("continue"); if (c) n = c; }
-        cur = n;
+        cur = n; if (dbg) hops.push(r.status + " " + cur.slice(0, 300));
         const ll = gmPick(cur); if (ll) return out(Object.assign({ via: "url" }, ll));
         continue;
       }
-      const ll = gmPick(cur) || gmHtml((await r.text()).slice(0, 1500000));
+      const body = (await r.text()).slice(0, 1500000);
+      const ll = gmPick(cur) || gmHtml(body);
+      if (dbg) { const i = body.search(/-?\d{1,2}\.\d{4,},\s*-?\d{1,3}\.\d{4,}|center=|staticmap|APP_INITIALIZATION_STATE/); return out({ hops, st: r.status, ll, len: body.length, at: i, snip: i >= 0 ? body.slice(Math.max(0, i - 120), i + 300) : body.slice(0, 600) }); }
       return out(ll ? Object.assign({ via: "page" }, ll) : { err: "nocoords", st: r.status });
     }
   } catch (e) { return out({ err: "fetch" }); }
