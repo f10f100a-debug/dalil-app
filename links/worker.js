@@ -25,6 +25,7 @@ export default {
     const p = url.pathname;
     if (p === "/.well-known/apple-app-site-association" || p === "/apple-app-site-association")
       return new Response(JSON.stringify(AASA), { headers: { "content-type": "application/json", "cache-control": "max-age=3600" } });
+    if (p === "/gm") return gmResolve(url);   // 4 ديسمبر: رابط قوقل ماب المختصر → إحداثيات
     if (p === "/.well-known/assetlinks.json")
       return new Response(JSON.stringify(ASSETLINKS), { headers: { "content-type": "application/json", "cache-control": "max-age=3600" } });
     const m = p.match(/^\/r\/(\d{4,8})(?:\/([0-9A-Za-z]{1,12}))?\/?$/);
@@ -145,3 +146,48 @@ async function shortTrack(id) {
              .replace("<head>", "<head><script>if(!location.hash)history.replaceState(null,'','#'+" + JSON.stringify(t.code) + ")</script>");
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "max-age=600" } });
 }
+
+// 4 ديسمبر (أبو مالك: «لصق موقع من قوقل»): maps.app.goo.gl ما فيه إحداثيات — نتبع التحويلات (روابط قوقل فقط) ونطلع الدبوس
+const GM_OK = h => h === "maps.app.goo.gl" || h === "goo.gl" || /(^|\.)google\.[a-z.]+$/.test(h);
+function gmPick(s) {
+  let t = String(s); try { t = decodeURIComponent(t); } catch (e) {}
+  const N = "(-?\\d{1,3}\\.\\d+)";
+  const ok = (a, b) => { const la = +a, ln = +b; return Number.isFinite(la) && Number.isFinite(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180 && (la || ln) ? { lat: la, lng: ln } : null; };
+  let m;
+  if ((m = t.match(new RegExp("!3d" + N + "!4d" + N)))) return ok(m[1], m[2]);
+  if ((m = t.match(new RegExp("[?&](?:q|query|ll|center|daddr|destination)=(?:loc:)?\\s*" + N + "\\s*,\\s*\\+?" + N)))) return ok(m[1], m[2]);
+  if ((m = t.match(new RegExp("/(?:search|place|dir/[^/]*)/" + N + ",\\s*\\+?" + N)))) return ok(m[1], m[2]);
+  if ((m = t.match(new RegExp("@" + N + "," + N)))) return ok(m[1], m[2]);
+  return null;
+}
+function gmHtml(h) {
+  let m;
+  if ((m = h.match(/center=(-?\d{1,3}\.\d+)(?:%2C|,)(-?\d{1,3}\.\d+)/))) return gmPick("@" + m[1] + "," + m[2]);
+  if ((m = h.match(/\[null,null,(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)\]/))) return gmPick("@" + m[1] + "," + m[2]);
+  return null;
+}
+async function gmResolve(url) {
+  const H = { "access-control-allow-origin": "*", "content-type": "application/json; charset=utf-8" };
+  const out = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: Object.assign({ "cache-control": o.lat != null ? "max-age=86400" : "no-store" }, H) });
+  const u = url.searchParams.get("u") || "";
+  if (!/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\/[A-Za-z0-9_\-\/?=&.%]+$/.test(u)) return out({ err: "bad" }, 400);
+  let cur = u;
+  try {
+    for (let i = 0; i < 6; i++) {
+      if (!GM_OK(new URL(cur).hostname)) return out({ err: "host" });
+      const r = await fetch(cur, { redirect: "manual", headers: { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", "accept-language": "ar,en;q=0.8" } });
+      const loc = r.headers.get("location");
+      if (r.status >= 300 && r.status < 400 && loc) {
+        let n = new URL(loc, cur).toString();
+        if (/^https:\/\/consent\.google\./.test(n)) { const c = new URL(n).searchParams.get("continue"); if (c) n = c; }
+        cur = n;
+        const ll = gmPick(cur); if (ll) return out(Object.assign({ via: "url" }, ll));
+        continue;
+      }
+      const ll = gmPick(cur) || gmHtml((await r.text()).slice(0, 1500000));
+      return out(ll ? Object.assign({ via: "page" }, ll) : { err: "nocoords", st: r.status });
+    }
+  } catch (e) { return out({ err: "fetch" }); }
+  return out({ err: "loop" });
+}
+
