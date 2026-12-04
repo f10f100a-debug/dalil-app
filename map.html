@@ -364,6 +364,11 @@ let orientMode='auto',autoFollow=false,autoFollowPending=false;
 // 4 ديسمبر (تجربة dalil_lab_orientfix، أبو مالك: «الخريطة ما تلتزم بالإعدادات — أسويها من أيقونة الخريطة»، وضعه «اتجاه الحركة»):
 // كل ما تنفتح الخريطة أو يتغيّر الإعداد ترجع لوضع الإعدادات، حتى لو حوّلتها شمال للأعلى من الأيقونة آخر مرة (الأيقونة تبقى للتغيير المؤقت)
 function orientFix(){try{return localStorage.getItem('dalil_lab_orientfix')==='1'}catch(e){return false}}
+// (نفس التجربة) لفّة إصبعين غير مقصودة: نحسبها لفّة بعد 25° بدل 10°، وإذا لفيتها بيدك وأنت تسوق ترجع تدور مع اتجاهك بعد 20 ث بدون لمس
+let lastTouchAt=0;
+function wantsTurn(){return orientMode!=='north'&&!(orientMode==='auto'&&headingPref==='north')}
+function orientResume(){if(!orientFix()||!manualRot||view!=='follow'||!isDriving()||Date.now()-lastTouchAt<20000||!wantsTurn())return;
+  manualRot=false;enterHeading();status.textContent='رجعت الخريطة تدور مع اتجاهك'}
 function readMapPrefs(){try{const o=localStorage.getItem('dalil_map_orient');orientMode=['auto','course','compass','north'].includes(o)?o:'auto';autoFollow=localStorage.getItem('dalil_map_autofollow')!=='0'}catch(e){}if(orientMode==='north')headingPref='north';else if(orientMode!=='auto')headingPref='auto'}
 readMapPrefs();
 // إبقاء الشاشة مضاءة أثناء التوجيه على الخريطة (خارج التطبيق المضمّن).
@@ -901,6 +906,7 @@ function acceptPosition(p,center=true){
   }else if(!isDriving())courseOffset=null;
   // عند بدء القيادة وأنت تتابع موقعك: الخريطة تدور تلقائيًا مع اتجاه السيارة.
   if(view==='follow'&&orientMode==='auto'&&headingPref!=='north'&&isDriving()&&!manualRot){enterHeading();status.textContent='الخريطة تدور مع اتجاه السيارة — زر الشمال يعيدها'}
+  orientResume();
   if(autoFollowPending){autoFollowPending=false;applyAutoFollow()}
   if(view==='fit'&&navigationActive)fitNavigation();
   else if(view==='follow'||view==='heading')centerOnGps();
@@ -946,6 +952,7 @@ startNav.onclick=async()=>{
   if(!oriented)status.textContent='التوجيه يعمل، لكن مستشعر اتجاه الجوال غير متاح؛ السهم حسب أعلى الخريطة';
   startWatch();
   if(gps){fitNavigation();updateNavigation();render()}
+  if(orientFix()&&wantsTurn()){const t0=Date.now();setTimeout(()=>{if(!navigationActive||view!=='fit'||!gps||lastTouchAt>t0)return;manualRot=false;if(orientMode==='compass')ensureOrientation();z=Math.max(z,detailZ()-1);enterHeading();updateNavigation();status.textContent='الخريطة تدور مع اتجاهك — الأيقونة ترجعها للشمال'},4000)}
 };
 compassNav.onclick=()=>{if(!targetPoint)return;const label=navName.textContent||'نقطة محددة على الخريطة',url='index.html?screen=compass&navLat='+encodeURIComponent(targetPoint.lat)+'&navLng='+encodeURIComponent(targetPoint.lng)+'&navLabel='+encodeURIComponent(label);if(isEmbedded)window.parent.location.href=url;else location.href=url};
 // إغلاق بطاقة الوجهة: يلغي التوجيه ويخفي الوجهة والبطاقة
@@ -967,6 +974,7 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.
     // اتجاه الحركة من GPS التطبيق (وضع «اتجاه الحركة» و«تلقائي» أثناء القيادة)
     if(Number.isFinite(pos.course)&&pos.course>=0&&gps.speed!==null&&gps.speed*3.6>GPS_COURSE_MIN_KMH){gpsCourse=pos.course;gpsCourseAt=Date.now()}
     if(view==='follow'&&orientMode==='auto'&&headingPref!=='north'&&isDriving()&&!manualRot)enterHeading();
+    orientResume();
     onHeadingChanged();
   }
   // في آيفون الموقع يوصل الخريطة من التطبيق (مو من GPS الخريطة نفسها) — نطبّق «ركّز على موقعي» هنا بعد
@@ -996,7 +1004,7 @@ function startPinch(t){const m=fingerMid(t),[sx,sy]=screenToStage(m[0],m[1]),k=2
 function movePinch(t){
   const limit=mapMode==='online'?maxZ:maxLocalZ,a=fingerAng(t);
   pg.turn+=((a-pg.a)%360+540)%360-180;pg.a=a;   // لف متراكم (يسمح بدورة كاملة وأكثر)
-  if(!pg.rotating&&Math.abs(pg.turn)>10){pg.rotating=true;pg.turn=0;pg.rot0=rot;
+  if(!pg.rotating&&Math.abs(pg.turn)>(orientFix()?25:10)){pg.rotating=true;pg.turn=0;pg.rot0=rot;
     if(view==='heading'){manualRot=true;setView('follow')}else if(view==='follow')manualRot=true}
   if(pg.rotating)setRot(pg.rot0-pg.turn);
   z=Math.max(minZ,Math.min(limit,pg.z0+Math.log2(dist(t)/pg.d0)));
@@ -1004,7 +1012,7 @@ function movePinch(t){
   else{const m=fingerMid(t),[sx,sy]=screenToStage(m[0],m[1]),k=2**z;cx=pg.wx*k-sx+innerWidth/2;cy=pg.wy*k-sy+innerHeight/2}
   scheduleRender()}
 function dist(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
-map.addEventListener('touchstart',e=>{if(e.touches.length===1){let t=e.touches[0];drag=true;last=[t.clientX,t.clientY];touchStart={x:t.clientX,y:t.clientY,time:performance.now()};touchMoved=false}else if(e.touches.length===2){pinch0=dist(e.touches);startPinch(e.touches);drag=false;touchStart=null;touchMoved=true}},{passive:false});
+map.addEventListener('touchstart',e=>{lastTouchAt=Date.now();if(e.touches.length===1){let t=e.touches[0];drag=true;last=[t.clientX,t.clientY];touchStart={x:t.clientX,y:t.clientY,time:performance.now()};touchMoved=false}else if(e.touches.length===2){pinch0=dist(e.touches);startPinch(e.touches);drag=false;touchStart=null;touchMoved=true}},{passive:false});
 map.addEventListener('touchmove',e=>{e.preventDefault();
   if(e.touches.length===1&&drag&&last){let x=e.touches[0].clientX,y=e.touches[0].clientY;
     if(touchStart&&Math.hypot(x-touchStart.x,y-touchStart.y)>8){touchMoved=true;releaseView()}
@@ -1633,7 +1641,7 @@ render();
 autoFollowPending=autoFollow&&!targetPoint&&query.get('view')!=='spring'&&query.get('from')!=='alert';
 // كل مرة تنفتح فيها الخريطة (التبويب) نركّز من جديد بالوضع المختار — إلا إذا فيه توجيه أو وجهة محددة، أو انفتحت من تنبيه مطر (أول مرة)
 let skipShow=query.get('from')==='alert';
-window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='DALIL_MAP_SHOWN')return;if(skipShow){skipShow=false;return}readMapPrefs();if(!autoFollow||navigationActive||targetPoint||query.get('view')==='spring')return;if(!gps){autoFollowPending=true;return}if(view==='free')applyAutoFollow();else if(orientFix()&&view==='follow'&&(orientMode==='course'||orientMode==='compass')){manualRot=false;if(orientMode==='compass')ensureOrientation();enterHeading()}});
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='DALIL_MAP_SHOWN')return;if(skipShow){skipShow=false;return}readMapPrefs();if(orientFix()&&orientMode==='auto'&&headingPref==='north'){headingPref='auto';try{localStorage.setItem('dalil_map_heading','auto')}catch(_){}}if(!autoFollow||navigationActive||targetPoint||query.get('view')==='spring')return;if(!gps){autoFollowPending=true;return}if(view==='free')applyAutoFollow();else if(orientFix()&&view==='follow'&&(orientMode==='course'||orientMode==='compass')){manualRot=false;if(orientMode==='compass')ensureOrientation();enterHeading()}});
 function applyAutoFollow(){if(view!=='free'||navigationActive||!gps)return;startWatch();if(orientMode==='course'||orientMode==='compass'){if(orientMode==='compass')ensureOrientation();z=Math.max(z,detailZ());enterHeading()}else{setRot(0);setView('follow');z=Math.max(z,detailZ());centerOnGps();render()}}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='DALIL_MAP_PREFS')return;readMapPrefs();if(orientMode==='north'&&view==='heading'){setRot(0);setView('follow');render()}else if(orientFix()&&view==='follow'&&(orientMode==='course'||orientMode==='compass')){manualRot=false;enterHeading()}updateGpsBtn()});
 locateUser(false,!targetPoint&&query.get('view')!=='spring');
