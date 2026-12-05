@@ -62,6 +62,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: parts, pattern: "spring-*", run-id: "${{ inputs.from_run || github.run_id }}", github-token: "${{ github.token }}" }
       - run: python3 tools/fayd/spring_merge.py prev parts outd
+      - name: Dune shrub streaks → class 4 (not spring)
+        run: pip install --quiet numpy pillow scipy && python3 tools/fayd/spring_shrubs.py outd   # 5 ديسمبر (أبو مالك زار نفود شمال بقعاء: «لا يوجد فيه ربيع»)
       - run: pip install --quiet numpy pillow && python3 tools/fayd/spring_fayd.py outd && python3 tools/fayd/spring_satpick.py outd && python3 tools/fayd/spring_satfade.py outd && python3 tools/fayd/spring_tiles.py outd   # درجة كل فيضة + بلاطات الخريطة
       - name: Big spring patches outside fayd (blobs.json)
         continue-on-error: true
