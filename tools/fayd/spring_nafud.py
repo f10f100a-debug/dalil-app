@@ -30,7 +30,10 @@ def one(c):
     # صورة بلونين: شفاف + فيروزي (لون «غير مؤكد» مستقل: لا يبان «كثيف» ولا يختفي — أبو مالك: الباهت خلّى ربيعه الحقيقي كأنه لا شي)
     from scipy import ndimage as ndi
     # 5 ديسمبر: RGBA صريح — نسخة «P» مع optimize ضيّعت اللوحة بعد التوسيع وطلعت الخطوط سوداء عند الكل
-    dm = ndi.binary_dilation(st)   # +مربع حول الخط: ما يطل الأخضر من الحواف (صورة أبو مالك)
+    # التوسيع يمشي على الخلايا الخضراء بس (خطوتين، 40 م): يغطي حواف الخط الخضراء وما يمتد على الرمل
+    #   (23:08 — أبو مالك: التوسيع بكل الاتجاهات ضاعف مساحة الفيروزي فوق الرمل)
+    gr = (cls >= 1) & (cls <= 3)
+    dm = ndi.binary_dilation(st, iterations=2, mask=gr) | st
     o = np.zeros(st.shape + (4,), np.uint8); o[dm] = (92, 168, 150, 255)
     Image.fromarray(o, "RGBA").save(f"{D}/nf/{nm}.png", optimize=True)
     return nm, int(st.sum()), int(((cls >= 1) & (cls <= 3)).sum())

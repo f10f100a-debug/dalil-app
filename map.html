@@ -2358,6 +2358,9 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
       if(!gl.getSource(id)){try{gl.addSource(id,{type:'raster',tiles:[BASE+'t/'+k+'/{z}/{x}/{y}.'+ext+'?v='+encodeURIComponent(IX.gen||IX.asof)+OQ],tileSize:256,minzoom:zr[0],maxzoom:zr[1],bounds:[w,so,e,n]});
         gl.addLayer({id,type:'raster',source:id,minzoom:zr[0],maxzoom:offNow()||UNDER?24:12.5,layout:{visibility:'none'},paint:{'raster-opacity':k==='s'?.92:.95,'raster-fade-duration':0,'raster-resampling':k==='c'?'nearest':'linear'}},before)}catch(err){return}}
       try{const mx=offNow()||UNDER?24:12.5;if(gl.getLayer(id)&&gl.getLayer(id).maxzoom!==mx)gl.setLayerZoomRange(id,zr[0],mx)}catch(err){}   // 24 نوفمبر (أبو مالك: «تختفي عند 500 م» بوضع الطيران): الحد كان ينحسب مرة وحدة وقت فتح الخريطة
+      // 5 ديسمبر 23:08 (أبو مالك: «تحرى الدقة»): البلاطات (~35 م) تحت القطع الأصلية (20 م) كانت تطل أخضر حول خطوط النفود وتوسّع الحواف بالتقريب القريب —
+      //   مع النت تختفي البلاطات من z13.5 لـz14 وتبقى القطع الأصلية بالضبط. بدون نت ما تتغير (هي اللي عندنا)
+      if(k==='c')try{const op=offNow()?.95:['interpolate',['linear'],['zoom'],13.5,.95,14,0],js=JSON.stringify(op);if(gl.getLayer(id)&&JSON.stringify(gl.getPaintProperty(id,'raster-opacity'))!==js)gl.setPaintProperty(id,'raster-opacity',op)}catch(err){}
       const v=show&&on?'visible':'none';if(gl.getLayer(id)&&gl.getLayoutProperty(id,'visibility')!==v)gl.setLayoutProperty(id,'visibility',v)})}
   // 5 ديسمبر (تجربة dalil_lab_satgap — مشترك: «عندي كذا بالخريطة»): «صورة القمر» تغطي القطع اللي فيها خضرة بس، والقطعة بلا صورة كانت تطلع
   //   لون الخريطة تحتها (أسود بالليلي). الحين خلفية رملية هادية تحت الصور (الطرق والأسماء فوقها مثل ما هي)
