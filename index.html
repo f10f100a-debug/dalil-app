@@ -3898,7 +3898,10 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     // الشريط: الطقس والمطر · الاتجاه · الصلاة الجاية
     const strip = document.createElement('div'); strip.id = 'h2Strip';
     strip.innerHTML = '<button type="button" class="h2s" data-h2="wx"></button><div class="h2h"><b dir="ltr">--°</b><span>بانتظار البوصلة</span><em class="h2eta"></em></div><button type="button" class="h2s l" data-h2="sun"></button><div class="h2nb"><button type="button" data-h2="menu" aria-label="خيارات التوجيه">•••</button><button type="button" data-h2="stop" aria-label="إيقاف التوجيه">✕</button></div>';
-    scr.insertBefore(strip, scr.querySelector('.cp-compass-card'));
+    // 5 ديسمبر (خطأ insertBefore عند 3 أجهزة أندرويد بشاشة عريضة → السكربت كله يوقف وتطلع أخطاء «before initialization»):
+    // بوضع شاشة السيارة البطاقة تنتقل لعمود داخلي فما تكون ابن مباشر لـ scr — نحط قبلها بأبوها الحقيقي
+    const insB = (node, ref)=>{ if(ref && ref.parentNode) ref.parentNode.insertBefore(node, ref); else scr.appendChild(node); };
+    insB(strip, scr.querySelector('.cp-compass-card'));
     const sb = strip.querySelector('b'), ss = strip.querySelector('.h2h span'), wx = strip.querySelector('[data-h2="wx"]'), sun = strip.querySelector('[data-h2="sun"]');
     wx.onclick = ()=>{ const r = document.getElementById('cpRainBadge'); (r && !r.hidden ? r : document.getElementById('cpWeatherBadge')).click(); };
     sun.onclick = ()=>{ const c = document.getElementById('cpSun'); if(c) c.click(); };
@@ -3912,7 +3915,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       + '<button type="button" class="h2t" data-h2="save"><span class="i">📍</span><span class="x"><b>حفظ مكان</b><small>هنا</small></span></button>'
       + '<button type="button" class="h2t" data-h2="paste"><span class="i">📋</span><span class="x"><b>لصق موقع</b><small>من رسالة</small></span></button>'
       + '<button type="button" class="h2t" data-h2="share"><span class="i">📤</span><span class="x"><b>أرسل موقعي</b><small>واتساب أو رسالة</small></span></button>';
-    scr.insertBefore(grid, document.getElementById('emergencyBtn'));
+    insB(grid, document.getElementById('emergencyBtn'));
     { const sl = document.getElementById('sosLabel'); if(sl){ const h = document.createElement('small'); h.className = 'h2sosh'; h.textContent = '· اضغط مطوّلًا'; sl.after(h); } }
     // الأيقونات الملوّنة: للكل مع الشكل الجديد (17 نوفمبر) — '0' يرجّع الإيموجي
     let icp = null; try{ icp = localStorage.getItem('dalil_lab_icons'); }catch(e){}
