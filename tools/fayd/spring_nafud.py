@@ -29,8 +29,10 @@ def one(c):
     os.makedirs(f"{D}/nf", exist_ok=True)
     # صورة بلونين: شفاف + فيروزي (لون «غير مؤكد» مستقل: لا يبان «كثيف» ولا يختفي — أبو مالك: الباهت خلّى ربيعه الحقيقي كأنه لا شي)
     from scipy import ndimage as ndi
-    im = Image.fromarray(ndi.binary_dilation(st).astype(np.uint8), "P")   # +مربع حول الخط: ما يطل الأخضر من الحواف (صورة أبو مالك); im.putpalette([0, 0, 0, 92, 168, 150] + [0] * 762)
-    im.save(f"{D}/nf/{nm}.png", optimize=True, transparency=0)
+    # 5 ديسمبر: RGBA صريح — نسخة «P» مع optimize ضيّعت اللوحة بعد التوسيع وطلعت الخطوط سوداء عند الكل
+    dm = ndi.binary_dilation(st)   # +مربع حول الخط: ما يطل الأخضر من الحواف (صورة أبو مالك)
+    o = np.zeros(st.shape + (4,), np.uint8); o[dm] = (92, 168, 150, 255)
+    Image.fromarray(o, "RGBA").save(f"{D}/nf/{nm}.png", optimize=True)
     return nm, int(st.sum()), int(((cls >= 1) & (cls <= 3)).sum())
 
 
@@ -39,7 +41,7 @@ if __name__ == "__main__":
     ix = json.load(open(f"{D}/index.json"))
     from multiprocessing import Pool
     with Pool(os.cpu_count() or 2) as pool: R = [r for r in pool.map(one, ix["chunks"], chunksize=8) if r]
-    ix["nf"] = sorted(r[0] for r in R)
+    ix["nf"] = sorted(r[0] for r in R); ix["nfv"] = 2   # 2 = RGBA فيروزي (الخريطة ما ترسم القناع الأسود القديم)
     json.dump(ix, open(f"{D}/index.json", "w"), separators=(",", ":"))
     m = sum(r[1] for r in R); g = sum(r[2] for r in R)
     print(f"::notice::nafud streak mask: {m} cells ({100 * m / max(g, 1):.1f}% of green in those chunks) in {len(R)} chunks, {round(time.time() - T0)}s", flush=True)

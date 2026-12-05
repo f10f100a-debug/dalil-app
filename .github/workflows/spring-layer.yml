@@ -64,7 +64,7 @@ jobs:
       - run: python3 tools/fayd/spring_merge.py prev parts outd
       # 5 ديسمبر: spring_shrubs.py (خطوط الكثبان = شجيرات) انلغى نفس اليوم — بالنفود العشب يطلع بنفس ممرات الشجيرات وبنفس الشكل،
       # فقلب ربيع حقيقي (مكان ربيع 1448، 28.030,42.379) بنفسجي. البديل: البلاغ الميداني يتقدّم بالبطاقة، والتفريق بالوقت (دراسة لاحقة)
-      - run: pip install --quiet numpy pillow && python3 tools/fayd/spring_fayd.py outd && SAT_TOP=5000 python3 tools/fayd/spring_satpick.py outd && python3 tools/fayd/spring_satfade.py outd && python3 tools/fayd/spring_tiles.py outd   # درجة كل فيضة + بلاطات الخريطة
+      - run: pip install --quiet numpy pillow && python3 tools/fayd/spring_fayd.py outd && python3 tools/fayd/spring_satpick.py outd && python3 tools/fayd/spring_satfade.py outd && python3 tools/fayd/spring_tiles.py outd   # درجة كل فيضة + بلاطات الخريطة
       - name: Big spring patches outside fayd (blobs.json)
         continue-on-error: true
         timeout-minutes: 25
