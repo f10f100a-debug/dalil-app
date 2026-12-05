@@ -27,6 +27,7 @@ RES = 0.0002; CH = 0.25; N = 1250          # مربعات ~20 م، قطع ربع
 RS = 0.0001; NS = 2500                     # صورة القمر الخام ~10 م
 NDVI_PAL = [(-.5, "0c0c0c"), (-.2, "bfbfbf"), (-.1, "dbdbdb"), (0, "eaeaea"), (.025, "fff9cc"), (.05, "ede8b5"), (.075, "ddd89b"), (.1, "ccc682"), (.125, "bcb76b"), (.15, "afc160"), (.175, "a3cc59"), (.2, "91bf51"), (.25, "7fb247"), (.3, "70a33f"), (.35, "609635"), (.4, "4f892d"), (.45, "3f7c23"), (.5, "307016"), (.55, "216011"), (.6, "0f540a")]
 D_MIN = float(os.environ.get("SPRING_D") or 0.03)
+WETFIX = os.environ.get("SPRING_WETFIX") == "1"
 OUT = os.environ.get("SPRING_OUT") or "data/spring"; os.makedirs(OUT, exist_ok=True)
 # صورة القمر الخام (ثقيلة) بس للقطع اللي فيها ربيع (≥ SAT_MIN مربع) وحولها فيضة مسجلة — التعميم 21 نوفمبر
 SAT_MIN = int(os.environ.get("SPRING_SAT_MIN") or 5000)   # 22 نوفمبر: كان 20000 فطاحت قطع فياض كثيفة صغيرة (أم قليب) — الاختيار النهائي في spring_satpick
@@ -69,7 +70,11 @@ def quad_delta(now_items, dry_items, qr, qc):
     tr, crs = nows[0][2], nows[0][3]
     # 21 نوفمبر (طراح): كانت «أقل قراءة من آخر صورتين» — صورة 8 نوفمبر كانت الأرض فيها مغمورة/مبلولة بعد المطر (NDVI سالب)
     # فمسحت ربيع 20 نوفمبر كله. الحين: آخر قراءة صافية لكل بكسل (نفس اللي يعرضه Copernicus)
-    now = v1; del v2, nows
+    now = v1
+    # 6 ديسمبر (تجربة WETFIX — مشترك القريات: الربيع انقطع بخط مستقيم = حافة مسار القمر): آخر صورة غرب الخط كانت رمادية
+    #   (أرض مبلولة/غبار ما كشفه SCL) فقرأت النبات أقل من الصيف. النبات ما يطيح 0.05 بأيام — لو آخر قراءة أقل من اللي قبلها بـ0.05 ناخذ اللي قبلها
+    if WETFIX: now = np.where(np.isfinite(v2) & (v2 - v1 > 0.05), v2, v1).astype("float32")
+    del v2, nows
     with ThreadPoolExecutor(4) as ex: drys = [x[1] for x in ex.map(lambda i: read(i, qr, qc), dry_items) if x and x[1].shape == now.shape]
     if len(drys) < 2: return None
     dry = np.nanmedian(np.stack(drys), 0); del drys
