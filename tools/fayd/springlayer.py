@@ -60,24 +60,28 @@ def read(it, qr, qc):
 def quad_delta(now_items, dry_items, qr, qc):
     with ThreadPoolExecutor(4) as ex: nows = [x for x in ex.map(lambda i: read(i, qr, qc), now_items) if x]
     if not nows: return None
+    # 6 ديسمبر (WETFIX): الصيف أول — نحتاجه نفحص فيه القراءات الجديدة
+    with ThreadPoolExecutor(4) as ex: drys = [x[1] for x in ex.map(lambda i: read(i, qr, qc), dry_items) if x and x[1].shape == nows[0][1].shape]
+    if len(drys) < 2: return None
+    dry = np.nanmedian(np.stack(drys), 0); del drys
     v1 = np.full(nows[0][1].shape, np.nan, "float32"); v2 = v1.copy(); dates = []
     for d, nd, tr, crs in nows:
         if nd.shape != v1.shape: continue
+        if WETFIX:
+            # 6 ديسمبر (مشترك القريات: الربيع انقطع بخط مستقيم = حافة مسار القمر): قراءة أقل من الصيف بـ0.05 مستحيلة للأرض نفسها —
+            #   أرض مبلولة/غبار/غيم خفيف ما كشفه SCL (طلعت رمادية على شريط 30 كم) → نتجاهلها وندوّر صورة أقدم
+            nd = np.where(np.isfinite(dry) & (nd < dry - 0.05), np.nan, nd)
         f1 = np.isnan(v1) & np.isfinite(nd); f2 = ~f1 & np.isnan(v2) & np.isfinite(nd)
         if f1.any() or f2.any(): dates.append(d)
         v1[f1] = nd[f1]; v2[f2] = nd[f2]
-        if np.isfinite(v1).mean() > .97: break
+        if np.isfinite(v1).mean() > .97 and (not WETFIX or np.isfinite(v2).mean() > .9): break
     tr, crs = nows[0][2], nows[0][3]
     # 21 نوفمبر (طراح): كانت «أقل قراءة من آخر صورتين» — صورة 8 نوفمبر كانت الأرض فيها مغمورة/مبلولة بعد المطر (NDVI سالب)
     # فمسحت ربيع 20 نوفمبر كله. الحين: آخر قراءة صافية لكل بكسل (نفس اللي يعرضه Copernicus)
     now = v1
-    # 6 ديسمبر (تجربة WETFIX — مشترك القريات: الربيع انقطع بخط مستقيم = حافة مسار القمر): آخر صورة غرب الخط كانت رمادية
-    #   (أرض مبلولة/غبار ما كشفه SCL) فقرأت النبات أقل من الصيف. النبات ما يطيح 0.05 بأيام — لو آخر قراءة أقل من اللي قبلها بـ0.05 ناخذ اللي قبلها
+    # WETFIX: النبات ما يطيح 0.05 بأيام — لو آخر قراءة أقل من اللي قبلها بـ0.05 ناخذ اللي قبلها
     if WETFIX: now = np.where(np.isfinite(v2) & (v2 - v1 > 0.05), v2, v1).astype("float32")
     del v2, nows
-    with ThreadPoolExecutor(4) as ex: drys = [x[1] for x in ex.map(lambda i: read(i, qr, qc), dry_items) if x and x[1].shape == now.shape]
-    if len(drys) < 2: return None
-    dry = np.nanmedian(np.stack(drys), 0); del drys
     ok = np.isfinite(now) & np.isfinite(dry) & (dry < 0.15)
     # 22 نوفمبر (الحجاز وعسير طلعت قطع كاملة خضراء): إزاحة عامة بالمنطقة (إضاءة الموسم، رطوبة، غبار، حرّات بركانية) مو ربيع —
     # نطرح وسيط الزيادة لربع البلاطة (~55 كم) إذا كان موجب. العشب يطلع بقع (شعبان وفياض) فما يتأثر
@@ -127,7 +131,7 @@ def rng(a, b):
 
 def main():
     w, s_, e, n = BBOX
-    nowi = s2.search(BBOX, f"{(today - dtm.timedelta(days=14)).isoformat()}T00:00:00Z/{today.isoformat()}T23:59:59Z", 40)
+    nowi = s2.search(BBOX, f"{(today - dtm.timedelta(days=21 if WETFIX else 14)).isoformat()}T00:00:00Z/{today.isoformat()}T23:59:59Z", 60 if WETFIX else 40)   # WETFIX: 3 أسابيع عشان نلقى صورة سليمة
     dryi = s2.search(BBOX, f"{y}-07-20T00:00:00Z/{y}-10-05T23:59:59Z", 5)
     by = lambda its: {t: [i for i in its if i["properties"].get("s2:mgrs_tile") == t] for t in {i["properties"].get("s2:mgrs_tile") for i in its}}
     NI, DI = by(nowi), by(dryi)
@@ -139,7 +143,7 @@ def main():
     for t in tiles:
         full = sorted([i for i in DI[t] if i["properties"].get("s2:nodata_pixel_percentage", 0) <= 5], key=lambda i: i["properties"]["datetime"])
         dry = full[::max(1, len(full) // 5)][:5] or DI[t][:5]
-        now = sorted(NI[t], key=lambda i: i["properties"]["datetime"], reverse=True)[:5]
+        now = sorted(NI[t], key=lambda i: i["properties"]["datetime"], reverse=True)[:8 if WETFIX else 5]
         for qr in (0, 1):
             for qc in (0, 1):
                 r = quad_delta(now, dry, qr, qc)
