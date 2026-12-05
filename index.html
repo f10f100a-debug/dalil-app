@@ -2466,7 +2466,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(++taps < 5) return; taps = 0;
       let box = document.getElementById('labBox'); if(box){ box.remove(); return; }
       box = document.createElement('div'); box.id = 'labBox'; box.style.cssText = 'margin-top:10px;text-align:right;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;line-height:1.9';
-      const LABS = [['dalil_lab_nafud', '🌿 خطوط خضرة النفود: تنفتّح على الخريطة والبطاقة تقول «ربيع أو شجيرات» (القمر ما يفرّق بالنفود)'], ['dalil_lab_gshort', '🔗 لصق رابط قوقل ماب المختصر (maps.app.goo.gl) + «اعرضه على الخريطة»'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
+      const LABS = [['dalil_lab_gshort', '🔗 لصق رابط قوقل ماب المختصر (maps.app.goo.gl) + «اعرضه على الخريطة»'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
       const get = k=>{ try{ if(k === 'dalil_lab_icons') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_font') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_home'){ const v = localStorage.getItem(k); return v === '1' || (v !== '0' && Date.now() >= Date.parse('2026-11-17T17:30:00+03:00')); } return ['dalil_lab_layout', 'dalil_lab_week', 'dalil_lab_nc', 'dalil_lab_camp', 'dalil_lab_where', 'dalil_lab_coords', 'dalil_lab_style', 'dalil_lab_poi', 'dalil_lab_ruler', 'dalil_lab_rainbar', 'dalil_lab_fastgps', 'dalil_lab_pttwait', 'dalil_lab_wkheavy', 'dalil_lab_xclr', 'dalil_lab_xbig', 'dalil_lab_sprdb', 'dalil_lab_rlfit', 'dalil_lab_pinsave', 'dalil_lab_fylbl', 'dalil_lab_fydens', 'dalil_lab_plink', 'dalil_lab_shrfab', 'dalil_lab_trkshort', 'dalil_lab_mapfollow', 'dalil_lab_fynew', 'dalil_lab_fyshelf', 'dalil_lab_spring', 'dalil_lab_fydot', 'dalil_lab_r2', 'dalil_lab_sproff', 'dalil_lab_nogl', 'dalil_lab_sprunder', 'dalil_lab_wk2', 'dalil_lab_fastboot', 'dalil_lab_fyfix', 'dalil_lab_blobs', 'dalil_lab_early2', 'dalil_lab_barrback', 'dalil_lab_trim', 'dalil_lab_names5', 'dalil_lab_bigarrow', 'dalil_lab_tour', 'dalil_lab_pushctx'].includes(k) ? localStorage.getItem(k) !== '0' : k === 'dalil_lab_mapfull' && /iPhone|iPad|iPod|DalilApp\/|Android/i.test(navigator.userAgent || '') ? localStorage.getItem(k) !== '0' : localStorage.getItem(k) === '1'; }catch(e){ return false; } };
@@ -7256,20 +7256,27 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
         try{ const bmp = await createImageBitmap(blob), cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
           const x = cv.getContext('2d', {willReadFrequently:true}); x.drawImage(bmp, 0, 0); return x.getImageData(0, 0, bmp.width, bmp.height).data; }catch(e){ return 'x'; } }));
       if(pix.includes('x')) continue;   // قطعة ما وصلت — نجرب المصدر اللي بعده
+      // 5 ديسمبر (أبو مالك، عُمّمت): خطوط خضرة النفود (قناع nf/) — ربيع أو شجيرات أورقت، القمر ما يفرّق. فشل القناع ما يوقف البطاقة
+      const nfOn = (()=>{ try{ return localStorage.getItem('dalil_lab_nafud') !== '0'; }catch(e){ return true; } })() && Array.isArray(ix.nf);
+      const npx = nfOn ? await Promise.all(cells.map(async ([la, lo], ci)=>{ if(!pix[ci] || !ix.nf.includes(key(la, lo))) return null;
+        const blob = await tf(B + 'nf/' + key(la, lo) + '.png?v=' + encodeURIComponent(ix.gen || ix.asof), false); if(!blob) return null;
+        try{ const bmp = await createImageBitmap(blob), cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
+          const x = cv.getContext('2d', {willReadFrequently:true}); x.drawImage(bmp, 0, 0); return x.getImageData(0, 0, bmp.width, bmp.height).data; }catch(e){ return null; } })) : [];
+      let nfc = 0;
       for(let ci = 0; ci < cells.length; ci++){
         { const [la, lo] = cells[ci], W = Math.round(ch / res), d = pix[ci]; if(d) found++;
           const r0 = Math.max(0, Math.floor((la + ch - (lat + rLat)) / res)), r1 = Math.min(W - 1, Math.floor((la + ch - (lat - rLat)) / res));
           const c0 = Math.max(0, Math.floor((lng - rLng - lo) / res)), c1 = Math.min(W - 1, Math.floor((lng + rLng - lo) / res));
           for(let r = r0; r <= r1; r++){ const dy = (la + ch - (r + 0.5) * res - lat) / rLat;
             for(let cc = c0; cc <= c1; cc++){ const dx = (lo + (cc + 0.5) * res - lng) / rLng; if(dx * dx + dy * dy > 1) continue;
-              n++; if(d){ const i = (r * W + cc) * 4; cnt[cls(d[i], d[i + 1], d[i + 2], d[i + 3])]++; } else cnt[0]++; } }
+              n++; if(d){ const i = (r * W + cc) * 4, k = cls(d[i], d[i + 1], d[i + 2], d[i + 3]); cnt[k]++; if(k >= 1 && k <= 3 && npx[ci] && npx[ci][i + 3]) nfc++; } else cnt[0]++; } }
         }
       }
       if(failed) continue;            // ما وصلت القطع من هالمصدر — نجرب اللي بعده
       if(!found || !n){ if(B.startsWith('http')) return null; break; }   // ولا قطعة حولك بالطبقة الحية = خارج التغطية → ناسا. النسخة اللي داخل الموقع قديمة وناقصة: ما نحكم منها
       const P = k=>Math.round(cnt[k] / n * 1000) / 10;
       const shown = v=>v >= 0.5 ? Math.round(v) : 0;   // نفس تقريب النص — حتى «55٪» = مجموع الأجزاء المكتوبة بالضبط
-      const out = {sp:shown(P(1)) + shown(P(2)) + shown(P(3)), p1:P(1), p2:P(2), p3:P(3), sh:P(4), asof:ix.asof, km:KM};
+      const out = {sp:shown(P(1)) + shown(P(2)) + shown(P(3)), p1:P(1), p2:P(2), p3:P(3), sh:P(4), nf:Math.round(nfc / n * 1000) / 10, asof:ix.asof, km:KM};
       try{ localStorage.setItem('dalil_sprcard_last', JSON.stringify({lat, lng, at:Date.now(), r:out})); }catch(e){}
       return out;
     }
@@ -7836,6 +7843,12 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     if(slFail){
       level = 'جارٍ قراءة الربيع'; note = 'ما وصلت صورة طبقة الربيع (الشبكة ضعيفة) — اضغط 🔄 للمحاولة مرة ثانية.'; color = '#F1ECE2';
     }
+    // 5 ديسمبر (أبو مالك: «ممكن ناس تأتي من بعيد تظن انه ربيع؟»): أغلب الخضرة حولك خطوط نفود ← ما نقول «ربيع» بثقة (إلا فيضة خضرا خلال 2 كم)
+    else if(sl && sl.nf >= 1 && sl.nf >= (sl.p1 + sl.p2 + sl.p3) * 0.5 && !near.some(x=>x.km <= 2 && x.st >= 2)){
+      level = 'خضرة النفود';
+      note = pc(sl.p1 + sl.p2 + sl.p3) + ' حولك (' + sl.km + ' كم) أخضر، أغلبه خطوط في النفود: ربيع أو شجيرات أورقت بعد المطر — القمر الصناعي ما يفرّق بينها في النفود' + slDate + '.';
+      color = '#EEF1DC';
+    }
     else if(sl && sl.sp >= 8){
       const st = sl.p3 >= 8 || sl.p2 + sl.p3 >= 30 ? 3 : sl.p2 + sl.p3 >= 12 ? 2 : 1;
       level = st === 1 ? 'بداية اخضرار' : st === 2 ? 'ربيع متوسط' : 'ربيع جيد';
@@ -7893,6 +7906,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       else if(rain.sum30 >= 10) tip = 'الربيع ظاهر والأمطار مستمرة؛ وقت مناسب للكشتة.';
       else tip = 'الربيع ظاهر حولك. افتح الخريطة لترى أين يتركّز.';
     }
+    if(level === 'خضرة النفود') tip = 'إذا كنت في المكان بلّغ «ربيع عندك؟» — بلاغك يوضّح لغيرك إذا هي ربيع أو شجيرات.';
     if(level === 'بقع ربيع' && !best) tip = 'الربيع بادي في بقع قريبة منك. اضغط «اعرض الربيع على الخريطة» تشوف وين يتركّز.';   // 5 ديسمبر: ما نقول «لا يُتوقع ربيع» مع «بقع ربيع»
     if(fyShelfOn()){
       const dot = /^#F1ECE2$/i.test(color) ? '#C9B48C' : color === '#EEF1DC' ? '#A3B85A' : color === '#E4F0D6' ? '#6FA84A' : '#2F7A3E';
