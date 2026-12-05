@@ -27,8 +27,8 @@ def one(c):
     st = S.streaks(cls, **S.K) & sm
     if not st.any(): return None
     os.makedirs(f"{D}/nf", exist_ok=True)
-    # صورة بلونين: شفاف + رملي فاتح (يوضع فوق الطبقة فيفتّح الخط بدل ما يبان «كثيف» من بعيد)
-    im = Image.fromarray(st.astype(np.uint8), "P"); im.putpalette([0, 0, 0, 246, 238, 214] + [0] * 762)
+    # صورة بلونين: شفاف + فيروزي (لون «غير مؤكد» مستقل: لا يبان «كثيف» ولا يختفي — أبو مالك: الباهت خلّى ربيعه الحقيقي كأنه لا شي)
+    im = Image.fromarray(st.astype(np.uint8), "P"); im.putpalette([0, 0, 0, 92, 168, 150] + [0] * 762)
     im.save(f"{D}/nf/{nm}.png", optimize=True, transparency=0)
     return nm, int(st.sum()), int(((cls >= 1) & (cls <= 3)).sum())
 
