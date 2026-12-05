@@ -1416,7 +1416,21 @@ async function attachSaved(r){try{const c=await caches.open(OFFLINE_MAPS);let[u1
   for(const[u,res]of[[u1,a],[u2,b]])pmProtocol.add(new pmtiles.PMTiles(new pmtiles.FileSource(new File([await res.blob()],u))));savedUrls[r.id]=[u1,u2];savedRegions.add(r.id);if(old)outdatedRegions.add(r.id)}catch(e){}}
 function addRegion(r){const[u1,u2]=savedUrls[r.id]||regionUrls(r);gl.addSource('vt-'+r.id,{type:'vector',url:'pmtiles://'+u1});gl.addSource('hs-'+r.id,{type:'raster',url:'pmtiles://'+u2,tileSize:256});
   for(const t of TPL){const{id,src,...def}=t;gl.addLayer({...def,id:id+'@'+r.id,source:src+'-'+r.id},'slot:'+id)}activeRegions.add(r.id);applyRegionPrefs(r.id);try{window.__styleLab&&window.__styleLab(r.id)}catch(e){}}
-function removeRegion(id){for(const t of TPL)if(gl.getLayer(t.id+'@'+id))gl.removeLayer(t.id+'@'+id);for(const p of['vt-','hs-'])if(gl.getSource(p+id))gl.removeSource(p+id);activeRegions.delete(id)}
+function removeRegion(id){try{if(gl.getLayer('place-top@'+id))gl.removeLayer('place-top@'+id)}catch(e){}for(const t of TPL)if(gl.getLayer(t.id+'@'+id))gl.removeLayer(t.id+'@'+id);for(const p of['vt-','hs-'])if(gl.getSource(p+id))gl.removeSource(p+id);activeRegions.delete(id)}
+// 5 ديسمبر (أبو مالك: «المدن ما تطلع إلا من قريب وهي أهم» — بقعاء موجودة بالبيانات من z8 بس تحجبها علامات البلاغات والفياض لأنها مضافة بعدها):
+// أسماء المدن والبلدات (city/town) بطبقة نسخة فوق كل الطبقات = أعلى أولوية؛ القرى والأحياء تبقى بمكانها عشان ما تغطي أسماء الفياض
+let __ptBusy=false,__ptT=0;
+function liftPlaces(){if(__ptBusy||!hasGL())return;__ptBusy=true;try{
+  const CT=['in',['get','kind'],['literal',['city','town']]];
+  for(const rid of activeRegions){const b='place@'+rid,t='place-top@'+rid;if(!gl.getLayer(b))continue;
+    if(!gl.getLayer(t)){const L=gl.getLayer(b).serialize();if(!L)continue;const c=JSON.parse(JSON.stringify(L));c.id=t;c.filter=CT;gl.addLayer(c);gl.setFilter(b,['!',CT])}
+    for(const k of['visibility','text-font','text-size'])try{const v=gl.getLayoutProperty(b,k);if(JSON.stringify(v)!==JSON.stringify(gl.getLayoutProperty(t,k)))gl.setLayoutProperty(t,k,v)}catch(e){}
+    for(const k of['text-color','text-halo-color','text-halo-width'])try{const v=gl.getPaintProperty(b,k);if(JSON.stringify(v)!==JSON.stringify(gl.getPaintProperty(t,k)))gl.setPaintProperty(t,k,v)}catch(e){}}
+  const ids=gl.getLayersOrder?gl.getLayersOrder():gl.getStyle().layers.map(x=>x.id),tops=ids.filter(x=>x.startsWith('place-top@'));
+  if(tops.length&&ids.slice(-tops.length).some(x=>!x.startsWith('place-top@')))for(const x of tops)gl.moveLayer(x);
+}catch(e){}finally{__ptBusy=false}}
+(function(){const w=()=>{let ok=false;try{ok=hasGL()&&gl&&gl.on&&glReady}catch(e){}if(!ok){setTimeout(w,500);return}
+  gl.on('styledata',()=>{clearTimeout(__ptT);__ptT=setTimeout(liftPlaces,120)});liftPlaces()};w()})();
 // المنطقة من شبكة المناطق (data/region-grid.json) لا من الصناديق المتداخلة
 let GRID=null;fetch('data/region-grid.json?v=1').then(r=>r.ok?r.json():null).then(g=>{GRID=g}).catch(()=>{});
 const regionAt=(lng,lat)=>{if(!GRID)return undefined;const i=Math.floor((lat-GRID.lat0)/GRID.r),j=Math.floor((lng-GRID.lng0)/GRID.r),c=i>=0&&j>=0&&i<GRID.rows&&j<GRID.cols?GRID.g.charCodeAt(i*GRID.cols+j)-97:-1,n=c>=0&&c<GRID.regions.length?GRID.regions[c]:null;return n?REGIONS.find(r=>r.name===n):undefined};
