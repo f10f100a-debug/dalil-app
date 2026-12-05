@@ -69,6 +69,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 25
         run: pip install --quiet scipy rasterio && python3 tools/fayd/spring_blobs.py outd   # 27 نوفمبر: «بقع ربيع كبيرة» — لو فشل ما يوقف الطبقة
+      - name: Nafud streak mask (nf/ — card wording only, layer unchanged)
+        continue-on-error: true
+        timeout-minutes: 20
+        run: pip install --quiet scipy && python3 tools/fayd/spring_nafud.py outd   # 5 ديسمبر: تجربة dalil_lab_nafud
       - name: Push spring-data (single commit)
         run: |
           cd outd && git init -q && git checkout -q -b spring-data && git add . && git -c user.name=dalil-bot -c user.email=ci@dalil commit -qm "طبقة الربيع $(date -u +%F)"
