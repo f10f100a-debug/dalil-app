@@ -53,14 +53,18 @@ jobs:
                   if not quiet: print("HTTP", e.code, method, path, msg)
                   return None
           V, B, MODE = os.environ["VERSION"], os.environ["BUILD"], os.environ["MODE"]
-          WHATS_NEW = ("• روابط المسار والموقع تفتح دليل مباشرة من واتساب والرسائل\n"
+          WHATS_NEW = ("• طبقة الربيع على الخريطة، وتمييز خطوط النفود، وقائمة فياض أدق\n"
+                       "• الرسائل الصوتية في غرفة الرحلة تشتغل والشاشة مقفلة\n"
+                       "• روابط المسار والموقع تفتح دليل مباشرة من واتساب والرسائل\n"
                        "• افتح ملفات المسار (GPX) في دليل من واتساب والملفات والإيميل\n"
                        "• تقدر تقيّم دليل من داخل التطبيق\n"
-                       "• تحسينات وإصلاحات عامة")
-          WHATS_NEW_EN = ("• Shared route and location links now open Dalil directly from WhatsApp and Messages\n"
+                       "• تحسينات في الخرائط والتوجيه وإصلاحات عامة")
+          WHATS_NEW_EN = ("• Spring layer on the map, Nafud shrub lanes marked, and a more accurate green-meadows list\n"
+                          "• Trip-room voice messages now play with the screen locked\n"
+                          "• Shared route and location links now open Dalil directly from WhatsApp and Messages\n"
                           "• Open route files (GPX) in Dalil from WhatsApp, Files and Mail\n"
                           "• Rate Dalil from inside the app\n"
-                          "• General improvements and fixes")
+                          "• Map and navigation improvements, general fixes")
           app = api("/v1/apps?filter[bundleId]=com.alluhaybi.dalil")["data"][0]; aid = app["id"]
           if MODE == "cancel":
               # سحب الإصدار من المراجعة (قبل ما تبدأ أبل) — يرجع «جاهز للإرسال»
