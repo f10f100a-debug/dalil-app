@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://spring.dalilbarr.com https://raw.githubusercontent.com https://ibasemaps-api.arcgis.com https://tiles.maps.eox.at; connect-src 'self' https://spring.dalilbarr.com https://raw.githubusercontent.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://spring.dalilbarr.com https://raw.githubusercontent.com https://ibasemaps-api.arcgis.com https://tiles.maps.eox.at https://tile.openstreetmap.org; connect-src 'self' https://spring.dalilbarr.com https://raw.githubusercontent.com">
 <title>دليل — خريطة مبسطة</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
 <style>
@@ -11,7 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'IBM Plex Sans Arabic
 #map{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#D9CBAE}
 #map img{position:absolute;left:0;top:0;user-select:none;-webkit-user-select:none;pointer-events:none;-webkit-user-drag:none}
 #map img.spr{image-rendering:pixelated;opacity:.92}
-#base,#spr,#mk{position:absolute;inset:0}
+#base,#lbl,#spr,#mk{position:absolute;inset:0}
 .bar{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:8px;right:8px;z-index:5;background:rgba(255,255,255,.95);border-radius:16px;padding:9px 12px;box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:13.5px;line-height:1.55}
 .bar b{font-size:14.5px}.bar button{border:0;background:none;color:#2E7D4F;font:inherit;font-weight:700;padding:0;margin-inline-start:4px}
 .bar ol{margin:6px 0 2px;padding-inline-start:20px;font-weight:600}
@@ -28,14 +28,14 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'IBM Plex Sans Arabic
 .card a{display:inline-block;margin-top:8px;padding:8px 12px;border-radius:12px;background:#F3EADA;color:#2B231A;text-decoration:none;font-weight:700;font-size:13.5px}
 .att{position:fixed;left:72px;bottom:calc(env(safe-area-inset-bottom) + 20px);z-index:4;font-size:10px;color:#fff;text-shadow:0 0 2px #000}
 </style></head><body>
-<div id="map"><div id="base"></div><div id="spr"></div><div id="mk"></div></div>
+<div id="map"><div id="base"></div><div id="lbl"></div><div id="spr"></div><div id="mk"></div></div>
 <div class="bar" id="bar"><b>🗺️ خريطة مبسطة</b> — «نمط المنع» مشغّل في جوالك، فالخريطة الكاملة (التضاريس والطرق وبدون نت) مقفلة. <button id="how">كيف أفتحها؟</button><div id="howT" hidden>
 <div style="margin-top:6px;font-weight:700">من تطبيق دليل:</div><ol><li>الإعدادات ← الخصوصية والأمن</li><li>انزل لآخر الصفحة: نمط المنع</li><li>تكوين تصفح الويب ← طفّ «دليل»</li></ol>
 <div style="font-weight:700">من متصفح Safari:</div><ol><li>اضغط «أأ» في شريط العنوان</li><li>إعدادات موقع الويب ← طفّ «نمط المنع»</li></ol>
 <div style="color:#6B5B45">ونمط المنع يبقى شغال لباقي جوالك.</div></div></div>
-<div class="btns"><button id="zin" aria-label="تقريب">+</button><button id="zout" aria-label="تبعيد">−</button><button id="loc" aria-label="موقعي">◎</button></div>
+<div class="btns"><button id="sty" aria-label="نوع الخريطة" style="font-size:22px">🗺️</button><button id="zin" aria-label="تقريب">+</button><button id="zout" aria-label="تبعيد">−</button><button id="loc" aria-label="موقعي">◎</button></div>
 <div class="lg"><span><i style="background:rgb(196,228,110)"></i>خفيف</span><span><i style="background:rgb(96,186,70)"></i>متوسط</span><span><i style="background:rgb(22,112,44)"></i>كثيف</span></div>
-<div class="att">Esri · Sentinel-2</div>
+<div class="att" id="att">Esri · OpenStreetMap · Sentinel-2</div>
 <div class="card" id="card" hidden></div>
 <script>
 (function(){
@@ -53,7 +53,9 @@ const W=()=>mapEl.clientWidth, H=()=>mapEl.clientHeight;
 const px=(la,lo,zz)=>{const s=T*Math.pow(2,zz),sn=Math.sin(Math.max(-85,Math.min(85,la))*D2R);return[(lo+180)/360*s,(.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*s]};
 const ll=(x,y,zz)=>{const s=T*Math.pow(2,zz),n=Math.PI-2*Math.PI*y/s;return[Math.atan(Math.sinh(n))/D2R,x/s*360-180]};
 let IX=null, PAL={}, FY=[], me=null, raf=0;
-const pool={base:new Map(),spr:new Map()};
+const pool={base:new Map(),lbl:new Map(),spr:new Map()};
+// 6 ديسمبر (أبو مالك: «لم تظهر البر»): زر بين «فضائي + الأسماء» و«خريطة» (طرق وأسماء) — خريطة البر الأصلية تحتاج WebGL
+let STY='sat';try{STY=localStorage.getItem('dalil_lite_sty')||'sat'}catch(e){}
 function place(img,x,y,w,h){img.style.transform='translate('+x+'px,'+y+'px)';img.style.width=w+'px';img.style.height=h+'px'}
 function tiles(layer,parent,tz,urlf,cls,zmin,zmax){
   const keep=new Set(), tzz=Math.max(zmin,Math.min(zmax,tz)), sc=Math.pow(2,z-tzz), [cx,cy]=px(lat,lng,tzz), w=W(), h=H(), S=T*sc;
@@ -64,6 +66,8 @@ function tiles(layer,parent,tz,urlf,cls,zmin,zmax){
   for(const[k,im]of pool[layer])if(!keep.has(k)){im.remove();pool[layer].delete(k)}
 }
 const esri=(zz,x,y)=>'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/'+zz+'/'+y+'/'+x+'?token='+ESRI_KEY;
+const osm=(zz,x,y)=>'https://tile.openstreetmap.org/'+zz+'/'+x+'/'+y+'.png';
+const esriLbl=(zz,x,y)=>'https://ibasemaps-api.arcgis.com/arcgis/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/'+zz+'/'+y+'/'+x+'?token='+ESRI_KEY;
 const sprTile=(zz,x,y)=>IX&&IX.tiles&&IX.tiles.c?SPR+'t/c/'+zz+'/'+x+'/'+y+'.png?v='+encodeURIComponent(IX.gen||IX.asof):null;
 // فوق z12.5: قطع الربيع الأصلية (20 م) بدل البلاطات
 const chunkPool=new Map();
@@ -80,7 +84,9 @@ function marks(){mkEl.textContent='';const[cx,cy]=px(lat,lng,z),w=W(),h=H();
   if(me){const[x,y]=px(me[0],me[1],z),d=document.createElement('div');d.className='me';d.style.left=(w/2+x-cx)+'px';d.style.top=(h/2+y-cy)+'px';mkEl.appendChild(d)}
 }
 function draw(){raf=0;const tz=Math.round(z);
-  tiles('base',baseEl,tz,esri,'',2,17);
+  if(pool._sty!==STY){for(const l of['base','lbl'])for(const[k,im]of pool[l]){im.remove();pool[l].delete(k)}pool._sty=STY}
+  tiles('base',baseEl,tz,STY==='osm'?osm:esri,'',2,STY==='osm'?18:17);
+  tiles('lbl',$('lbl'),tz,STY==='osm'?()=>null:esriLbl,'',2,17);
   tiles('spr',sprEl,tz,z>=12.5?()=>null:sprTile,'spr',IX&&IX.tiles?IX.tiles.c[0]:7,IX&&IX.tiles?IX.tiles.c[1]:12);
   chunks();marks();
   try{localStorage.setItem('dalil_lite_view',JSON.stringify([lat,lng,z]))}catch(e){}}
@@ -101,6 +107,8 @@ mapEl.addEventListener('pointerup',up);mapEl.addEventListener('pointercancel',up
 mapEl.addEventListener('wheel',e=>{e.preventDefault();zoomAt(z-e.deltaY/300,e.clientX,e.clientY)},{passive:false});
 $('zin').onclick=()=>zoomAt(Math.round(z)+1,W()/2,H()/2);$('zout').onclick=()=>zoomAt(Math.round(z)-1,W()/2,H()/2);
 $('loc').onclick=()=>{if(me){lat=me[0];lng=me[1];if(z<13)z=13;redraw()}else locate(true)};
+$('sty').onclick=()=>{STY=STY==='osm'?'sat':'osm';$('sty').textContent=STY==='osm'?'🛰️':'🗺️';try{localStorage.setItem('dalil_lite_sty',STY)}catch(e){}redraw()};
+$('sty').textContent=STY==='osm'?'🛰️':'🗺️';
 $('how').onclick=()=>{$('howT').hidden=!$('howT').hidden};
 addEventListener('resize',redraw);
 // بطاقة النقطة: الإحداثيات + قراءة طبقة الربيع
