@@ -3,7 +3,7 @@ name: Roads data
 on:
   workflow_dispatch:
   schedule: [{ cron: "41 2 3 * *" }]
-permissions: { contents: write }
+permissions: { contents: write, actions: write }
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,3 +28,6 @@ jobs:
           du -sh out; ls out/r | wc -l
           cd out && git init -q && git checkout -q -b roads-data && git config user.email ci@dalil && git config user.name ci
           git add . && git commit -qm "roads $ASOF" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" roads-data
+      - name: Sync to R2 (roads-r2.yml)   # 6 ديسمبر: الدروب تنقرأ من R2
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh api -X POST repos/${{ github.repository }}/actions/workflows/roads-r2.yml/dispatches -f ref=main

@@ -2,9 +2,7 @@
 # raw.githubusercontent ما يتحمل آلاف المشتركين؛ R2 ما يحاسب على التحميل. يرفع اللي تغيّر بس، ويفحص الدومين.
 name: Roads to R2
 on:
-  workflow_dispatch:
-  push:
-    branches: [roads-data]
+  workflow_dispatch:   # يشغّله roads-data.yml بعد كل تحديث شهري
 permissions:
   contents: read
 concurrency: { group: r2-sync, cancel-in-progress: false }
