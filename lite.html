@@ -115,7 +115,7 @@ function sprAt(la,lo){return new Promise(ok=>{if(!IX)return ok(null);const c=IX.
 async function tap(x,y){const[cx,cy]=px(lat,lng,z),[la,lo]=ll(cx+x-W()/2,cy+y-H()/2,z),card=$('card');
   const dm=v=>{const a=Math.abs(v),d=Math.floor(a),m=(a-d)*60;return d+'°'+m.toFixed(3)+'′'};
   card.innerHTML='<button class="x" id="cx">✕</button><div style="font-weight:700">'+dm(la)+'N '+dm(lo)+'E</div><div id="cs" style="color:#6B5B45">يقرأ طبقة الربيع…</div><a href="https://www.google.com/maps/search/?api=1&query='+la.toFixed(6)+','+lo.toFixed(6)+'" target="_blank" rel="noopener">خرائط Google ↗</a>';
-  card.hidden=false;$('cx').onclick=()=>{card.hidden=true};
+  card.hidden=false;const bt=document.querySelector('.btns');bt.style.visibility='hidden';$('cx').onclick=()=>{card.hidden=true;bt.style.visibility=''};
   const k=await sprAt(la,lo),cs=$('cs');if(!cs)return;cs.textContent=k===null?'تعذّر قراءة طبقة الربيع':k?CLS[k]+' — من طبقة الربيع (القمر الصناعي'+(IX&&IX.asof?' · صورة '+IX.asof:'')+')':'ما فيه ربيع ظاهر هنا بالقمر الصناعي'}
 // موقعك
 function locate(center){if(!navigator.geolocation)return;navigator.geolocation.watchPosition(p=>{const f=!me;me=[p.coords.latitude,p.coords.longitude];if(f&&(center||!q.get('lat'))){lat=me[0];lng=me[1];if(z<11)z=11}redraw()},()=>{},{enableHighAccuracy:true,maximumAge:5000})}
