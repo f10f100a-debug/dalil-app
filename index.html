@@ -2466,7 +2466,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(++taps < 5) return; taps = 0;
       let box = document.getElementById('labBox'); if(box){ box.remove(); return; }
       box = document.createElement('div'); box.id = 'labBox'; box.style.cssText = 'margin-top:10px;text-align:right;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;line-height:1.9';
-      const LABS = [['dalil_lab_nodata', '🌫️ تظليل «ما فيه صورة صافية» بطبقة الربيع (يشغّل الطبقة التجريبية معه)'], ['dalil_lab_wetfix', '🌧️ طبقة الربيع التجريبية: آخر صورة مبلولة/مغبرة ما تمسح الربيع (خط القريات المستقيم)'], ['dalil_lab_satgap', '🛰️ «صورة القمر» بالربيع: خلفية رملية مكان القطع اللي ما لها صورة (بدل الأسود بالليلي)'], ['dalil_lab_gshort', '🔗 لصق رابط قوقل ماب المختصر (maps.app.goo.gl) + «اعرضه على الخريطة»'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
+      const LABS = [['dalil_lab_fyhonest', '🌿 قائمة الفياض حسب طبقة الربيع الدقيقة: «خضرا» تحتاج متوسط/كثيف، الخفيفة تنزل «بدايات أولى»'], ['dalil_lab_nodata', '🌫️ تظليل «ما فيه صورة صافية» بطبقة الربيع (يشغّل الطبقة التجريبية معه)'], ['dalil_lab_wetfix', '🌧️ طبقة الربيع التجريبية: آخر صورة مبلولة/مغبرة ما تمسح الربيع (خط القريات المستقيم)'], ['dalil_lab_satgap', '🛰️ «صورة القمر» بالربيع: خلفية رملية مكان القطع اللي ما لها صورة (بدل الأسود بالليلي)'], ['dalil_lab_gshort', '🔗 لصق رابط قوقل ماب المختصر (maps.app.goo.gl) + «اعرضه على الخريطة»'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
       const get = k=>{ try{ if(k === 'dalil_lab_icons') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_font') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_home'){ const v = localStorage.getItem(k); return v === '1' || (v !== '0' && Date.now() >= Date.parse('2026-11-17T17:30:00+03:00')); } return ['dalil_lab_layout', 'dalil_lab_week', 'dalil_lab_nc', 'dalil_lab_camp', 'dalil_lab_where', 'dalil_lab_coords', 'dalil_lab_style', 'dalil_lab_poi', 'dalil_lab_ruler', 'dalil_lab_rainbar', 'dalil_lab_fastgps', 'dalil_lab_pttwait', 'dalil_lab_wkheavy', 'dalil_lab_xclr', 'dalil_lab_xbig', 'dalil_lab_sprdb', 'dalil_lab_rlfit', 'dalil_lab_pinsave', 'dalil_lab_fylbl', 'dalil_lab_fydens', 'dalil_lab_plink', 'dalil_lab_shrfab', 'dalil_lab_trkshort', 'dalil_lab_mapfollow', 'dalil_lab_fynew', 'dalil_lab_fyshelf', 'dalil_lab_spring', 'dalil_lab_fydot', 'dalil_lab_r2', 'dalil_lab_sproff', 'dalil_lab_nogl', 'dalil_lab_sprunder', 'dalil_lab_wk2', 'dalil_lab_fastboot', 'dalil_lab_fyfix', 'dalil_lab_blobs', 'dalil_lab_early2', 'dalil_lab_barrback', 'dalil_lab_trim', 'dalil_lab_names5', 'dalil_lab_bigarrow', 'dalil_lab_tour', 'dalil_lab_pushctx'].includes(k) ? localStorage.getItem(k) !== '0' : k === 'dalil_lab_mapfull' && /iPhone|iPad|iPod|DalilApp\/|Android/i.test(navigator.userAgent || '') ? localStorage.getItem(k) !== '0' : localStorage.getItem(k) === '1'; }catch(e){ return false; } };
@@ -7530,7 +7530,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   // 23 نوفمبر (تجربة dalil_lab_sprmap): «بدايات أولى» لازم طبقة الربيع الدقيقة تشوف عشب حولها (600 م) — وإلا ممكن تكون مزرعة قريبة رفعت القراءة
   //   + «حولها مزرعة» للفياض اللي فيها مزارع خلال 1 كم (WorldCover)
   function sprMapOn(){ try{ return localStorage.getItem('dalil_lab_sprmap') !== '0'; }catch(e){ return false; } }
-  var sprNo = null, nearFarm = null, sprLoad = false, sprCov = null;
+  var sprNo = null, nearFarm = null, sprLoad = false, sprCov = null, sprS = null;
   function early2On(){ try{ return localStorage.getItem('dalil_lab_early2') !== '0'; }catch(e){ return true; } }   // 27 نوفمبر (تجربة dalil_lab_early2): «بدايات أولى» = اللي شافت فيها طبقة الربيع عشب وبدون مزرعة جنبها
   let blobs = null, blobLoad = false;
   function blobsOn(){ try{ return localStorage.getItem('dalil_lab_blobs') !== '0'; }catch(e){ return true; } }
@@ -7546,7 +7546,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(cr && cr.near){ nearFarm = new Set(Object.entries(cr.near).filter(([k, v])=>v >= 2).map(([k])=>Number(k))); }
       if(ix && sp && ix.chunks && sp.s){
         const CH = ix.ch || .25, key = (a, b)=>(Math.floor(a / CH + 1e-9) * CH).toFixed(2) + '_' + (Math.floor(b / CH + 1e-9) * CH).toFixed(2);
-        const have = new Set(ix.chunks.map(c=>(+c[0]).toFixed(2) + '_' + (+c[1]).toFixed(2))); sprNo = new Set(); sprCov = new Set();
+        const have = new Set(ix.chunks.map(c=>(+c[0]).toFixed(2) + '_' + (+c[1]).toFixed(2))); sprNo = new Set(); sprCov = new Set(); sprS = sp.s;
         Object.keys(faydSites).forEach(k=>{ const x = faydSites[k]; if(!x || !have.has(key(x[1], x[2]))) return; sprCov.add(Number(k)); const v = sp.s[k]; if(!v || (v[0] + v[1] + v[2]) / v[4] < .005) sprNo.add(Number(k)); });
       }
       if(sprNo || nearFarm) try{ renderFayd(); }catch(e){}
@@ -7600,6 +7600,15 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(r.st0 < 1 && r.g >= 20 && r.s2 === 1 && r.repLv >= 2 && !r.stale){ r.field = true; r.chk = 0; r.st = 1; r.st0 = 1; return; }
       if(r.st0 < 1){ r.people = true; return; }   // القمر ما شاف شي: بلاغ ناس بس (قسم لحاله)
       if(r.repLv >= 2){ r.field = true; r.chk = 0; if(r.st < 2) r.st = 2; } else r.nearRep = true; });
+    // 6 ديسمبر (تجربة dalil_lab_fyhonest — أبو مالك: «بعض الفياض التي لم تخضر وتطلع ضمن الفياض»، «يهمنا القمر»): درجة القائمة ما تزيد عن طبقة الربيع
+    //   الدقيقة (20 م، مربع 1.2 كم حول الفيضة): «خضرا» تحتاج متوسط+كثيف ≥5٪ — اللي خضرتها خفيفة بس تنزل «بدايات أولى»
+    if(sprS && sprCov && (()=>{ try{ return localStorage.getItem('dalil_lab_fyhonest') === '1'; }catch(e){ return false; } })())
+      rows.forEach(r=>{ if(r.field || !sprCov.has(r.i) || !(r.st > 0)) return; const v = sprS[r.i]; if(!v || !v[4]) return;
+        const pl = v[0] / v[4], pm = v[1] / v[4], pd = v[2] / v[4];
+        const L = pd >= .2 ? 4 : (pd >= .08 || pm + pd >= .25) ? 3 : pm + pd >= .05 ? 2 : pl + pm + pd >= .03 ? 1 : 0;
+        if(L >= r.st && L >= 2) return;
+        if(L >= 2){ r.st = L; if(r.st0 > L) r.st0 = L; return; }
+        r.st = 0; r.st0 = 0; r.lite = L === 1; });
     if(FY_GROUPS[faydFilter]) rows = rows.filter(r=>FY_GROUPS[faydFilter].includes(r.region));
     if(pos) rows.forEach(r=>{ r.km = haversine(pos.lat, pos.lng, r.lat, r.lng) / 1000; r.dir = window.__dirTo(pos.lat, pos.lng, r.lat, r.lng); });
     if(faydFilter === 'near'){
@@ -7621,7 +7630,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const greenNames = rows.filter(r=>r.st > 0 && r.st0 > 0);
     if((sprMapOn() || early2On()) && !sprLoad) loadSprNo();
     if(blobsOn() && !blobLoad) loadBlobs();
-    let early = rows.filter(r=>r.st0 === 0 && r.st === 0 && !r.field && !r.people && r.s2 === 1 && r.g >= 20 && !r.stale && !(r.chk > 0) && !(sprMapOn() && sprNo && sprNo.has(r.i))
+    let early = rows.filter(r=>r.lite || r.st0 === 0 && r.st === 0 && !r.field && !r.people && r.s2 === 1 && r.g >= 20 && !r.stale && !(r.chk > 0) && !(sprMapOn() && sprNo && sprNo.has(r.i))
         && !(early2On() && sprNo && (!sprCov.has(r.i) || sprNo.has(r.i) || (nearFarm && nearFarm.has(r.i))))
         && !greenNames.some(x=>x.name === r.name && haversine(x.lat, x.lng, r.lat, r.lng) < 5000))
       .sort((a, b)=>faydFilter === 'near' ? a.km - b.km : b.g - a.g);
