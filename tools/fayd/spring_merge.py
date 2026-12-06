@@ -39,6 +39,15 @@ N2 = (CH / 0.0002) ** 2
 west = lambda la, lo: (lo < 38 and la < 28) or (lo < 42 and la < 24.5)
 bad = {(c[0], c[1]) for c in idx if sum(c[2][:3]) / N2 > (.25 if west(c[0], c[1]) else .6)}
 idx = [c for c in idx if (c[0], c[1]) not in bad]
+# 6 ديسمبر (أبو مالك: المربع المخفي كان يبان أجرد): القطع المخفية تنعرض مظللة «قراءة غير مؤكدة» — صورة وحدة unc.png لكلها
+unc = sorted(nm(list(k)) for k in bad)
+try:
+    import numpy as np
+    from PIL import Image
+    yy, xx = np.indices((1250, 1250)); st = ((yy + xx) % 9) < 2
+    o = np.zeros((1250, 1250, 4), "uint8"); o[:] = (120, 120, 130, 40); o[st] = (105, 105, 118, 170)
+    Image.fromarray(o, "RGBA").save(f"{out}/unc.png", optimize=True)
+except Exception as e: print("unc.png", e); unc = []
 spc = {(c[0], c[1]): sum(c[2][:3]) for c in idx}
 sat = [c for c in sat if (c[0], c[1]) in spc]   # الاختيار (أكثر 150) بعدين في spring_satpick.py حسب ربيع الفياض نفسها
 keep = {f"{c[0]:.2f}_{c[1]:.2f}.webp" for c in sat}
@@ -59,6 +68,6 @@ if qa:
     open("spring-qa.md", "w").write("طبقة الربيع " + time.strftime("%Y-%m-%d") + ": تغيّر كبير يحتاج مراجعة (انتشر عادي)\n\n" + "\n".join("- " + x for x in qa) + "\n")
     print("::warning::spring layer QA: " + " · ".join(qa)[:1500])
 gen = int(time.time()); a = max(asof)
-json.dump({"v": 2, "gen": gen, "asof": a, "res": 0.0002, "ch": CH, "pal": pal, "chunks": sorted(idx), "nr": sorted(set(nrl))}, open(f"{out}/index.json", "w"), ensure_ascii=False)
+json.dump({"v": 2, "gen": gen, "asof": a, "res": 0.0002, "ch": CH, "pal": pal, "chunks": sorted(idx), "nr": sorted(set(nrl)), "unc": unc}, open(f"{out}/index.json", "w"), ensure_ascii=False)
 json.dump({"v": 1, "gen": gen, "asof": a, "res": 0.0001, "ch": CH, "chunks": sorted(sat)}, open(f"{out}/sat.json", "w"))
 print(f"::notice::merged parts {len(done)} · spring chunks {len(idx)} · sat chunks {len(sat)} · asof {a}")
