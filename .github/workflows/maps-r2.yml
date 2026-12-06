@@ -1,0 +1,40 @@
+# خرائط المناطق (maps/*.pmtiles) → Cloudflare R2 → https://spring.dalilbarr.com/maps/ (6 ديسمبر، أبو مالك: ~50 ألف مشترك
+# وGitHub Pages حده ~100 جيجا بالشهر — R2 ما يحاسب على التحميل). يرفع اللي تغيّر بس، وبعدها يفحص Range وCORS من الدومين.
+name: Maps to R2
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["maps/**"]
+permissions:
+  contents: read
+concurrency: { group: r2-sync, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      RCLONE_CONFIG_R2_ACL: private
+      RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: maps, fetch-depth: 1 }
+      - name: Install rclone
+        run: curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null && rclone version | head -1
+      - name: Upload maps (changed only)
+        run: |
+          rclone copy maps r2:dalil-spring/maps --checksum --include "*.pmtiles" --include "*.json" --transfers 8 \
+            --header-upload "Cache-Control: public, max-age=86400" --stats-one-line --stats 60s -v 2>&1 | grep -E "Transferred|ERROR|Errors" | tail -5
+      - name: Check Range + CORS via spring.dalilbarr.com
+        run: |
+          f=$(ls maps/*.pmtiles | head -1 | xargs basename); n=$(ls maps/*.pmtiles | wc -l)
+          echo "== GET range ($f)"; curl -sS -o /tmp/b -D - "https://spring.dalilbarr.com/maps/$f?v=t$RANDOM" -H "Origin: https://dalilbarr.com" -H "Range: bytes=0-15" | tr -d '\r' | grep -iE "^HTTP|content-range|content-length|access-control|accept-ranges|etag|cache-control"
+          echo "magic: $(head -c 7 /tmp/b)"
+          echo "== preflight"; curl -sS -o /dev/null -D - -X OPTIONS "https://spring.dalilbarr.com/maps/$f" -H "Origin: https://dalilbarr.com" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: range" | tr -d '\r' | grep -iE "^HTTP|access-control"
+          echo "== capacitor origin"; curl -sS -o /dev/null -D - "https://spring.dalilbarr.com/maps/$f" -H "Origin: capacitor://localhost" -H "Range: bytes=0-15" | tr -d '\r' | grep -iE "^HTTP|access-control"
+          echo "::notice::maps on R2: $n pmtiles"

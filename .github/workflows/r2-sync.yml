@@ -39,7 +39,7 @@ jobs:
           rclone copy sd r2:dalil-spring --checksum --include "/index.json" --include "/sat.json" \
             --header-upload "Cache-Control: public, max-age=120" -v 2>&1 | grep -E "Transferred|ERROR" | tail -3
       - name: Remove old files
-        run: rclone sync sd r2:dalil-spring --checksum --fast-list --checkers 32 -v 2>&1 | grep -E "Deleted|ERROR|Transferred" | tail -3
+        run: rclone sync sd r2:dalil-spring --checksum --fast-list --checkers 32 --exclude "/maps/**" -v 2>&1   # 6 ديسمبر: maps/ لخرائط المناطق (maps-r2.yml) ما تنمسح | grep -E "Deleted|ERROR|Transferred" | tail -3
       - name: Check via spring.dalilbarr.com
         run: |
           sleep 3
