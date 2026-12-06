@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://ibasemaps-api.arcgis.com data: blob: https://tiles.maps.eox.at https://s3.amazonaws.com; connect-src 'self' https://route-api.arcgis.com https://ibasemaps-api.arcgis.com https://tiles.maps.eox.at https://s3.amazonaws.com; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://ibasemaps-api.arcgis.com data: blob: https://tiles.maps.eox.at https://s3.amazonaws.com; connect-src 'self' https://spring.dalilbarr.com https://route-api.arcgis.com https://ibasemaps-api.arcgis.com https://tiles.maps.eox.at https://s3.amazonaws.com; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="theme-color" content="#1C1A17">
 <title>دليل — حفظ الخرائط للبر</title>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
@@ -121,7 +121,13 @@ maplibregl.addProtocol('pmtiles', protocol.tile);
 // ---------- المناطق (data/maps.json) ----------
 let REGIONS = [];
 try{ REGIONS = (await (await fetch('data/maps.json?v=2')).json()).regions; }catch(e){}
-const urls = r => [abs('maps/' + r.id + '.pmtiles?v=' + r.v), abs('maps/' + r.id + '-hs.pmtiles?v=' + r.v)];
+// 6 ديسمبر (تجربة dalil_lab_mapr2 — ~50 ألف مشترك وحد GitHub Pages): الخرائط من Cloudflare R2، ولو فشل نرجع لـGitHub
+const MAPR2 = (()=>{ try{ return localStorage.getItem('dalil_lab_mapr2') === '1'; }catch(e){ return false; } })();
+const ghUrls = r => [abs('maps/' + r.id + '.pmtiles?v=' + r.v), abs('maps/' + r.id + '-hs.pmtiles?v=' + r.v)];
+const r2Urls = r => ['https://spring.dalilbarr.com/maps/' + r.id + '.pmtiles?v=' + r.v, 'https://spring.dalilbarr.com/maps/' + r.id + '-hs.pmtiles?v=' + r.v];
+let r2ok = MAPR2;
+const urls = r => r2ok ? r2Urls(r) : ghUrls(r);
+const sameV=(k,u)=>{try{return new URL(k).searchParams.get('v')===new URL(u).searchParams.get('v')}catch(e){return false}};
 const saved = new Set(), outdated = new Set(), useUrls = {};
 // كل نسخ ملفي المنطقة المحفوظة في الجهاز (أي رقم نسخة)
 async function regionKeys(c, r){
@@ -134,7 +140,7 @@ async function attachCached(r){
   try{
     const c = await caches.open(OFFLINE_CACHE); let [u1, u2] = urls(r), a = await c.match(u1), b = await c.match(u2), old = false;
     if(!a || !b){ const [k1, k2] = await regionKeys(c, r); if(!k1.length || !k2.length) return false;
-      u1 = k1[k1.length - 1].url; u2 = k2[k2.length - 1].url; a = await c.match(u1); b = await c.match(u2); old = true; if(!a || !b) return false; }
+      u1 = k1[k1.length - 1].url; u2 = k2[k2.length - 1].url; a = await c.match(u1); b = await c.match(u2); old = !(sameV(u1, urls(r)[0]) && sameV(u2, urls(r)[1])); if(!a || !b) return false; }
     for(const [u, res] of [[u1, a], [u2, b]]) protocol.add(new pmtiles.PMTiles(new pmtiles.FileSource(new File([await res.blob()], u))));
     useUrls[r.id] = [u1, u2]; saved.add(r.id); if(old) outdated.add(r.id); else outdated.delete(r.id); return true;
   }catch(e){ return false; }
@@ -436,8 +442,10 @@ async function downloadRegion(btn){
   try{
     try{ await navigator.storage.persist(); }catch(_){}
     const c = await caches.open(OFFLINE_CACHE);
-    for(const u of urls(r)){ const res = await fetch(u, {cache:'no-store'}); if(res.status !== 200) throw new Error(res.status); await c.put(u, res); }
-    const cur = new Set(urls(r));   // النسخة الجديدة محفوظة: نحذف القديمة حتى لا تتكرر المساحة
+    let got = urls(r);
+    try{ for(const u of got){ const res = await fetch(u, {cache:'no-store'}); if(res.status !== 200) throw new Error(res.status); await c.put(u, res); } }
+    catch(e1){ if(!r2ok) throw e1; got = ghUrls(r); for(const u of got){ const res = await fetch(u, {cache:'no-store'}); if(res.status !== 200) throw new Error(res.status); await c.put(u, res); } }   // R2 فشل → GitHub
+    const cur = new Set(got);   // النسخة الجديدة محفوظة: نحذف القديمة حتى لا تتكرر المساحة
     for(const k of (await regionKeys(c, r)).flat()) if(!cur.has(k.url)) await c.delete(k);
     await attachCached(r);
     if(active.has(r.id)){ removeRegion(r.id); syncRegions(); }   // تبدأ القراءة من الملف المحفوظ فورًا
