@@ -18,11 +18,8 @@ def cls_img(key):
         cache[key] = C
         if len(cache) > 60: cache.pop(next(iter(cache)))
     return cache[key]
-out = {}
-R = 600
-for i, s in enumerate(S):
-    if not s or not s[0]: continue
-    la, lo = s[1], s[2]; dr = R / 111320 / RES; dc = dr / math.cos(math.radians(la))
+def count(la, lo, R, circ):
+    dr = R / 111320 / RES; dc = dr / math.cos(math.radians(la))
     cnt = [0, 0, 0, 0]; tot = 0
     for a in (-1, 0, 1):
         for b in (-1, 0, 1):
@@ -30,10 +27,23 @@ for i, s in enumerate(S):
             n = int(round(CH / RES)); r0 = (k[0] + CH - la) / RES; c0 = (lo - k[1]) / RES
             rs, re_, cs, ce = max(0, int(r0 - dr)), min(n, int(r0 + dr) + 1), max(0, int(c0 - dc)), min(n, int(c0 + dc) + 1)
             if rs >= re_ or cs >= ce: continue
-            tot += (re_ - rs) * (ce - cs)
+            if circ:   # 6 ديسمبر: دائرة (قلب الفيضة) بدل المربع
+                yy, xx = np.ogrid[rs:re_, cs:ce]; m = ((yy + .5 - r0) / dr) ** 2 + ((xx + .5 - c0) / dc) ** 2 <= 1
+            else: m = np.ones((re_ - rs, ce - cs), bool)
+            tot += int(m.sum())
             if k not in have: continue
             w = cls_img(k)[rs:re_, cs:ce]
-            for c in (1, 2, 3, 4): cnt[c - 1] += int((w == c).sum())
+            for c in (1, 2, 3, 4): cnt[c - 1] += int(((w == c) & m).sum())
+    return cnt, tot
+out = {}; core = {}
+R = 600; RC = 300
+for i, s in enumerate(S):
+    if not s or not s[0]: continue
+    la, lo = s[1], s[2]
+    cnt, tot = count(la, lo, R, False)
     if sum(cnt): out[i] = cnt + [tot]
-json.dump({"asof": IX["asof"], "gen": IX.get("gen"), "r": R, "s": out}, open(f"{D}/fayd-spr.json", "w"), separators=(",", ":"))
-print(f"::notice::fayd-spr: {len(out)} fayd with layer cells")
+    # 6 ديسمبر (أبو مالك: «سواء كان قاع او فيضة» — القاع أجرد وحوله أخضر طلع «متوسط»): قلب المكان دائرة 300 م
+    cc, ct = count(la, lo, RC, True)
+    if ct: core[i] = cc + [ct]
+json.dump({"asof": IX["asof"], "gen": IX.get("gen"), "r": R, "s": out, "rc": RC, "c": core}, open(f"{D}/fayd-spr.json", "w"), separators=(",", ":"))
+print(f"::notice::fayd-spr: {len(out)} fayd with layer cells · core {sum(1 for v in core.values() if sum(v[:3]))} with green")
