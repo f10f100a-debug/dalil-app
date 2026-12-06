@@ -1,0 +1,38 @@
+# دروب مسار البر (فرع roads-data) → Cloudflare R2 → https://spring.dalilbarr.com/roads/ (6 ديسمبر، أبو مالك: «ننقل»)
+# raw.githubusercontent ما يتحمل آلاف المشتركين؛ R2 ما يحاسب على التحميل. يرفع اللي تغيّر بس، ويفحص الدومين.
+name: Roads to R2
+on:
+  workflow_dispatch:
+  push:
+    branches: [roads-data]
+permissions:
+  contents: read
+concurrency: { group: r2-sync, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      RCLONE_CONFIG_R2_ACL: private
+      RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: roads-data, fetch-depth: 1, path: rd }
+      - name: Install rclone
+        run: curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null && rclone version | head -1
+      - name: Upload roads (changed only)
+        run: |
+          rclone sync rd r2:dalil-spring/roads --checksum --exclude "/.git/**" --exclude "/.github/**" --transfers 16 --checkers 32 \
+            --header-upload "Cache-Control: public, max-age=3600" --stats-one-line --stats 60s -v 2>&1 | grep -E "Transferred|ERROR|Errors" | tail -5
+      - name: Check via spring.dalilbarr.com
+        run: |
+          f=$(cd rd && ls r/*.json | head -1); n=$(ls rd/r/*.json | wc -l)
+          curl -sS -o /tmp/b -D - "https://spring.dalilbarr.com/roads/$f?t=$RANDOM" -H "Origin: capacitor://localhost" | tr -d '\r' | grep -iE "^HTTP|access-control|content-type|content-length"
+          cmp -s /tmp/b "rd/$f" && echo "same bytes ✓" || echo "DIFFERENT ✗"
+          curl -sS -o /dev/null -w "index %{http_code}\n" "https://spring.dalilbarr.com/roads/index.json?t=$RANDOM"
+          echo "::notice::roads on R2: $n tiles"

@@ -743,7 +743,10 @@ const BR_URL='https://raw.githubusercontent.com/f10f100a-debug/dalil-app/roads-d
 let barRoute=null,brBusy=false,brIndex=null;
 async function brGet(path){const url=BR_URL+path;let c=null;try{c=await caches.open(BR_CACHE);if(path==='index.json'&&navigator.onLine){const f=await Promise.race([brFetch(url,c).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),4000))]);if(f)return f}const hit=await c.match(url);if(hit)return hit.json()}catch(e){}
   if(!navigator.onLine)return null;return brFetch(url,c)}
-async function brFetch(url,c){const r=await fetch(url);if(!r.ok)return null;const t=await r.text();try{c&&await c.put(url,new Response(t,{headers:{'content-type':'application/json','x-at':String(Date.now())}}))}catch(e){}return JSON.parse(t)}
+// 6 ديسمبر (أبو مالك: «ننقل»): الدروب من Cloudflare R2 (بدل raw.githubusercontent — حدوده ما تتحمل الآلاف)، ولو فشل نرجع لـGitHub.
+//   المفتاح بالكاش يبقى رابط GitHub (نفس الملف) عشان المحفوظ بالجوال يبقى شغال بدون نت
+const BR_R2='https://spring.dalilbarr.com/roads/';
+async function brFetch(url,c){let r=null;try{r=await fetch(url.replace(BR_URL,BR_R2));if(!r.ok)r=null}catch(e){r=null}if(!r)r=await fetch(url);if(!r.ok)return null;const t=await r.text();try{c&&await c.put(url,new Response(t,{headers:{'content-type':'application/json','x-at':String(Date.now())}}))}catch(e){}return JSON.parse(t)}
 const brName=(la,lo)=>(Math.floor(la*2)/2).toFixed(1)+'_'+(Math.floor(lo*2)/2).toFixed(1);
 function brTiles(a,b,m){const s=Math.min(a.lat,b.lat)-m,n=Math.max(a.lat,b.lat)+m,w=Math.min(a.lng,b.lng)-m,e=Math.max(a.lng,b.lng)+m,o=[];for(let la=Math.floor(s*2)/2;la<n;la+=.5)for(let lo=Math.floor(w*2)/2;lo<e;lo+=.5)o.push(brName(la+.01,lo+.01));return o}
 // يحفظ دروب منطقتك (حوالي 75 كم حولك) وأنت عندك نت — عشان تشتغل بالبر بدون شبكة
