@@ -1406,8 +1406,8 @@ window.__mapOk=1;const gl=new maplibregl.Map({container:layer,interactive:false,
       sat:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:15},
       esri:{type:'raster',tiles:['https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token='+ESRI_KEY],tileSize:256,maxzoom:17}},
     layers:[{id:'bg',type:'background',paint:{'background-color':'#EFE4CF'}},{id:'sat',type:'raster',source:'sat',layout:{visibility:'none'},paint:{'raster-fade-duration':0,'raster-contrast':.08,'raster-saturation':-.35,'raster-hue-rotate':-8,'raster-brightness-max':.93}},{id:'esri',type:'raster',source:'esri',layout:{visibility:'none'},paint:{'raster-fade-duration':0}},...TPL.map(t=>({id:'slot:'+t.id,type:'background',layout:{visibility:'none'}})),{id:'osm',type:'raster',source:'osm',layout:{visibility:'none'}}]}});
-// 6 ديسمبر (تجربة dalil_lab_mapr2 — ~50 ألف مشترك وحد GitHub Pages): الخرائط من Cloudflare R2 بعد فحص سريع (Range)، ولو فشل تبقى من GitHub
-let MAPB=abs('maps/');try{if(localStorage.getItem('dalil_lab_mapr2')==='1')fetch('https://spring.dalilbarr.com/maps/asir-hs.pmtiles?probe=1',{headers:{Range:'bytes=0-6'},cache:'no-store'}).then(r=>r.status===206?r.text():null).then(t=>{if(t==='PMTiles')MAPB='https://spring.dalilbarr.com/maps/'}).catch(()=>{})}catch(e){}
+// 6 ديسمبر (عُمّمت نفس اليوم، dalil_lab_mapr2 — ~50 ألف مشترك وحد GitHub Pages): الخرائط من Cloudflare R2 بعد فحص سريع (Range)، ولو فشل تبقى من GitHub
+let MAPB=abs('maps/');try{if(localStorage.getItem('dalil_lab_mapr2')!=='0')fetch('https://spring.dalilbarr.com/maps/asir-hs.pmtiles?probe=1',{headers:{Range:'bytes=0-6'},cache:'no-store'}).then(r=>r.status===206?r.text():null).then(t=>{if(t==='PMTiles')MAPB='https://spring.dalilbarr.com/maps/'}).catch(()=>{})}catch(e){}
 const regionUrls=r=>[MAPB+r.id+'.pmtiles?v='+r.v,MAPB+r.id+'-hs.pmtiles?v='+r.v];
 const sameV=(k,u)=>{try{return new URL(k).searchParams.get('v')===new URL(u).searchParams.get('v')}catch(e){return false}};
 // المناطق المحفوظة (من صفحة «خرائط المناطق») تُقرأ من الجهاز مباشرة بدل الشبكة

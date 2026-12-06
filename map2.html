@@ -121,8 +121,8 @@ maplibregl.addProtocol('pmtiles', protocol.tile);
 // ---------- المناطق (data/maps.json) ----------
 let REGIONS = [];
 try{ REGIONS = (await (await fetch('data/maps.json?v=2')).json()).regions; }catch(e){}
-// 6 ديسمبر (تجربة dalil_lab_mapr2 — ~50 ألف مشترك وحد GitHub Pages): الخرائط من Cloudflare R2، ولو فشل نرجع لـGitHub
-const MAPR2 = (()=>{ try{ return localStorage.getItem('dalil_lab_mapr2') === '1'; }catch(e){ return false; } })();
+// 6 ديسمبر (عُمّمت نفس اليوم، dalil_lab_mapr2 — ~50 ألف مشترك وحد GitHub Pages): الخرائط من Cloudflare R2، ولو فشل نرجع لـGitHub
+const MAPR2 = (()=>{ try{ return localStorage.getItem('dalil_lab_mapr2') !== '0'; }catch(e){ return false; } })();
 const ghUrls = r => [abs('maps/' + r.id + '.pmtiles?v=' + r.v), abs('maps/' + r.id + '-hs.pmtiles?v=' + r.v)];
 const r2Urls = r => ['https://spring.dalilbarr.com/maps/' + r.id + '.pmtiles?v=' + r.v, 'https://spring.dalilbarr.com/maps/' + r.id + '-hs.pmtiles?v=' + r.v];
 let r2ok = MAPR2;
