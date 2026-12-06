@@ -562,7 +562,7 @@ $('#springAsk').addEventListener('click',()=>{if(!gps){status.textContent='با�
 $('#springSheet').addEventListener('click',async e=>{const b=e.target.closest('[data-sp]');if(!b)return;$('#springSheet').hidden=true;if(b.dataset.sp==='x'||!gps)return;const lv=+b.dataset.sp;
   let dev='';try{dev=localStorage.getItem('dalil_device_id');if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));localStorage.setItem('dalil_device_id',dev)}}catch(_){dev='nodev-'+Date.now()}
   try{const r=await fetch(RR_URL+'/rest/v1/rpc/report_spring',{method:'POST',cache:'no-store',headers:{apikey:RR_KEY,'content-type':'application/json'},body:JSON.stringify({p_lat:gps.lat,p_lng:gps.lng,p_level:lv,p_dev:dev})});const j=await r.json().catch(()=>({}));
-    status.textContent=j&&j.ok?'شكرًا! بلاغك ظاهر للناس على طبقة الربيع 🌱':j&&j.error==='limit'?'وصلت حد البلاغات اليوم':'تعذّر الإرسال — تأكد من الاتصال';if(j&&j.ok)loadSpringReports(true)}
+    status.textContent=j&&j.ok?'شكرًا! بلاغك ظاهر للناس على طبقة الربيع 🌱':j&&j.error==='limit'?'وصلت حد البلاغات اليوم':'تعذّر الإرسال — تأكد من الاتصال';if(j&&j.ok)loadSpringReports(true);if(j&&j.ok)try{parent!==window&&parent.__dalilHappy&&parent.__dalilHappy('report')}catch(e){}}
   catch(err){status.textContent='تعذّر الإرسال — تأكد من الاتصال'}});
 // ---------- طبقات الخريطة وإعداداتها (تُحفظ في dalil_map_layers) ----------
 const LP_DEF={base:'barr',hs:true,hsOp:90,contour:true,wadi:true,dalil:true,mine:true,coords:true,ndvi:false,water:false,rain:false,clouds:false,radar:false,lightning:false};

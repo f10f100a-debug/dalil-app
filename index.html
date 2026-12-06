@@ -2466,7 +2466,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(++taps < 5) return; taps = 0;
       let box = document.getElementById('labBox'); if(box){ box.remove(); return; }
       box = document.createElement('div'); box.id = 'labBox'; box.style.cssText = 'margin-top:10px;text-align:right;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;line-height:1.9';
-      const LABS = [['dalil_lab_glite', '🗺️ الخريطة المبسطة (بدون WebGL) — للتجربة: تظهر بدل الخريطة الكاملة لجوالات «نمط المنع»'], ['dalil_lab_nodata', '🌫️ تظليل «ما فيه صورة صافية» بطبقة الربيع (يشغّل الطبقة التجريبية معه)'], ['dalil_lab_wetfix', '🌧️ طبقة الربيع التجريبية: آخر صورة مبلولة/مغبرة ما تمسح الربيع (خط القريات المستقيم)'], ['dalil_lab_satgap', '🛰️ «صورة القمر» بالربيع: خلفية رملية مكان القطع اللي ما لها صورة (بدل الأسود بالليلي)'], ['dalil_lab_gshort', '🔗 لصق رابط قوقل ماب المختصر (maps.app.goo.gl) + «اعرضه على الخريطة»'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
+      const LABS = [['dalil_lab_grow', '⭐ تقييمات أكثر: بطاقة تقييم بالأندرويد + «حمّل التطبيق» لمستخدمي المتصفح بعد لحظة نجاح (بالتجربة تطلع من أول مرة)'], ['dalil_lab_glite', '🗺️ الخريطة المبسطة (بدون WebGL) — للتجربة: تظهر بدل الخريطة الكاملة لجوالات «نمط المنع»'], ['dalil_lab_nodata', '🌫️ تظليل «ما فيه صورة صافية» بطبقة الربيع (يشغّل الطبقة التجريبية معه)'], ['dalil_lab_wetfix', '🌧️ طبقة الربيع التجريبية: آخر صورة مبلولة/مغبرة ما تمسح الربيع (خط القريات المستقيم)'], ['dalil_lab_satgap', '🛰️ «صورة القمر» بالربيع: خلفية رملية مكان القطع اللي ما لها صورة (بدل الأسود بالليلي)'], ['dalil_lab_gshort', '🔗 لصق رابط قوقل ماب المختصر (maps.app.goo.gl) + «اعرضه على الخريطة»'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
       const get = k=>{ try{ if(k === 'dalil_lab_icons') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_font') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_home'){ const v = localStorage.getItem(k); return v === '1' || (v !== '0' && Date.now() >= Date.parse('2026-11-17T17:30:00+03:00')); } return ['dalil_lab_layout', 'dalil_lab_week', 'dalil_lab_nc', 'dalil_lab_camp', 'dalil_lab_where', 'dalil_lab_coords', 'dalil_lab_style', 'dalil_lab_poi', 'dalil_lab_ruler', 'dalil_lab_rainbar', 'dalil_lab_fastgps', 'dalil_lab_pttwait', 'dalil_lab_wkheavy', 'dalil_lab_xclr', 'dalil_lab_xbig', 'dalil_lab_sprdb', 'dalil_lab_rlfit', 'dalil_lab_pinsave', 'dalil_lab_fylbl', 'dalil_lab_fydens', 'dalil_lab_plink', 'dalil_lab_shrfab', 'dalil_lab_trkshort', 'dalil_lab_mapfollow', 'dalil_lab_fynew', 'dalil_lab_fyshelf', 'dalil_lab_spring', 'dalil_lab_fydot', 'dalil_lab_r2', 'dalil_lab_sproff', 'dalil_lab_nogl', 'dalil_lab_sprunder', 'dalil_lab_wk2', 'dalil_lab_fastboot', 'dalil_lab_fyfix', 'dalil_lab_blobs', 'dalil_lab_early2', 'dalil_lab_barrback', 'dalil_lab_trim', 'dalil_lab_names5', 'dalil_lab_bigarrow', 'dalil_lab_tour', 'dalil_lab_pushctx'].includes(k) ? localStorage.getItem(k) !== '0' : k === 'dalil_lab_mapfull' && /iPhone|iPad|iPod|DalilApp\/|Android/i.test(navigator.userAgent || '') ? localStorage.getItem(k) !== '0' : localStorage.getItem(k) === '1'; }catch(e){ return false; } };
@@ -7498,7 +7498,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       row.hidden = true; note.hidden = true;
       const rep = {lat:+pos.lat.toFixed(5), lng:+pos.lng.toFixed(5), lv:+v, at:Date.now()};
       try{ const j = await send(rep);
-        if(j && j.ok){ toast('شكرًا! بلاغك يساعد الناس يلقون الربيع 🌱'); }
+        if(j && j.ok){ toast('شكرًا! بلاغك يساعد الناس يلقون الربيع 🌱'); if(window.__dalilHappy) window.__dalilHappy('report'); }
         else toast(j && j.error === 'limit' ? 'وصلت حد البلاغات اليوم' : 'تعذّر الإرسال — حاول بعد شوي');
       }catch(err){ const q = queue(); q.push(rep); saveQ(q); toast('ما فيه نت — حفظنا بلاغك وينرسل أول ما ترجع الشبكة 🌱'); }
     });
@@ -9235,7 +9235,38 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   const LSG = k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, LSS = (k, v)=>{ try{ localStorage.setItem(k, v); }catch(e){} };
   if(!LSG('dalil_first_open')) LSS('dalil_first_open', String(Date.now()));
   // طلب التقييم: في تطبيق الآيفون فقط، بعد لحظة نجاح ثانية، وبعد 3 أيام من أول استخدام، ومرة كل 60 يومًا كحد أقصى
+  // 6 ديسمبر (تجربة dalil_lab_grow — أبو مالك: «افعل ما تراه مناسبًا… تقني وتسويقي»): تقييمات أكثر + تحويل مستخدمي المتصفح للتطبيق
+  //   - أندرويد (التطبيق): بطاقة تقييم بعد لحظة نجاح ← Google Play (النافذة الرسمية بالبناء الجاي)
+  //   - المتصفح بالجوال: بعد لحظة نجاح «حمّل دليل من المتجر — أسرع ويشتغل بدون نت» (مرة كل 30 يوم، 3 مرات بالكثير)
+  //   - بالتجربة: الشروط (3 أيام/لحظتين) ما تنطبق عشان تشوفها على جوالك
+  const GROW = LSG('dalil_lab_grow') === '1';
+  const PLAY = 'https://play.google.com/store/apps/details?id=com.alluhaybi.dalil', ASTORE = 'https://apps.apple.com/app/id6822651903';
+  function growHappy(why){
+    const mobile = /Android|iPhone|iPad|iPod/.test(navigator.userAgent), ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    const n = (+LSG('dalil_happy') || 0) + 1; LSS('dalil_happy', String(n));
+    const first = +LSG('dalil_first_open') || Date.now();
+    if(window.DALIL_ANDROID){
+      if(LSG('dalil_rated')) return;
+      const last = +LSG('dalil_rate_asked') || 0;
+      if(!GROW && (n < 2 || Date.now() - first < 3 * 86400e3 || Date.now() - last < 60 * 86400e3)) return;
+      LSS('dalil_rate_asked', String(Date.now()));
+      setTimeout(()=>softCard('<b>⭐ عجبك دليل؟</b><span style="font-size:14px">تقييمك في Google Play يساعد أهل البر يلقونه — يأخذ ثواني.</span>'
+        + '<a class="cp-btn cp-btn-gold" data-sc="rate" target="_blank" rel="noopener" href="' + PLAY + '&showAllReviews=true">قيّم دليل</a>'
+        + '<button type="button" class="oab-x" data-sc="later">لاحقًا</button>', act=>{ if(act === 'rate') LSS('dalil_rated', '1'); }), 2500);
+      return;
+    }
+    if(!window.DALIL_NATIVE && mobile){
+      if(window.matchMedia && matchMedia('(display-mode: standalone)').matches && !GROW) return;   // مثبّت على الشاشة الرئيسية — ما نزعجه
+      const k = +LSG('dalil_getapp_n') || 0, last = +LSG('dalil_getapp_at') || 0;
+      if(!GROW && (k >= 3 || n < 2 || Date.now() - first < 2 * 86400e3 || Date.now() - last < 30 * 86400e3)) return;
+      LSS('dalil_getapp_n', String(k + 1)); LSS('dalil_getapp_at', String(Date.now()));
+      setTimeout(()=>softCard('<b>📲 حمّل دليل من ' + (ios ? 'App Store' : 'Google Play') + '</b><span style="font-size:14px">أسرع، ويشتغل بالبر بدون نت، وتنبيهات المطر والربيع توصلك. أماكنك تقدر تنقلها بالنسخة الاحتياطية.</span>'
+        + '<a class="cp-btn cp-btn-gold" data-sc="get" target="_blank" rel="noopener" href="' + (ios ? ASTORE : PLAY) + '">حمّل التطبيق</a>'
+        + '<button type="button" class="oab-x" data-sc="later">لاحقًا</button>', act=>{ if(act === 'get') LSS('dalil_getapp_n', '9'); }), 2500);
+    }
+  }
   window.__dalilHappy = function(why){
+    if((GROW || 0) && (window.DALIL_ANDROID || !window.DALIL_NATIVE)){ growHappy(why); return; }
     if(!window.DALIL_NATIVE || window.DALIL_ANDROID || LSG('dalil_rated')) return;
     const n = (+LSG('dalil_happy') || 0) + 1; LSS('dalil_happy', String(n));
     const first = +LSG('dalil_first_open') || Date.now(), last = +LSG('dalil_rate_asked') || 0;
