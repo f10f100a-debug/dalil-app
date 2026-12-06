@@ -3,7 +3,7 @@
 import os, sys, json, shutil, time, glob
 CH = 0.25
 prev, parts, out = sys.argv[1], sys.argv[2], sys.argv[3]
-os.makedirs(f"{out}/sat", exist_ok=True)
+os.makedirs(f"{out}/sat", exist_ok=True); os.makedirs(f"{out}/nr", exist_ok=True)
 J = lambda p, d: json.load(open(p)) if os.path.exists(p) else d
 pi, ps = J(f"{prev}/index.json", {}), J(f"{prev}/sat.json", {})
 done = []
@@ -18,6 +18,14 @@ for c in pi.get("chunks", []):
     if not inside(c) and os.path.exists(f"{prev}/{nm(c)}.png"): shutil.copy(f"{prev}/{nm(c)}.png", f"{out}/{nm(c)}.png"); idx.append(c)
 for c in ps.get("chunks", []):
     if not inside(c) and os.path.exists(f"{prev}/sat/{nm(c)}.webp"): shutil.copy(f"{prev}/sat/{nm(c)}.webp", f"{out}/sat/{nm(c)}.webp"); sat.append(c)
+# 6 ديسمبر: أقنعة «ما فيه قراءة» nr/ — نفس منطق القطع (برا الأجزاء من القديم، داخلها من الجديد)
+nrl = []
+for k in pi.get("nr", []):
+    la, lo = map(float, k.split("_"))
+    if not inside([la, lo]) and os.path.exists(f"{prev}/nr/{k}.png"): shutil.copy(f"{prev}/nr/{k}.png", f"{out}/nr/{k}.png"); nrl.append(k)
+for b, d, ix, sx in done:
+    for k in ix.get("nr", []):
+        if os.path.exists(f"{d}/nr/{k}.png"): shutil.copy(f"{d}/nr/{k}.png", f"{out}/nr/{k}.png"); nrl.append(k)
 for b, d, ix, sx in done:
     asof.append(ix.get("asof", "")); pal = ix.get("pal") or pal
     for c in ix.get("chunks", []):
@@ -51,6 +59,6 @@ if qa:
     open("spring-qa.md", "w").write("طبقة الربيع " + time.strftime("%Y-%m-%d") + ": تغيّر كبير يحتاج مراجعة (انتشر عادي)\n\n" + "\n".join("- " + x for x in qa) + "\n")
     print("::warning::spring layer QA: " + " · ".join(qa)[:1500])
 gen = int(time.time()); a = max(asof)
-json.dump({"v": 2, "gen": gen, "asof": a, "res": 0.0002, "ch": CH, "pal": pal, "chunks": sorted(idx)}, open(f"{out}/index.json", "w"), ensure_ascii=False)
+json.dump({"v": 2, "gen": gen, "asof": a, "res": 0.0002, "ch": CH, "pal": pal, "chunks": sorted(idx), "nr": sorted(set(nrl))}, open(f"{out}/index.json", "w"), ensure_ascii=False)
 json.dump({"v": 1, "gen": gen, "asof": a, "res": 0.0001, "ch": CH, "chunks": sorted(sat)}, open(f"{out}/sat.json", "w"))
 print(f"::notice::merged parts {len(done)} · spring chunks {len(idx)} · sat chunks {len(sat)} · asof {a}")

@@ -90,7 +90,9 @@ def quad_delta(now_items, dry_items, qr, qc):
     g = np.where(ok, (dd >= D_MIN).astype("float32"), np.nan)
     g2 = np.where(ok, (dd >= 0.02).astype("float32"), np.nan)
     dl = np.where(ok, dd, np.nan).astype("float32")
-    return g, g2, dl, tr, crs, dates, now
+    # 6 ديسمبر (أبو مالك: «ما فيه قراءة» لازم يبان غير «ما فيه ربيع»): 1 = أرض ما لها قراءة صافية (غيم/غبار/صور معيبة)، 0 = مقروءة، nan = برا البلاطة
+    miss = np.where(np.isfinite(dry), (~np.isfinite(now)).astype("float32"), np.nan).astype("float32")
+    return g, g2, dl, tr, crs, dates, now, miss
 
 WC = {}
 def worldcover(la0, lo0):
@@ -137,7 +139,7 @@ def main():
     NI, DI = by(nowi), by(dryi)
     tiles = sorted(set(NI) & set(DI))
     print(f"::notice::spring layer bbox {BBOX} tiles {len(tiles)}", flush=True)
-    chunks = {(la, lo): [np.full((N, N), np.nan, "float32") for _ in range(3)] for la in rng(s_, n) for lo in rng(w, e)}
+    chunks = {(la, lo): [np.full((N, N), np.nan, "float32") for _ in range(4)] for la in rng(s_, n) for lo in rng(w, e)}
     SAT = {k: None for k in chunks}
     alld = set()
     for t in tiles:
@@ -148,7 +150,7 @@ def main():
             for qc in (0, 1):
                 r = quad_delta(now, dry, qr, qc)
                 if r is None: continue
-                g, g2, dl, tr, crs, dates, nowv = r; alld |= set(dates)
+                g, g2, dl, tr, crs, dates, nowv, ms = r; alld |= set(dates)
                 # صورة القمر الخام (آخر قراءة صافية) بدقة ~10 م — وضع «صورة القمر» زي Copernicus
                 tb0 = transform_bounds(crs, "EPSG:4326", *rasterio.transform.array_bounds(nowv.shape[0], nowv.shape[1], tr))
                 for key in SAT:
@@ -160,22 +162,24 @@ def main():
                     np.fmax(SAT[key], tmp.astype("float16"), out=SAT[key]); del tmp
                 del nowv
                 tb = transform_bounds(crs, "EPSG:4326", *rasterio.transform.array_bounds(g.shape[0], g.shape[1], tr))
-                for (la, lo), (G, G2, DL) in chunks.items():
+                for (la, lo), (G, G2, DL, MS) in chunks.items():
                     if tb[0] > lo + CH or tb[2] < lo or tb[1] > la + CH or tb[3] < la: continue
                     dt = from_origin(lo, la + CH, RES, RES)
-                    for src, dst in ((g, G), (g2, G2), (dl, DL)):
+                    for src, dst in ((g, G), (g2, G2), (dl, DL), (ms, MS)):
                         tmp = np.full((N, N), np.nan, "float32")
                         reproject(src, tmp, src_transform=tr, src_crs=crs, dst_transform=dt, dst_crs="EPSG:4326", resampling=Resampling.average, src_nodata=np.nan, dst_nodata=np.nan)
                         np.fmax(dst, tmp, out=dst)
-                del g, g2, dl
+                del g, g2, dl, ms
         print(f"tile {t}: now {sorted(alld)[-3:]} t={round(time.time() - T0)}s", flush=True)
     # الخام (مكمّم 0–255) في raw/ — عشان نعيد التصنيف بسرعة بدون تحميل الصور من جديد
     os.makedirs("raw", exist_ok=True)
-    for (la, lo), (G, G2, DL) in sorted(chunks.items()):
-        if not np.isfinite(G).any(): continue
-        veg, man = worldcover(la, lo)
+    for (la, lo), (G, G2, DL, MS) in sorted(chunks.items()):
+        # ما لها قراءة: أغلب المربع بدون صورة صافية بكل البلاطات اللي تغطيه (fmax: لو بلاطة قرأته يبقى G مقروء)
+        nr = ((np.nan_to_num(MS) >= .5) & ~np.isfinite(G)).astype("uint8")
+        if not np.isfinite(G).any() and not nr.any(): continue
+        veg, man = worldcover(la, lo) if np.isfinite(G).any() else (np.zeros((N, N)), np.zeros((N, N)))
         q = lambda a: np.clip(np.nan_to_num(a) * 255, 0, 255).astype("uint8")
-        np.savez_compressed(f"raw/{la:.2f}_{lo:.2f}.npz", f=q(G), f2=q(G2), d=np.clip((np.nan_to_num(DL) + .1) * 500, 0, 255).astype("uint8"), veg=q(veg), man=q(man))
+        np.savez_compressed(f"raw/{la:.2f}_{lo:.2f}.npz", f=q(G), f2=q(G2), d=np.clip((np.nan_to_num(DL) + .1) * 500, 0, 255).astype("uint8"), veg=q(veg), man=q(man), nr=nr)
     json.dump({"asof": max(alld) if alld else today.isoformat(), "bbox": BBOX}, open("raw/meta.json", "w"))
     del chunks
     idx = classify("raw", BBOX)
@@ -204,17 +208,24 @@ def main():
 def classify(raw, bb):
     w, s_, e, n = bb
     meta = json.load(open(f"{raw}/meta.json")); asof = meta["asof"]
-    idx = []
+    idx = []; NR = []
     PAL = {1: (196, 228, 110, 175), 2: (96, 186, 70, 205), 3: (22, 112, 44, 230), 4: (160, 130, 215, 160)}
     for fn in sorted(os.listdir(raw)):
         if not fn.endswith(".npz"): continue
         la, lo = map(float, fn[:-4].split("_")); Z = np.load(f"{raw}/{fn}")
         f = Z["f"] / 255; f2 = Z["f2"] / 255; dl = Z["d"] / 500 - .1; veg = Z["veg"] / 255; man = Z["man"] / 255
         cls = cells(f, f2, dl, veg, man)
+        nm = f"{la:.2f}_{lo:.2f}"
+        # 6 ديسمبر: قناع «ما فيه قراءة» nr/ — خطوط مائلة رمادية (المربعات اللي ما فيها ربيع بس)، الطبقة نفسها ما تتغير
+        nr = (Z["nr"] > 0) & (cls == 0) if "nr" in Z.files else None
+        if nr is not None and nr.mean() > .002:
+            os.makedirs(f"{OUT}/nr", exist_ok=True)
+            yy, xx = np.indices(nr.shape); st = ((yy + xx) % 9) < 2
+            o = np.zeros((N, N, 4), "uint8"); o[nr] = (120, 120, 130, 40); o[nr & st] = (105, 105, 118, 170)
+            Image.fromarray(o, "RGBA").save(f"{OUT}/nr/{nm}.png", optimize=True); NR.append(nm)
         if not cls.any(): continue
         img = np.zeros((N, N, 4), "uint8")
         for c, col in PAL.items(): img[cls == c] = col
-        nm = f"{la:.2f}_{lo:.2f}"
         Image.fromarray(img, "RGBA").save(f"{OUT}/{nm}.png", optimize=True)
         cnt = [int((cls == c).sum()) for c in (1, 2, 3, 4)]
         idx.append([la, lo, cnt]); print("chunk", nm, cnt, flush=True)
@@ -229,8 +240,10 @@ def classify(raw, bb):
         for f_ in os.listdir(OUT):
             if f_.endswith(".png") and "." not in f_[:-4].split("_")[0]: os.remove(f"{OUT}/{f_}")
     for c in idx: keep[(c[0], c[1])] = c
+    inb = lambda k: w <= float(k.split("_")[1]) + CH / 2 <= e and s_ <= float(k.split("_")[0]) + CH / 2 <= n
+    nrs = sorted({k for k in old.get("nr", []) if not inb(k)} | set(NR))
     json.dump({"v": 2, "gen": int(time.time()), "asof": max(alld) if alld else today.isoformat(), "res": RES, "ch": CH, "pal": {str(k): list(v) for k, v in PAL.items()},
-               "chunks": sorted(keep.values())}, open(f"{OUT}/index.json", "w"), ensure_ascii=False)
+               "chunks": sorted(keep.values()), "nr": nrs}, open(f"{OUT}/index.json", "w"), ensure_ascii=False)
     print(f"::notice::spring chunks {len(idx)} asof {max(alld) if alld else '-'} t={round(time.time() - T0)}s", flush=True)
     return idx
 
