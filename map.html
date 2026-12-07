@@ -2409,7 +2409,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     [['fayd-halo','circle-opacity',.22],['fayd-new','circle-opacity',.24],['fayd-new','circle-stroke-opacity',.9],['fayd-new-lbl','text-opacity',1]].forEach(([id,pr,v])=>{const k=id+pr;if(FADED[k]||!gl.getLayer(id)||window.FYDOT)return;FADED[k]=1;try{gl.setPaintProperty(id,pr,Z(v,0))}catch(e){}})}
   // 22 نوفمبر: بلاطات 256 (z7–z12) زي الخريطة الأساسية — ناعمة وتبان من بعيد. فوق z12.5 القطع الأصلية (1–4 حولك) للتفاصيل
   // 7 ديسمبر (تجربة dalil_lab_sprnet — أبو مالك: «النت ضعيف ما يظهر الربيع»): البلاطات ما تختفي عند التقريب إلا إذا القطع الدقيقة اللي بالشاشة وصلت فعلاً
-  const SNET=(()=>{try{return localStorage.getItem('dalil_lab_sprnet')==='1'}catch(e){return false}})();
+  const SNET=(()=>{try{return localStorage.getItem('dalil_lab_sprnet')!=='0'}catch(e){return true}})();   // 7 ديسمبر 19:07 (أبو مالك: «عمم»): للكل
   function chReady(){try{if(gl.getZoom()<12.5)return true;let n=0;for(const id in ADDED){if(!id.startsWith('spr-'))continue;n++;if(!gl.getSource(id)||!gl.isSourceLoaded(id))return false}return n>0}catch(e){return false}}
   let snetOn=0;function tileSet(show,sat){if(!IX.tiles)return;if(SNET&&!snetOn){snetOn=1;try{gl.on('sourcedata',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('spr-')&&e.isSourceLoaded)try{tileSet(!!LP.ndvi,mode==='sat'&&!!SX)}catch(err){}})}catch(e){}}const before=sprBefore()||['fayd-halo','fayd-new','fayd-field','spring-reports'].find(id=>gl.getLayer(id));
     let w=180,so=90,e=-180,n=-90;IX.chunks.forEach(c=>{w=Math.min(w,c[1]);so=Math.min(so,c[0]);e=Math.max(e,c[1]+.25);n=Math.max(n,c[0]+.25)});
