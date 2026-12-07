@@ -8,7 +8,7 @@ on:
       bbox: { description: "جزء واحد للتجربة: غرب,جنوب,شرق,شمال (فاضي = كل المناطق)", type: string, default: "" }
       d: { description: "حد الزيادة عن الصيف (افتراضي 0.03)", type: string, default: "" }
       from_run: { description: "دمج بس من أجزاء تشغيل سابق (رقمه) بدون مسح جديد", type: string, default: "" }
-      wetfix: { description: "تجربة: تجاهل آخر صورة لو أقل خضرة بوضوح من اللي قبلها (مبلولة/غبار)", type: string, default: "" }
+      wetfix: { description: "تجاهل آخر صورة لو أقل خضرة بوضوح من اللي قبلها (مبلولة/غبار) — مفعّل افتراضيًا من 7 ديسمبر، 0 = إيقاف", type: string, default: "" }
       target: { description: "الفرع (spring-data = الكل، spring-lab = تجربة على جوال أبو مالك)", type: string, default: "spring-data" }
 permissions: { contents: write, actions: write, issues: write }
 jobs:
@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install --quiet rasterio numpy pillow
-      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ inputs.wetfix }}" }
+      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ inputs.wetfix != '0' && '1' || '' }}" }
         run: |
           python3 tools/fayd/springlayer.py
           python3 -c "import json;json.dump({'bbox':[float(x) for x in '${{ matrix.bbox }}'.split(',')]},open('out/part.json','w'))"
