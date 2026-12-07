@@ -1,4 +1,4 @@
-const SHELL_CACHE='dalil-shell-v626';
+const SHELL_CACHE='dalil-shell-v627';
 const LIVE_DATA='dalil-live-data-v1'; // 17 نوفمبر: آخر نسخة من الفياض والفقع ومطر الأسبوع (تشتغل بالبر بدون نت)
 const OFFLINE_MAPS='dalil-offline-maps-v1'; // خرائط PMTiles المحفوظة من map2.html (تُدار من الصفحة نفسها)
 const SHELL=['./','./index.html','./map.html','./map2.html','./vendor/maplibre-gl-csp.js','./vendor/maplibre-gl-csp-worker.js','./vendor/maplibre-gl.css','./vendor/pmtiles.js','./vendor/mapbox-gl-rtl-text.js','./data/maps.json','./vendor/glyphs/Noto%20Sans%20Regular/0-255.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/0-255.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/256-511.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/1536-1791.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/1792-2047.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/8192-8447.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/9472-9727.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/64256-64511.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/65024-65279.pbf','./vendor/glyphs/Noto%20Sans%20Regular/1536-1791.pbf','./vendor/glyphs/Noto%20Sans%20Regular/1792-2047.pbf','./vendor/glyphs/Noto%20Sans%20Regular/256-511.pbf','./vendor/glyphs/Noto%20Sans%20Regular/64256-64511.pbf','./vendor/glyphs/Noto%20Sans%20Regular/65024-65279.pbf','./vendor/glyphs/Noto%20Sans%20Regular/8192-8447.pbf','./vendor/glyphs/Noto%20Sans%20Regular/9472-9727.pbf','./manifest.webmanifest','./assets/icon-192.png','./data/open-places.json','./data/wadis.json','./events.js?v=32','./assets/sounds/event.m4a','./assets/sounds/rain.m4a',
@@ -23,7 +23,7 @@ self.addEventListener('fetch',event=>{
   const url=new URL(request.url);
   // 22 نوفمبر (تجربة dalil_lab_sproff): طبقة الربيع بدون نت — الطلبات اللي فيها o=1 بس (الجوالات اللي فاتحة التجربة)
   //   index/sat.json: الشبكة أول (6 ث) وإلا آخر نسخة محفوظة · البلاطات والقطع: المحفوظ أول وإلا الشبكة ونحفظه
-  if(((url.hostname==='raw.githubusercontent.com'&&url.pathname.startsWith('/f10f100a-debug/dalil-app/spring-data/'))||url.hostname==='spring.dalilbarr.com')&&url.searchParams.get('o')==='1'){
+  if(((url.hostname==='raw.githubusercontent.com'&&(url.pathname.startsWith('/f10f100a-debug/dalil-app/spring-data/')||url.pathname.startsWith('/f10f100a-debug/dalil-app/spring-lab/')))||url.hostname==='spring.dalilbarr.com')&&url.searchParams.get('o')==='1'){   // 7 ديسمبر: طبقة التجربة (spring-lab) ما كانت تنحفظ بدون نت
     event.respondWith(springOffline(request,url));
     return;
   }
@@ -181,7 +181,7 @@ async function springOffline(request,url){
 }
 // 24 نوفمبر (أبو مالك: «طفيت النت وما اشتغلت»): الطبقة صارت تنزل من Cloudflare، والمحفوظ من قبل محفوظ بعنوان GitHub —
 // بدون نت كان يدور بعنوان Cloudflare بس فما يلقاه. الحين يدور بالعنوانين (نفس الملف بالضبط)
-function altSpring(url){const GH='https://raw.githubusercontent.com/f10f100a-debug/dalil-app/spring-data';
+function altSpring(url){if(url.pathname.indexOf('/spring-lab/')>=0)return url.href;const GH='https://raw.githubusercontent.com/f10f100a-debug/dalil-app/spring-data';
   return url.hostname==='spring.dalilbarr.com'?GH+url.pathname+url.search:'https://spring.dalilbarr.com'+url.pathname.replace('/f10f100a-debug/dalil-app/spring-data','')+url.search}
 // حد المساحة: ~32000 ملف (~90 ميقا تقريبًا، البلاطة ~2.7 ك.ب) — الأقدم ينمسح أول
 async function springTrim(c){try{const ks=await c.keys();if(ks.length>32000)for(const k of ks.slice(0,ks.length-30000))await c.delete(k)}catch(e){}}
