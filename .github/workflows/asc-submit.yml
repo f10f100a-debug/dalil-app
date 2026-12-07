@@ -10,7 +10,7 @@ on:
       mode:
         description: "prepare أو submit"
         type: choice
-        options: [prepare, submit, cancel]
+        options: [prepare, submit, cancel, release]
         default: prepare
       version:
         description: "رقم الإصدار"
@@ -66,6 +66,18 @@ jobs:
                           "• Rate Dalil from inside the app\n"
                           "• Map and navigation improvements, general fixes")
           app = api("/v1/apps?filter[bundleId]=com.alluhaybi.dalil")["data"][0]; aid = app["id"]
+          if MODE == "release":
+              # 7 ديسمبر (أبو مالك: «بكرة الصبح»): نشر الإصدار اللي وافقت عليه أبل (النشر اليدوي) — التدريجي يبدأ تلقائيًا
+              vs = api(f"/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS&filter[versionString]={V}")["data"]
+              if not vs: raise SystemExit("::error::الإصدار " + V + " مو موجود")
+              v = vs[0]; st = v["attributes"]["appStoreState"]; print("version", V, st)
+              if st != "PENDING_DEVELOPER_RELEASE": raise SystemExit("::error::الحالة " + st + " — مو جاهز للنشر اليدوي")
+              r = api("/v1/appStoreVersionReleaseRequests", "POST", {"data": {"type": "appStoreVersionReleaseRequests", "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
+              print("release requested:", r is not None)
+              ph = api(f"/v1/appStoreVersions/{v['id']}/appStoreVersionPhasedRelease", quiet=True) or {}
+              print("phased:", (ph.get("data") or {}).get("attributes"))
+              if r is None: raise SystemExit("::error::فشل طلب النشر")
+              raise SystemExit(0)
           if MODE == "cancel":
               # سحب الإصدار من المراجعة (قبل ما تبدأ أبل) — يرجع «جاهز للإرسال»
               subs = api(f"/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS", quiet=True) or {}
