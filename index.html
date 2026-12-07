@@ -1807,7 +1807,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
         </div>
         <button type="button" class="cp-btn cp-btn-gold" id="springMap" style="width:100%;margin-top:10px">اعرض الربيع على الخريطة</button>
         <button type="button" class="cp-btn cp-btn-white" id="springCopernicus" style="width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px">🛰️ صورة القمر (10 م) على الخريطة</button>
-        <div class="weather-source-note">الفياض وطبقة الربيع من صور القمر الأوروبي Sentinel-2 بدقة 10 م بدون غيم: كل مكان مقارن بنفسه في الصيف، والمزارع (خضراء في الصيف) مستبعدة، والشجيرات المعمّرة لها لون لحالها. تتحدث الطبقة كل ثلاثاء وسبت. الأمطار من Open-Meteo مع رادارات الأرصاد. يظهر الربيع عادة بعد أسبوعين إلى ستة أسابيع من مطر جيد. يحتاج اتصالًا بالإنترنت.</div>
+        <div class="weather-source-note">الفياض وطبقة الربيع من صور أقمار صناعية حديثة بدقة 10 م بدون غيم: كل مكان مقارن بنفسه في الصيف، والمزارع (خضراء في الصيف) مستبعدة، والشجيرات المعمّرة لها لون لحالها. تتحدث الطبقة كل ثلاثاء وسبت. الأمطار من Open-Meteo مع رادارات الأرصاد. يظهر الربيع عادة بعد أسبوعين إلى ستة أسابيع من مطر جيد. يحتاج اتصالًا بالإنترنت.</div>
       </div>
       <div id="evPane" hidden></div>
     </section>
@@ -2108,7 +2108,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
         <button type="button" class="cp-sheet-item" id="placeSheetWx"><span class="cp-ic" data-ico="partly"></span><span><b>طقس هذا المكان</b><small>متى المطر والأيام السبعة والرياح</small></span></button>
         <button type="button" class="cp-sheet-item" id="placeSheetGmaps"><span class="cp-ic" data-ico="map"></span><span><b>خرائط Google</b><small>طريق السيارة</small></span></button>
         <button type="button" class="cp-sheet-item" id="placeSheetSprMap" hidden><span class="cp-ic" data-ico="leaf"></span><span><b>🌱 الربيع على الخريطة</b><small>طبقة الربيع حول المكان — وتوجّه لها (تشتغل بدون نت)</small></span></button>
-        <button type="button" class="cp-sheet-item" id="placeSheetSat" hidden><span class="cp-ic" data-ico="leaf"></span><span><b>🛰️ صورة القمر الصناعي اليوم</b><small>خضرة المكان من Sentinel-2 (Copernicus) — آخر 10 أيام</small></span></button>
+        <button type="button" class="cp-sheet-item" id="placeSheetSat" hidden><span class="cp-ic" data-ico="leaf"></span><span><b>🛰️ صورة القمر الصناعي اليوم</b><small>خضرة المكان من صور أقمار حديثة — آخر 10 أيام</small></span></button>
         <button type="button" class="cp-sheet-item" id="placeSheetSpring" hidden><span class="cp-ic" data-ico="leaf"></span><span><b>تفاصيل الربيع</b><small>الاخضرار والأمطار حولها</small></span></button>
         <button type="button" class="cp-sheet-item" id="placeSheetShare"><span class="cp-ic" data-ico="send"></span><span><b>مشاركة الموقع</b></span></button>
         <button type="button" class="cp-sheet-item" id="placeSheetCopy"><span class="cp-ic" data-ico="copy"></span><span><b>نسخ الإحداثيات</b></span></button>
@@ -5439,8 +5439,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     document.getElementById('placeSheetSat').hidden = !(String(id).startsWith('fy:') || place.spring);
     // 23 نوفمبر (تجربة dalil_lab_sprmap): الربيع داخل دليل بدل موقع كوبرنيكس — وكوبرنيكس يبقى سطر ثاني «صورة أحدث»
     { const on = sprMapOn() && !document.getElementById('placeSheetSat').hidden; document.getElementById('placeSheetSprMap').hidden = !on;
-      const sb = document.getElementById('placeSheetSat'); sb.querySelector('b').textContent = on ? '🛰️ صورة أحدث (Copernicus)' : '🛰️ صورة القمر الصناعي اليوم';
-      sb.querySelector('small').textContent = on ? 'صورة القمر كما هي — الأخضر الغامق الدائري مزارع، مو ربيع' : 'خضرة المكان من Sentinel-2 (Copernicus) — آخر 10 أيام'; }
+      const sb = document.getElementById('placeSheetSat'); sb.querySelector('b').textContent = on ? '🛰️ صورة أحدث من القمر' : '🛰️ صورة القمر الصناعي اليوم';
+      sb.querySelector('small').textContent = on ? 'صورة القمر كما هي — الأخضر الغامق الدائري مزارع، مو ربيع' : 'خضرة المكان من صور أقمار حديثة — آخر 10 أيام'; }
     document.getElementById('placeSheetDelete').hidden = isCatalog;
     if(isCatalog) document.getElementById('placeSheetCoords').textContent += '  ·  ' + place.kind + (place.region ? ' — ' + place.region : '');
     if(String(id).startsWith('fy:') && fyDupT(Number(String(id).slice(3)))){ const t = document.getElementById('placeSheetTitle'); t.textContent = place.name; const sm = document.createElement('small'); sm.className = 'fy-dup'; sm.style.display = 'block'; sm.textContent = '📍 ' + fyDupT(Number(String(id).slice(3))); t.appendChild(sm); }
@@ -7582,7 +7582,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     if(!faydFilter) faydFilter = state.pos ? 'near' : 'all';  // الافتراضي: الأقرب لي
     const FYFIX = (()=>{ try{ return localStorage.getItem('dalil_lab_fyfix') !== '0'; }catch(e){ return true; } })();   // 27 نوفمبر (تجربة dalil_lab_fyfix، أبو مالك: «هل هذه متطابقة؟»)
     const fmt = d=>{ try{ return new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory', {day:'numeric', month:'long'}).format(new Date(d + 'T12:00:00Z')); }catch(e){ return d; } };
-    setText('faydSub', (faydData.s2 ? 'Sentinel-2 بدقة 10 م بدون غيم' : 'أقمار NASA') + ' · أحدث صورة ' + (faydData.asof ? fmt(faydData.asof) : '') + ' · كل فيضة مقارنة بنفسها قبل الموسم وبمعتادها' + (Array.isArray(faydData.farm) && faydData.farm.length ? ' · ' + faydData.farm.length + ' فيضة فيها زراعة ما تنقاس' : ''));
+    setText('faydSub', (faydData.s2 ? 'صور أقمار بدقة 10 م بدون غيم' : 'صور أقمار صناعية') + ' · أحدث صورة ' + (faydData.asof ? fmt(faydData.asof) : '') + ' · كل فيضة مقارنة بنفسها قبل الموسم وبمعتادها' + (Array.isArray(faydData.farm) && faydData.farm.length ? ' · ' + faydData.farm.length + ' فيضة فيها زراعة ما تنقاس' : ''));
     document.querySelectorAll('#faydChips [data-fy]').forEach(b=>b.classList.toggle('on', b.dataset.fy === faydFilter));
     const pos = state.pos;
     let rows = faydData.rows.map(r=>{ const s = faydSites[r[0]]; return s ? {i:r[0], name:s[0], lat:s[1], lng:s[2], region:s[3], g:r[1], st:r[2], st0:r[2], pct:r[3], s2:r[4], chk:r[5] === 5 || (FYFIX && r[5] === 13) ? 0 : (r[5] || 0), lay:FYFIX && r[5] === 13, field:r[5] === 5, d:r[6] || ''} : null; }).filter(Boolean);
