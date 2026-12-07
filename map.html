@@ -845,7 +845,7 @@ async function brWadiRain(all){try{if(!navigator.onLine)return;const W=await brW
   if(!pts.length){for(const r of R)r.wr=[];return}const Q=pts.slice(0,20);
   const j=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+Q.map(p=>p.lat.toFixed(3)).join(',')+'&longitude='+Q.map(p=>p.lng.toFixed(3)).join(',')+'&hourly=precipitation&past_hours=24&forecast_hours=1&timezone=UTC').then(x=>x.ok?x.json():null);if(!j)return;const A=Array.isArray(j)?j:[j];
   Q.forEach((p,k)=>{const h=A[k]&&A[k].hourly&&A[k].hourly.precipitation;p.mm=h?h.slice(0,24).reduce((s,v)=>s+(+v||0),0):0});
-  let T=0;try{T=+localStorage.getItem('dalil_br_wrtest')||0}catch(e){}   // للتجربة: يفترض مطر بهالكمية
+  let T=0;try{const t=localStorage.getItem('dalil_br_wrtest');T=t==='1'?10:(+t||0)}catch(e){}   // للتجربة: يفترض مطر بهالكمية
   for(const r of R){r.wr=(r.wx||[]).map(x=>{let m=0;for(const p of Q)if(distanceMeters(p,x)<3000)m=Math.max(m,p.mm||0);return Object.assign({},x,{mm:Math.max(m,T)})}).filter(x=>x.mm>=3)}
   brLeftC=null;barRouteShow()}catch(e){console.log('wadirain',e)}}
 function brWadiNav(){const r=barRoute;if(!navigationActive||!r||!r.wr||!r.wr.length||!r.cum)return;const lf=brLeft();if(!lf||lf.off>500)return;const along=r.cum[r.cum.length-1]+r.tail-lf.left;
