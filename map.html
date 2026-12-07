@@ -2408,15 +2408,18 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   const FADED={};function fade(){const Z=(a,b)=>['interpolate',['linear'],['zoom'],10,a,11.5,b];
     [['fayd-halo','circle-opacity',.22],['fayd-new','circle-opacity',.24],['fayd-new','circle-stroke-opacity',.9],['fayd-new-lbl','text-opacity',1]].forEach(([id,pr,v])=>{const k=id+pr;if(FADED[k]||!gl.getLayer(id)||window.FYDOT)return;FADED[k]=1;try{gl.setPaintProperty(id,pr,Z(v,0))}catch(e){}})}
   // 22 نوفمبر: بلاطات 256 (z7–z12) زي الخريطة الأساسية — ناعمة وتبان من بعيد. فوق z12.5 القطع الأصلية (1–4 حولك) للتفاصيل
-  function tileSet(show,sat){if(!IX.tiles)return;const before=sprBefore()||['fayd-halo','fayd-new','fayd-field','spring-reports'].find(id=>gl.getLayer(id));
+  // 7 ديسمبر (تجربة dalil_lab_sprnet — أبو مالك: «النت ضعيف ما يظهر الربيع»): البلاطات ما تختفي عند التقريب إلا إذا القطع الدقيقة اللي بالشاشة وصلت فعلاً
+  const SNET=(()=>{try{return localStorage.getItem('dalil_lab_sprnet')==='1'}catch(e){return false}})();
+  function chReady(){try{if(gl.getZoom()<12.5)return true;let n=0;for(const id in ADDED){if(!id.startsWith('spr-'))continue;n++;if(!gl.getSource(id)||!gl.isSourceLoaded(id))return false}return n>0}catch(e){return false}}
+  let snetOn=0;function tileSet(show,sat){if(!IX.tiles)return;if(SNET&&!snetOn){snetOn=1;try{gl.on('sourcedata',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('spr-')&&e.isSourceLoaded)try{tileSet(!!LP.ndvi,mode==='sat'&&!!SX)}catch(err){}})}catch(e){}}const before=sprBefore()||['fayd-halo','fayd-new','fayd-field','spring-reports'].find(id=>gl.getLayer(id));
     let w=180,so=90,e=-180,n=-90;IX.chunks.forEach(c=>{w=Math.min(w,c[1]);so=Math.min(so,c[0]);e=Math.max(e,c[1]+.25);n=Math.max(n,c[0]+.25)});
     [['sprt-c','c','png',IX,!sat],['sprt-s','s','webp',SX,sat]].forEach(([id,k,ext,X,on])=>{if(!X||!IX.tiles[k])return;const zr=IX.tiles[k];
       if(!gl.getSource(id)){try{gl.addSource(id,{type:'raster',tiles:[BASE+'t/'+k+'/{z}/{x}/{y}.'+ext+'?v='+encodeURIComponent(IX.gen||IX.asof)+OQ],tileSize:256,minzoom:zr[0],maxzoom:zr[1],bounds:[w,so,e,n]});
-        gl.addLayer({id,type:'raster',source:id,minzoom:zr[0],maxzoom:offNow()||UNDER?24:12.5,layout:{visibility:'none'},paint:{'raster-opacity':k==='s'?.92:.95,'raster-fade-duration':0,'raster-resampling':k==='c'?'nearest':'linear'}},before)}catch(err){return}}
-      try{const mx=offNow()||UNDER?24:12.5;if(gl.getLayer(id)&&gl.getLayer(id).maxzoom!==mx)gl.setLayerZoomRange(id,zr[0],mx)}catch(err){}   // 24 نوفمبر (أبو مالك: «تختفي عند 500 م» بوضع الطيران): الحد كان ينحسب مرة وحدة وقت فتح الخريطة
+        gl.addLayer({id,type:'raster',source:id,minzoom:zr[0],maxzoom:offNow()||UNDER||SNET?24:12.5,layout:{visibility:'none'},paint:{'raster-opacity':k==='s'?.92:.95,'raster-fade-duration':0,'raster-resampling':k==='c'?'nearest':'linear'}},before)}catch(err){return}}
+      try{const mx=offNow()||UNDER||SNET?24:12.5;if(gl.getLayer(id)&&gl.getLayer(id).maxzoom!==mx)gl.setLayerZoomRange(id,zr[0],mx)}catch(err){}   // 24 نوفمبر (أبو مالك: «تختفي عند 500 م» بوضع الطيران): الحد كان ينحسب مرة وحدة وقت فتح الخريطة
       // 5 ديسمبر 23:08 (أبو مالك: «تحرى الدقة»): البلاطات (~35 م) تحت القطع الأصلية (20 م) كانت تطل أخضر حول خطوط النفود وتوسّع الحواف بالتقريب القريب —
       //   مع النت تختفي البلاطات من z12.6 لـz13 (6 ديسمبر: كانت 13.5–14 وتطل حواف خضرا حول خطوط النفود عند z13) وتبقى القطع الأصلية بالضبط. بدون نت ما تتغير (هي اللي عندنا)
-      if(k==='c')try{const op=offNow()?.95:['interpolate',['linear'],['zoom'],12.6,.95,13,0],js=JSON.stringify(op);if(gl.getLayer(id)&&JSON.stringify(gl.getPaintProperty(id,'raster-opacity'))!==js)gl.setPaintProperty(id,'raster-opacity',op)}catch(err){}
+      if(k==='c')try{const op=offNow()||(SNET&&!chReady())?.95:['interpolate',['linear'],['zoom'],12.6,.95,13,0],js=JSON.stringify(op);if(gl.getLayer(id)&&JSON.stringify(gl.getPaintProperty(id,'raster-opacity'))!==js)gl.setPaintProperty(id,'raster-opacity',op)}catch(err){}
       const v=show&&on?'visible':'none';if(gl.getLayer(id)&&gl.getLayoutProperty(id,'visibility')!==v)gl.setLayoutProperty(id,'visibility',v)})}
   // 5 ديسمبر (تجربة dalil_lab_satgap — مشترك: «عندي كذا بالخريطة»): «صورة القمر» تغطي القطع اللي فيها خضرة بس، والقطعة بلا صورة كانت تطلع
   //   لون الخريطة تحتها (أسود بالليلي). الحين خلفية رملية هادية تحت الصور (الطرق والأسماء فوقها مثل ما هي)
