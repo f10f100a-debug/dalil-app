@@ -2461,8 +2461,8 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   const tf=u=>Promise.race([fetch(u).then(r=>r.ok?r.json():null).catch(()=>null),new Promise(ok=>setTimeout(()=>ok(null),12000))]);
   const get=b=>Promise.all([tf(b+'index.json?h='+h+OQ),tf(b+'sat.json?h='+h+OQ)]);
   // 6 ديسمبر (تجربة dalil_lab_wetfix — مشترك القريات): بيانات تجريبية بفرع spring-lab (آخر صورة مبلولة/مغبرة ما تمسح الربيع)
-  const NRL=(()=>{try{return localStorage.getItem('dalil_lab_nodata')==='1'}catch(e){return false}})();   // 6 ديسمبر: تظليل «ما فيه قراءة» (بيانات spring-lab)
-  const WFX=NRL||(()=>{try{return localStorage.getItem('dalil_lab_wetfix')==='1'}catch(e){return false}})();
+  const NRL=(()=>{try{return localStorage.getItem('dalil_lab_nodata')!=='0'}catch(e){return true}})();   // 8 ديسمبر (أبو مالك: «نعم»): للكل من البيانات الأساسية   // 6 ديسمبر: تظليل «ما فيه قراءة» (بيانات spring-lab)
+  const WFX=false;   // 8 ديسمبر: التصحيح صار في المسح الأساسي — الكل يقرأ من R2 (spring-lab للتجارب فقط)
   const RB='https://raw.githubusercontent.com/f10f100a-debug/dalil-app/'+(WFX?'spring-lab':'spring-data')+'/';
   // 22 نوفمبر (تجربة dalil_lab_r2): نفس الطبقة من Cloudflare R2 على دومينّا (أسرع، وبدون حدود GitHub) — وإذا ما ردّ نرجع لـ GitHub
   const R2B='https://spring.dalilbarr.com/',R2ON=(()=>{try{return !WFX&&localStorage.getItem('dalil_lab_r2')!=='0'}catch(e){return true}})();   // 23 نوفمبر 4 ص (أبو مالك: «عمم»): للكل، ولو تعطل يرجع لـ GitHub
