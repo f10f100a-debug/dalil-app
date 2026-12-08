@@ -2535,7 +2535,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     const show=()=>{busyPct=Math.round(100*ok/Math.max(tot,1));try{offRender()}catch(e){}};
     const save=()=>{const P=LS('dalil_spring_prog')||{};P[r.id]={g:gen,i};LS('dalil_spring_prog',P)};
     const one=()=>{if(navigator.onLine===false||busyReg!==r||fail>Math.max(30,tot*.05))return Promise.resolve();const k=q[i++];if(!k)return Promise.resolve();
-      return fetch(BASE+'t/c/'+k+'.png'+V).then(x=>{if(!x.ok&&x.status!==404)fail++}).catch(()=>{fail++}).then(()=>{ok++;if(ok%25===0){show();save()}return one()})};
+      return fetch(BASE+'t/c/'+k+'.png'+V+'&dl=1').then(x=>{if(!x.ok&&x.status!==404)fail++}).catch(()=>{fail++}).then(()=>{ok++;if(ok%25===0){show();save()}return one()})};
     show();
     Promise.all([one(),one(),one(),one()]).then(()=>{
       if(busyReg===r){
