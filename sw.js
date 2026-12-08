@@ -1,4 +1,4 @@
-const SHELL_CACHE='dalil-shell-v638';
+const SHELL_CACHE='dalil-shell-v639';
 const LIVE_DATA='dalil-live-data-v1'; // 17 نوفمبر: آخر نسخة من الفياض والفقع ومطر الأسبوع (تشتغل بالبر بدون نت)
 const OFFLINE_MAPS='dalil-offline-maps-v1'; // خرائط PMTiles المحفوظة من map2.html (تُدار من الصفحة نفسها)
 const SHELL=['./','./index.html','./map.html','./map2.html','./vendor/maplibre-gl-csp.js','./vendor/maplibre-gl-csp-worker.js','./vendor/maplibre-gl.css','./vendor/pmtiles.js','./vendor/mapbox-gl-rtl-text.js','./data/maps.json','./vendor/glyphs/Noto%20Sans%20Regular/0-255.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/0-255.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/256-511.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/1536-1791.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/1792-2047.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/8192-8447.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/9472-9727.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/64256-64511.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/65024-65279.pbf','./vendor/glyphs/Noto%20Sans%20Regular/1536-1791.pbf','./vendor/glyphs/Noto%20Sans%20Regular/1792-2047.pbf','./vendor/glyphs/Noto%20Sans%20Regular/256-511.pbf','./vendor/glyphs/Noto%20Sans%20Regular/64256-64511.pbf','./vendor/glyphs/Noto%20Sans%20Regular/65024-65279.pbf','./vendor/glyphs/Noto%20Sans%20Regular/8192-8447.pbf','./vendor/glyphs/Noto%20Sans%20Regular/9472-9727.pbf','./manifest.webmanifest','./assets/icon-192.png','./data/open-places.json','./data/wadis.json','./events.js?v=32','./assets/sounds/event.m4a','./assets/sounds/rain.m4a',
@@ -156,7 +156,7 @@ async function springIdb(request,url){
   if(v&&v.q===q)return sdbResp(v);
   if(!v){const h=await legacy(false);if(h)return h}
   let r=null;
-  if(!/[?&]dl=1/.test(request.url)&&await sprnetOn()){   /* 8 ديسمبر: تنزيل المناطق (dl=1) ينتظر النت كامل، ما ياخذ المحفوظ القديم */const old=v?null:await legacy(true);if(v||old){const fp=fetch(request).then(x=>{if(x&&x.ok)save(x);return x}).catch(()=>null);const w=await Promise.race([fp,new Promise(ok=>setTimeout(()=>ok('T'),SPRFAST?1500:4000))]);
+  if(!/[?&]dl=1/.test(request.url)&&await sprnetOn()){   /* 8 ديسمبر: تنزيل المناطق (dl=1) ينتظر النت كامل، ما ياخذ المحفوظ القديم */const old=v?null:await legacy(true);if(v||old){const fp=fetch(request).then(x=>{if(x&&x.ok)save(x);return x}).catch(()=>null);const w=await Promise.race([fp,new Promise(ok=>setTimeout(()=>ok('T'),1500))]);
     if(w!=='T'&&w&&w.ok)return w;if(v)return sdbResp(v);return old}}
   try{r=await fetch(request)}catch(e){r=null}
   if(r&&r.ok){save(r);return r}
