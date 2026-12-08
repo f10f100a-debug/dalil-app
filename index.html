@@ -4987,10 +4987,19 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     }
     return added;
   }
+  var faydCatalog = null;
+  fetch('data/fayd-sites.json?v=7').then(r=>r.ok ? r.json() : null).then(S=>{
+    if(!Array.isArray(S) || !S.length) return;
+    const regions = [], ri = new Map();
+    const p = S.filter(x=>x && x[0] && Number.isFinite(x[1]) && Number.isFinite(x[2])).map(x=>{ const r = x[3] || ''; if(!ri.has(r)){ ri.set(r, regions.length); regions.push(r); } return [x[0], x[1], x[2], ri.get(r), 0]; });
+    faydCatalog = {regions, cats:['روضة وفيضة'], p};
+    rebuildCatalog();
+  }).catch(()=>{});
   function rebuildCatalog(){
     const merged = {regions:[], cats:[], p:[]}, seen = new Set();
     if(bundledCatalog) mergeCatalog(merged, bundledCatalog, seen);
     if(osmCatalog) mergeCatalog(merged, osmCatalog, seen);
+    if(faydCatalog) mergeCatalog(merged, faydCatalog, seen);   // 8 ديسمبر (أبو مالك: «ما طلع اسم روضة المسعودي»): الرياض والفياض تطلع في البحث
     mergeCatalog(merged, userCatalog, seen);
     catalog.regions = merged.regions; catalog.cats = merged.cats; catalog.p = merged.p;
     // 11 نوفمبر: نقاط الملفات المستوردة (في الجوال فقط) — نعرف مكانها في القائمة المدمجة عشان تطلع في «أماكني» بعلامة «📥 ملفك»
