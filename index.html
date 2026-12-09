@@ -2466,7 +2466,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(++taps < 5) return; taps = 0;
       let box = document.getElementById('labBox'); if(box){ box.remove(); return; }
       box = document.createElement('div'); box.id = 'labBox'; box.style.cssText = 'margin-top:10px;text-align:right;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;line-height:1.9';
-      const LABS = [['dalil_br_wrtest', '🌧️ تجربة تنبيه الوادي: يفترض نزل مطر 10 مم على كل وادي يقطعه مسار البر (للتجربة فقط — طفّها بعدها)'], ['dalil_lab_grow', '⭐ تقييمات أكثر: بطاقة تقييم بالأندرويد + «حمّل التطبيق» لمستخدمي المتصفح بعد لحظة نجاح (بالتجربة تطلع من أول مرة)'], ['dalil_lab_glite', '🗺️ الخريطة المبسطة (بدون WebGL) — للتجربة: تظهر بدل الخريطة الكاملة لجوالات «نمط المنع»'], ['dalil_lab_satgap', '🛰️ «صورة القمر» بالربيع: خلفية رملية مكان القطع اللي ما لها صورة (بدل الأسود بالليلي)'], ['dalil_lab_gshort', '🔗 لصق رابط قوقل ماب المختصر (maps.app.goo.gl) + «اعرضه على الخريطة»'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
+      const LABS = [['dalil_lab_wxobs', '🌡️ حرارة أدق: تصحيح الحرارة الحالية بقراءة رصد قريبة (لو فيه محطة خلال 45 كم)'], ['dalil_br_wrtest', '🌧️ تجربة تنبيه الوادي: يفترض نزل مطر 10 مم على كل وادي يقطعه مسار البر (للتجربة فقط — طفّها بعدها)'], ['dalil_lab_grow', '⭐ تقييمات أكثر: بطاقة تقييم بالأندرويد + «حمّل التطبيق» لمستخدمي المتصفح بعد لحظة نجاح (بالتجربة تطلع من أول مرة)'], ['dalil_lab_glite', '🗺️ الخريطة المبسطة (بدون WebGL) — للتجربة: تظهر بدل الخريطة الكاملة لجوالات «نمط المنع»'], ['dalil_lab_satgap', '🛰️ «صورة القمر» بالربيع: خلفية رملية مكان القطع اللي ما لها صورة (بدل الأسود بالليلي)'], ['dalil_lab_gshort', '🔗 لصق رابط قوقل ماب المختصر (maps.app.goo.gl) + «اعرضه على الخريطة»'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
       const get = k=>{ try{ if(k === 'dalil_lab_icons') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_font') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_home'){ const v = localStorage.getItem(k); return v === '1' || (v !== '0' && Date.now() >= Date.parse('2026-11-17T17:30:00+03:00')); } return ['dalil_lab_layout', 'dalil_lab_week', 'dalil_lab_nc', 'dalil_lab_camp', 'dalil_lab_where', 'dalil_lab_coords', 'dalil_lab_style', 'dalil_lab_poi', 'dalil_lab_ruler', 'dalil_lab_rainbar', 'dalil_lab_fastgps', 'dalil_lab_pttwait', 'dalil_lab_wkheavy', 'dalil_lab_xclr', 'dalil_lab_xbig', 'dalil_lab_sprdb', 'dalil_lab_rlfit', 'dalil_lab_pinsave', 'dalil_lab_fylbl', 'dalil_lab_fydens', 'dalil_lab_plink', 'dalil_lab_shrfab', 'dalil_lab_trkshort', 'dalil_lab_mapfollow', 'dalil_lab_fynew', 'dalil_lab_fyshelf', 'dalil_lab_spring', 'dalil_lab_fydot', 'dalil_lab_r2', 'dalil_lab_sproff', 'dalil_lab_nogl', 'dalil_lab_sprunder', 'dalil_lab_wk2', 'dalil_lab_fastboot', 'dalil_lab_fyfix', 'dalil_lab_blobs', 'dalil_lab_early2', 'dalil_lab_barrback', 'dalil_lab_trim', 'dalil_lab_names5', 'dalil_lab_bigarrow', 'dalil_lab_tour', 'dalil_lab_pushctx'].includes(k) ? localStorage.getItem(k) !== '0' : k === 'dalil_lab_mapfull' && /iPhone|iPad|iPod|DalilApp\/|Android/i.test(navigator.userAgent || '') ? localStorage.getItem(k) !== '0' : localStorage.getItem(k) === '1'; }catch(e){ return false; } };
@@ -5944,13 +5944,28 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   function renderWeather(bundle, offline){
     const data = bundle.data || {}, current = data.current || {}, daily = data.daily || {}, hourly = data.hourly || {};
     const code = Number(current.weather_code);
-    const temp = Number(current.temperature_2m);
+    let temp = Number(current.temperature_2m);
+    // تجربة: تصحيح بقراءة رصد قريبة — الفرق = الرصد (مصحح للارتفاع) − النموذج في نفس الساعة
+    let obsD = 0;
+    try{
+      const ob = bundle.obs;
+      if(ob && localStorage.getItem('dalil_lab_wxobs')==='1' && Date.now()-ob.ts < 100*60000 && Array.isArray(hourly.time)){
+        const off = Number(data.utc_offset_seconds)||0;
+        let bi = -1, bd = 1e12;
+        hourly.time.forEach((t,i)=>{ const d = Math.abs(Date.parse(t+':00Z') - off*1000 - ob.ts); if(d < bd){ bd = d; bi = i; } });
+        const mT = bi >= 0 && bd <= 40*60000 ? Number(hourly.temperature_2m[bi]) : NaN;
+        const elAdj = Number.isFinite(ob.el) && Number.isFinite(Number(data.elevation)) ? (ob.el - Number(data.elevation))*0.0065 : 0;
+        const d = Number(ob.t) + elAdj - mT;
+        if(Number.isFinite(d) && Math.abs(d) >= 1 && Math.abs(d) <= 6) obsD = d;
+      }
+    }catch(e){}
+    if(obsD) temp += obsD;
     const desc = weatherDescription(code);
     document.getElementById('wxIcon').innerHTML = ico(WEATHER_ICON_BY_CODE(code));
     setText('wxTemp', Number.isFinite(temp) ? iso(Math.round(temp) + '°') : iso('--°'));
     setText('wxDesc', desc[1]);
-    const feels = Number(current.apparent_temperature);
-    setText('wxFeels', Number.isFinite(feels) ? 'الإحساس الفعلي ' + iso(Math.round(feels) + '°') : '');
+    const feels = Number(current.apparent_temperature) + obsD;
+    setText('wxFeels', Number.isFinite(feels) ? 'الإحساس الفعلي ' + iso(Math.round(feels) + '°') + (obsD ? ' · 🌡️ مصححة برصد قريب (' + (obsD>0?'+':'−') + iso(Math.abs(obsD).toFixed(1)) + '°)' : '') : '');
     const updated = document.getElementById('wxUpdated');
     const clock = new Date(bundle.at).toLocaleTimeString('ar-SA-u-nu-latn', {hour:'numeric', minute:'2-digit'});
     const today = new Date(bundle.at).toDateString() === new Date().toDateString();
@@ -6050,6 +6065,14 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(!response.ok && response.status >= 500){ await new Promise(r=>setTimeout(r, 2000)); response = await getWx(); }
       if(!response.ok) throw Object.assign(new Error('weather '+response.status), {svc:true});
       const bundle = {data:await response.json(), dust, at:Date.now(), lat:state.pos.lat, lng:state.pos.lng};
+      if(localStorage.getItem('dalil_lab_wxobs')==='1'){
+        try{
+          const ctl = new AbortController(), tt = setTimeout(()=>ctl.abort(), 4000);
+          const oj = await (await fetch('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-obs?lat='+state.pos.lat.toFixed(3)+'&lng='+state.pos.lng.toFixed(3), {signal:ctl.signal, cache:'no-store'})).json();
+          clearTimeout(tt);
+          if(oj && oj.ok && oj.obs) bundle.obs = oj.obs;
+        }catch(e){}
+      }
       try{ localStorage.setItem(WX_CACHE_KEY, JSON.stringify(bundle)); }catch(e){}
       renderWeather(bundle, false);
       wxRetryN = 0; clearTimeout(wxRetryT);
