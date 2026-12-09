@@ -1,0 +1,26 @@
+# أداة داخلية: حرارة «الأجواء» مقابل رصد المطارات — النموذج الحالي ضد وسيط 3 نماذج (تجربة dalil_lab_wxens) — الناتج verify_temp.txt في فرع wx-diag
+# يشتغل لحاله لما يتغير السكربت، ويدوي من Actions، وكل يوم 7:17 ص (عشان نتابع النتيجة كم يوم قبل التعميم)
+name: Wx verify
+on:
+  workflow_dispatch:
+    inputs:
+      days: { required: false, default: "7" }
+  push:
+    branches: [main]
+    paths: [tools/wx/verify_temp.py, .github/workflows/wx-verify.yml]
+  schedule: [{ cron: "17 4 * * *" }]
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools/wx }
+      - run: python3 tools/wx/verify_temp.py ${{ inputs.days || '7' }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Push to wx-diag
+        run: |
+          mv verify_temp.txt /tmp/verify_temp.txt
+          git config user.name dalil-bot && git config user.email bot@users.noreply.github.com
+          git fetch -q origin wx-diag && git checkout -q wx-diag || git checkout -q --orphan wx-diag
+          cp /tmp/verify_temp.txt verify_temp.txt && git add verify_temp.txt && git commit -qm "verify temp $(date -u +%F)" && git push -q origin wx-diag
