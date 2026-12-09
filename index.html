@@ -2466,7 +2466,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(++taps < 5) return; taps = 0;
       let box = document.getElementById('labBox'); if(box){ box.remove(); return; }
       box = document.createElement('div'); box.id = 'labBox'; box.style.cssText = 'margin-top:10px;text-align:right;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;line-height:1.9';
-      const LABS = [['dalil_lab_wxobs', '🌡️ حرارة أدق: تصحيح الحرارة الحالية بقراءة رصد قريبة (لو فيه محطة خلال 45 كم)'], ['dalil_br_wrtest', '🌧️ تجربة تنبيه الوادي: يفترض نزل مطر 10 مم على كل وادي يقطعه مسار البر (للتجربة فقط — طفّها بعدها)'], ['dalil_lab_grow', '⭐ تقييمات أكثر: بطاقة تقييم بالأندرويد + «حمّل التطبيق» لمستخدمي المتصفح بعد لحظة نجاح (بالتجربة تطلع من أول مرة)'], ['dalil_lab_glite', '🗺️ الخريطة المبسطة (بدون WebGL) — للتجربة: تظهر بدل الخريطة الكاملة لجوالات «نمط المنع»'], ['dalil_lab_satgap', '🛰️ «صورة القمر» بالربيع: خلفية رملية مكان القطع اللي ما لها صورة (بدل الأسود بالليلي)'], ['dalil_lab_gshort', '🔗 لصق رابط قوقل ماب المختصر (maps.app.goo.gl) + «اعرضه على الخريطة»'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
+      const LABS = [['dalil_lab_wxobs', '🌡️ الأجواء أدق: حرارة مصححة بالرصد، «صحو» بدل الغيم الخفيف، واسم مكانك فوق الحرارة'], ['dalil_br_wrtest', '🌧️ تجربة تنبيه الوادي: يفترض نزل مطر 10 مم على كل وادي يقطعه مسار البر (للتجربة فقط — طفّها بعدها)'], ['dalil_lab_grow', '⭐ تقييمات أكثر: بطاقة تقييم بالأندرويد + «حمّل التطبيق» لمستخدمي المتصفح بعد لحظة نجاح (بالتجربة تطلع من أول مرة)'], ['dalil_lab_glite', '🗺️ الخريطة المبسطة (بدون WebGL) — للتجربة: تظهر بدل الخريطة الكاملة لجوالات «نمط المنع»'], ['dalil_lab_satgap', '🛰️ «صورة القمر» بالربيع: خلفية رملية مكان القطع اللي ما لها صورة (بدل الأسود بالليلي)'], ['dalil_lab_gshort', '🔗 لصق رابط قوقل ماب المختصر (maps.app.goo.gl) + «اعرضه على الخريطة»'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
       const get = k=>{ try{ if(k === 'dalil_lab_icons') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_font') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_home'){ const v = localStorage.getItem(k); return v === '1' || (v !== '0' && Date.now() >= Date.parse('2026-11-17T17:30:00+03:00')); } return ['dalil_lab_layout', 'dalil_lab_week', 'dalil_lab_nc', 'dalil_lab_camp', 'dalil_lab_where', 'dalil_lab_coords', 'dalil_lab_style', 'dalil_lab_poi', 'dalil_lab_ruler', 'dalil_lab_rainbar', 'dalil_lab_fastgps', 'dalil_lab_pttwait', 'dalil_lab_wkheavy', 'dalil_lab_xclr', 'dalil_lab_xbig', 'dalil_lab_sprdb', 'dalil_lab_rlfit', 'dalil_lab_pinsave', 'dalil_lab_fylbl', 'dalil_lab_fydens', 'dalil_lab_plink', 'dalil_lab_shrfab', 'dalil_lab_trkshort', 'dalil_lab_mapfollow', 'dalil_lab_fynew', 'dalil_lab_fyshelf', 'dalil_lab_spring', 'dalil_lab_fydot', 'dalil_lab_r2', 'dalil_lab_sproff', 'dalil_lab_nogl', 'dalil_lab_sprunder', 'dalil_lab_wk2', 'dalil_lab_fastboot', 'dalil_lab_fyfix', 'dalil_lab_blobs', 'dalil_lab_early2', 'dalil_lab_barrback', 'dalil_lab_trim', 'dalil_lab_names5', 'dalil_lab_bigarrow', 'dalil_lab_tour', 'dalil_lab_pushctx'].includes(k) ? localStorage.getItem(k) !== '0' : k === 'dalil_lab_mapfull' && /iPhone|iPad|iPod|DalilApp\/|Android/i.test(navigator.userAgent || '') ? localStorage.getItem(k) !== '0' : localStorage.getItem(k) === '1'; }catch(e){ return false; } };
@@ -5972,8 +5972,31 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       return Object.assign({}, bundle, {data, obsD:b});
     }catch(e){ return bundle; }
   }
+  // تجربة (9 ديسمبر، أبو مالك: «مكان ثاني هل هي واضحة»): اسم مكانك فوق الحرارة — أقرب بلدة/معلم رئيسي من دليل الأماكن
+  let wxLocK = '', wxLocN = '';
+  const WX_CITIES = [['الرياض',24.71,46.68,25],['جدة',21.54,39.17,20],['مكة',21.42,39.83,12],['المدينة',24.47,39.61,14],['الدمام',26.43,50.10,10],['الخبر',26.28,50.21,8],['الأحساء',25.38,49.59,14],['الجبيل',27.01,49.66,10],['حفر الباطن',28.43,45.96,10],['بريدة',26.33,43.97,12],['عنيزة',26.08,43.99,9],['الرس',25.87,43.50,8],['حائل',27.52,41.69,12],['سكاكا',29.97,40.21,10],['دومة الجندل',29.81,39.87,6],['عرعر',30.98,41.04,10],['رفحاء',29.63,43.50,6],['طريف',31.67,38.66,6],['القريات',31.33,37.34,8],['تبوك',28.38,36.57,12],['العلا',26.62,37.92,8],['تيماء',27.63,38.54,6],['ينبع',24.09,38.06,10],['الطائف',21.27,40.42,12],['الباحة',20.01,41.47,8],['أبها',18.22,42.51,9],['خميس مشيط',18.30,42.73,9],['نجران',17.49,44.13,10],['جازان',16.89,42.55,8],['بيشة',20.00,42.60,7],['الخرج',24.15,47.31,9],['المجمعة',25.90,45.35,7],['الزلفي',26.30,44.81,6],['شقراء',25.25,45.25,5],['الدوادمي',24.51,44.39,6],['وادي الدواسر',20.47,44.78,8],['النعيرية',27.47,48.49,5],['الأرطاوية',26.50,45.35,4]];
+  function wxLocName(lat, lng){
+    const k = lat.toFixed(2) + ',' + lng.toFixed(2); if(k === wxLocK) return wxLocN;
+    if(!catalog || !catalog.p || !catalog.p.length){ try{ ensureBundledCatalog().then(()=>{ wxLocK = ''; wxLocShow(); }); }catch(e){} return ''; }
+    const ci = catalog.cats.indexOf('معلم رئيسي'), cl = Math.cos(lat*Math.PI/180);
+    // المدن الكبيرة أولًا (بعض المدن مو بدليل الأماكن باسمها، مثل حائل)
+    for(const [n, a, b, r] of WX_CITIES){ const d = Math.hypot((a-lat)*111.3, (b-lng)*111.3*cl); if(d <= r){ wxLocK = k; wxLocN = n; return n; } }
+    let best = null, bd = 1e9;
+    for(const x of catalog.p){ if(x[4] !== ci) continue; const dy = (x[1]-lat)*111.3, dx = (x[2]-lng)*111.3*cl; if(Math.abs(dy) > 12 || Math.abs(dx) > 12) continue; const d = Math.hypot(dx, dy); if(d < bd){ bd = d; best = x[0]; } }
+    wxLocK = k; wxLocN = best ? (bd <= 3 ? best : 'قرب ' + best) : ''; return wxLocN;
+  }
+  function wxLocShow(){
+    try{
+      if(localStorage.getItem('dalil_lab_wxobs') !== '1' || !state.pos) return;
+      let el = document.getElementById('wxLoc');
+      if(!el){ const t = document.getElementById('wxTemp'); if(!t) return; el = document.createElement('div'); el.id = 'wxLoc'; el.style.cssText = 'font-size:14px;font-weight:800;color:#7A5A2A;margin-bottom:2px'; t.parentNode.insertBefore(el, t); }
+      const n = wxLocName(state.pos.lat, state.pos.lng);
+      el.textContent = '📍 ' + (n ? n + ' · موقعك' : 'موقعك');
+    }catch(e){}
+  }
   function renderWeather(bundle, offline){
     bundle = wxApplyObs(bundle);
+    wxLocShow();
     const data = bundle.data || {}, current = data.current || {}, daily = data.daily || {}, hourly = data.hourly || {};
     const code = Number(current.weather_code);
     const temp = Number(current.temperature_2m), obsD = bundle.obsD || 0;
@@ -9420,7 +9443,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
 :is(html[data-theme=dark],html[data-theme=red]) .wxl-ic[data-k=adv] b{color:#E8C27A}:is(html[data-theme=dark],html[data-theme=red]) .wxl-ic[data-k=pray] b{color:#A9D8B5}:is(html[data-theme=dark],html[data-theme=red]) .wxl-ic[data-k=hail] b{color:#C6B6F2}:is(html[data-theme=dark],html[data-theme=red]) .wxl-ic[data-k=wk2] b{color:#A9C3EE}:is(html[data-theme=dark],html[data-theme=red]) .wxl-ic[data-k=links] b{color:#CFC8BC}
 `; document.head.appendChild(st);
   // 1) «مكان ثاني» جنب الحرارة
-  const top = P.querySelector('.wx-hero .wx-top'), wxo = $('wxoBtn'); if(top && wxo){ wxo.textContent = '🔎 مكان ثاني'; wxo.classList.add('wxl-oth'); top.appendChild(wxo); }
+  const top = P.querySelector('.wx-hero .wx-top'), wxo = $('wxoBtn'); if(top && wxo){ wxo.textContent = localStorage.getItem('dalil_lab_wxobs')==='1' ? '🔎 طقس مكان ثاني' : '🔎 مكان ثاني'; wxo.classList.add('wxl-oth'); top.appendChild(wxo); }
   // 2) الرادار الحين ينضغط → الرادار المباشر
   const sc = $('stormCard'), rb = $('openRadarBtn');
   if(sc && rb){ sc.classList.add('wxl-rad'); sc.addEventListener('click', e=>{ if(e.target.closest('a,button,input,select')) return; rb.click(); }); }
