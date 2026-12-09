@@ -366,8 +366,8 @@ function updateNavigation(){
   setText(navEta,!BIG&&Number.isFinite(speed)&&speed>1.5&&d>50?'الوصول ≈ '+fmtDuration(d/speed)+' بسرعتك الحالية':(h===null?'السهم حسب أعلى الخريطة':'السهم حسب اتجاه جوالك'));
   const relative=h!==null?b-h:b-rot;
   navArrow.firstElementChild.style.transform=`rotate(${relative.toFixed(1)}deg)`;
-  try{if(barRoute&&barRoute.tgt&&distanceMeters(barRoute.tgt,targetPoint)>20){barRoute=null;brAll=null;brMode='fast'}barRouteShow();brMiniSet();const lf=brLeft();brOffCheck(lf);{const bb=$('#brLeftBig');if(bb){const on=!!(lf&&navigationActive);if(bb.hidden===on)bb.hidden=!on;if(on){const tot=r0=>r0.paved+r0.dirt+r0.head+r0.tail,k=lf.left/1000,sec=Number.isFinite(speed)&&speed>1.5?lf.left/speed:barRoute.sec*lf.left/Math.max(1,tot(barRoute)),h='<b>'+(k<10?k.toFixed(1):k.toFixed(0))+'</b> كم · ≈ '+brFmtTime(sec);if(bb.innerHTML!==h)bb.innerHTML=h}}}
-    if(lf){const wa=(()=>{try{const r=barRoute;if(!r||!r.wr||!r.wr.length)return'';const al=r.cum[r.cum.length-1]+r.tail-lf.left;return r.wr.some(x=>x.along>al-200)?' · ⚠️ وادي ممطر على المسار — تأكد':''}catch(e){return''}})();setText(navInfo,'باقي '+fmtDistance(lf.left)+' على مسار البر'+(lf.off>300?' · طلعت عنه '+fmtDistance(lf.off):'')+wa);if(Number.isFinite(speed)&&speed>1.5)setText(navEta,'الوصول ≈ '+fmtDuration(lf.left/speed)+' بسرعتك الحالية')}}catch(e){}
+  try{if(barRoute&&barRoute.tgt&&distanceMeters(barRoute.tgt,targetPoint)>20){barRoute=null;brAll=null;brMode='fast'}barRouteShow();brMiniSet();const lf=brLeft();brOffCheck(lf);{const bb=$('#brLeftBig');if(bb){const on=!!(lf&&navigationActive);if(bb.hidden===on)bb.hidden=!on;if(on){const tot=r0=>r0.paved+r0.dirt+r0.head+r0.tail,k=lf.left/1000,av=brAvgSp(),sec=Number.isFinite(av)&&av>1.5?lf.left/av:barRoute.sec*lf.left/Math.max(1,tot(barRoute)),h='<b>'+(k<10?k.toFixed(1):k.toFixed(0))+'</b> كم · ≈ '+brFmtTime(sec);if(bb.innerHTML!==h)bb.innerHTML=h}}}
+    if(lf){const wa=(()=>{try{const r=barRoute;if(!r||!r.wr||!r.wr.length)return'';const al=r.cum[r.cum.length-1]+r.tail-lf.left;return r.wr.some(x=>x.along>al-200)?' · ⚠️ وادي ممطر على المسار — تأكد':''}catch(e){return''}})();setText(navInfo,'باقي '+fmtDistance(lf.left)+' على مسار البر'+(lf.off>300?' · طلعت عنه '+fmtDistance(lf.off):'')+wa);{const av=brAvgSp();if(Number.isFinite(av)&&av>1.5)setText(navEta,'الوصول ≈ '+fmtDuration(lf.left/av)+' بمتوسط سرعتك')}}}catch(e){}
 }
 navCoords.onclick=async()=>{if(!targetPoint)return;const text=fmtCoords(targetPoint.lat,targetPoint.lng);try{await navigator.clipboard.writeText(text);status.textContent='تم نسخ الإحداثيات'}catch(e){status.textContent=text}};
 
@@ -824,14 +824,24 @@ function brLeft0(r){let bi=0,bd=Infinity,bt=0;const P=r.path,cl=Math.cos(gps.lat
     if(hd<bd)return{left:r.cum[r.cum.length-1]+r.tail+distanceMeters(gps,p0),off:hd}}
   return{left:r.cum[r.cum.length-1]-along+r.tail,off:bd,bi,bt}}
 // 29 نوفمبر (أبو مالك: «إذا تعديت المسار اللي رسمه ما يتغير المسار إلى بديل»): طلعت عنه أكثر من 300 م لمدة 20 ث → نرسم مسار جديد من مكانك (مرة كل 30 ث بالكثير)، وزر «🔄 مسار جديد من مكاني»
-let brOffSince=0,brRerouteAt=0;
-async function brReroute(manual){if(!BR_ON||!barRoute||brBusy||!gps||!targetPoint)return;brRerouteAt=Date.now();brBusy=true;const b=$('#brRe');if(b)b.textContent='جارٍ رسم مسار جديد…';
+let brOffSince=0,brRerouteAt=0,brSp=[];
+function brAvgSp(){const t=Date.now();try{if(gps&&Number.isFinite(Number(gps.speed))&&(!brSp.length||t-brSp[brSp.length-1].t>2500))brSp.push({t,s:Number(gps.speed)})}catch(e){}brSp=brSp.filter(x=>t-x.t<=120000);if(brSp.length<3)return NaN;return brSp.reduce((a,x)=>a+x.s,0)/brSp.length}
+async function brReroute(manual){if(!BR_ON||!barRoute||brBusy||!gps||!targetPoint)return;brRerouteAt=Date.now();brBusy=true;const b=$('#brRe');if(b)b.textContent='جارٍ رسم مسار جديد…';try{status.textContent='🔄 جاري تعديل المسار…'}catch(e){}
   try{const x=await barRouteCompute();if(x&&!x.err){brCum(x);barRoute=x;brAll={[brMode]:x};brWadiRain(brAll);brLeftC=null;brOffSince=0;barRouteShow();brMiniSet();render();status.textContent='🔄 رسمنا لك مسار جديد من مكانك'}else if(manual)status.textContent=(x&&x.err)||'تعذّر رسم مسار جديد'}
   catch(e){if(manual)status.textContent='تعذّر رسم مسار جديد'}brBusy=false;if(b)b.textContent='🔄 مسار جديد من مكاني';brOffBtn(false)}
 function brOffBtn(on){let b=$('#brRe');if(!on){if(b)b.hidden=true;return}
   if(!b){b=document.createElement('button');b.id='brRe';b.type='button';b.textContent='🔄 مسار جديد من مكاني';b.style.cssText='display:block;width:100%;margin-top:8px;border:0;border-radius:12px;padding:10px;font:inherit;font-size:15px;font-weight:800;background:#1E6FD9;color:#fff';b.onclick=e=>{e.stopPropagation();brReroute(true)};try{navCard.appendChild(b)}catch(e){return}}
   b.hidden=false}
-function brOffCheck(lf){if(!lf){brOffSince=0;brOffBtn(false);return}if(!BR_ON||brBusy)return;const bad=gps&&gps.acc>100;if(lf.off>300&&!bad){const t=Date.now();if(!brOffSince)brOffSince=t;brOffBtn(true);if(t-brOffSince>15000&&t-brRerouteAt>30000)brReroute(false)}else{brOffSince=0;brOffBtn(false)}}
+// 9 ديسمبر (أبو مالك: «بطيء تغيير المسار» + «بالصحراء الطرق قريبة من بعض»):
+// عكس اتجاه المسار وأبعد من 100 م لـ5 ث → فوري. غير كذا 150 م لـ8 ث — إلا إذا ماشي بنفس الاتجاه وتقرّب من الهدف (درب موازي) فنصبر لين 400 م. دقة GPS أسوأ من 50 م ما نغيّر.
+let brDT=[];
+function brOffCheck(lf){if(!lf){brOffSince=0;brOffBtn(false);return}if(!BR_ON||brBusy)return;const t=Date.now(),bad=!gps||gps.acc>50;
+  try{const dt=distanceMeters(gps,targetPoint);if(!brDT.length||t-brDT[brDT.length-1].t>2000)brDT.push({t,d:dt});brDT=brDT.filter(x=>t-x.t<=20000)}catch(e){}
+  let diff=null;try{const r=barRoute,i=lf.bi;if(Number.isInteger(i)&&r.path[i+1]&&isDriving()){const sb=targetBearing({lat:r.path[i][0],lng:r.path[i][1]},{lat:r.path[i+1][0],lng:r.path[i+1][1]});diff=Math.abs(((gpsCourse-sb)%360+540)%360-180)}}catch(e){}
+  const opp=diff!==null&&diff>120,closer=brDT.length>=3&&brDT[0].d-brDT[brDT.length-1].d>30,parallel=diff!==null&&diff<45&&closer;
+  const lim=opp?100:parallel?400:150,wait=opp?5000:8000;
+  if(lf.off>lim&&!bad){if(!brOffSince)brOffSince=t;brOffBtn(true);if(t-brOffSince>wait&&t-brRerouteAt>15000)brReroute(false)}
+  else if(lf.off>300&&!bad)brOffBtn(true);else{brOffSince=0;brOffBtn(false)}}
 /* 30 نوفمبر (أبو مالك: «ليش ما يصير تلقائي»): الجوال ما يرسل موقع جديد وأنت واقف/بطيء — نفحص كل 5 ث بنفسنا */
 if(BR_ON)setInterval(()=>{try{if(barRoute&&gps&&targetPoint&&!document.hidden){brLeftC=null;brOffCheck(brLeft());brWadiNav()}}catch(e){}},5000);
 // 7 ديسمبر (أبو مالك: «تنبيه وادي ومطر»): المسار يقطع وادي مسمّى نزل عنده مطر ≥3 مم آخر 24 ساعة → سطر بالبطاقة + تنبيه قبل الوادي بـ~2 كم وقت التوجيه
@@ -847,9 +857,11 @@ async function brWadiRain(all){try{if(!navigator.onLine)return;const W=await brW
   Q.forEach((p,k)=>{const h=A[k]&&A[k].hourly&&A[k].hourly.precipitation;p.mm=h?h.slice(0,24).reduce((s,v)=>s+(+v||0),0):0});
   let T=0;try{const t=localStorage.getItem('dalil_br_wrtest');T=t==='1'?10:(+t||0)}catch(e){}   // للتجربة: يفترض مطر بهالكمية
   for(const r of R){r.wr=(r.wx||[]).map(x=>{let m=0;for(const p of Q)if(distanceMeters(p,x)<3000)m=Math.max(m,p.mm||0);return Object.assign({},x,{mm:Math.max(m,T)})}).filter(x=>x.mm>=3)}
-  brLeftC=null;barRouteShow();try{const r=barRoute;if(r&&r.wr&&r.wr.length&&!r.wrToast){r.wrToast=1;brWadiBanner(r.wr[0],null)}}catch(e){}}catch(e){console.log('wadirain',e)}}
+  brLeftC=null;barRouteShow();try{const r=barRoute;if(r&&r.wr&&r.wr.length&&!r.wrToast){r.wrToast=1;const M=brWMem(),x=r.wr.find(w=>!M.b.has(brWKey(w)));if(x){r.wr.forEach(w=>M.b.add(brWKey(w)));brWadiBanner(x,null)}}}catch(e){}}catch(e){console.log('wadirain',e)}}
+let brWM={k:'',b:new Set(),n:new Set()};function brWMem(){const k=targetPoint?targetPoint.lat.toFixed(4)+','+targetPoint.lng.toFixed(4):'';if(brWM.k!==k)brWM={k,b:new Set(),n:new Set()};return brWM}
+function brWKey(x){return x.name+'@'+x.lat.toFixed(2)+','+x.lng.toFixed(2)}
 function brWadiNav(){const r=barRoute;if(!navigationActive||!r||!r.wr||!r.wr.length||!r.cum)return;const lf=brLeft();if(!lf||lf.off>500)return;const along=r.cum[r.cum.length-1]+r.tail-lf.left;
-  for(const x of r.wr){if(x.told)continue;const d=x.along-along;if(d>0&&d<2200){x.told=1;brWadiBanner(x,d)}}}
+  const M=brWMem();for(const x of r.wr){const k=brWKey(x);if(x.told||M.n.has(k))continue;const d=x.along-along;if(d>0&&d<2200){x.told=1;M.n.add(k);M.b.add(k);brWadiBanner(x,d)}}}
 function brWadiBanner(x,d){let e=$('#brWadi');if(!e){e=document.createElement('div');e.id='brWadi';e.dir='rtl';e.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:9998;background:#7A2E12;color:#fff;border-radius:18px;padding:14px 16px;font-size:16px;line-height:1.6;box-shadow:0 10px 28px rgba(0,0,0,.35)';document.body.appendChild(e)}
   e.innerHTML='<b style="font-size:17px">⚠️ '+(d==null?'مسار البر يقطع '+x.name:x.name+' بعد '+(d/1000).toFixed(1)+' كم')+'</b><br>المسار يقطع وادي نزل فيه مطر خلال آخر 24 ساعة. لا تقطعه إذا كان يجري، وانتظر حتى يهدأ.<button type="button" style="display:block;width:100%;margin-top:10px;border:0;border-radius:12px;padding:10px;font:inherit;font-weight:800;background:#fff;color:#7A2E12">فهمت</button>';e.hidden=false;e.querySelector('button').onclick=()=>{e.hidden=true};try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(err){}clearTimeout(e._t);e._t=setTimeout(()=>{e.hidden=true},45000)}
 
