@@ -5944,11 +5944,16 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   // تجربة: نطبق فرق الرصد على نسخة (الحالية + الساعات الجاية + صغرى الليلة) — ما نلمس المخزّن
   function wxApplyObs(bundle){
     try{
-      const ob = bundle && bundle.obs;
-      if(!ob || localStorage.getItem('dalil_lab_wxobs')!=='1' || !Number.isFinite(ob.bias) || Math.abs(ob.bias) < 0.5) return bundle;
-      const age = (Date.now() - ob.ts)/3600000; if(age > 3) return bundle;
-      const b = ob.bias, data = JSON.parse(JSON.stringify(bundle.data || {}));
+      if(localStorage.getItem('dalil_lab_wxobs')!=='1') return bundle;
+      const data = JSON.parse(JSON.stringify(bundle.data || {}));
       const c = data.current || {}, h = data.hourly || {}, d = data.daily || {};
+      // غيوم عالية خفيفة بس (منخفضة ومتوسطة < 20%) = مشمس/صافٍ — من الأرض ما تنشاف
+      const thin = (code, lo, mi)=> (code===1 || code===2 || code===3) && Number.isFinite(Number(lo)) && Number.isFinite(Number(mi)) && Number(lo) < 20 && Number(mi) < 20;
+      if(thin(Number(c.weather_code), c.cloud_cover_low, c.cloud_cover_mid)) c.weather_code = 0;
+      (h.weather_code||[]).forEach((wc,i)=>{ if(thin(Number(wc), (h.cloud_cover_low||[])[i], (h.cloud_cover_mid||[])[i])) h.weather_code[i] = 0; });
+      const ob = bundle && bundle.obs;
+      if(!ob || !Number.isFinite(ob.bias) || Math.abs(ob.bias) < 0.5 || (Date.now() - ob.ts)/3600000 > 3) return Object.assign({}, bundle, {data});
+      const b = ob.bias;
       if(Number.isFinite(Number(c.temperature_2m))) c.temperature_2m = Number(c.temperature_2m) + b;
       if(Number.isFinite(Number(c.apparent_temperature))) c.apparent_temperature = Number(c.apparent_temperature) + b;
       const off = Number(data.utc_offset_seconds)||0, now = Date.now(), wt = [];
@@ -6066,8 +6071,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     try{
       const qs=new URLSearchParams({
         latitude:state.pos.lat, longitude:state.pos.lng,
-        current:'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility',
-        hourly:'temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,precipitation_probability',
+        current:'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,cloud_cover_low,cloud_cover_mid',
+        hourly:'temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,precipitation_probability,cloud_cover_low,cloud_cover_mid',
         daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset',
         timezone:'auto', forecast_days:'4'
       });
