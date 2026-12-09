@@ -2486,7 +2486,10 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   const h=Math.floor(Date.now()/36e5);
   // 21 نوفمبر (التعميم): البيانات بفرع spring-data (يتبدل كل تحديث بدون تاريخ) — وإذا ما وصلنا له نرجع للنسخة اللي داخل الموقع
   // 22 نوفمبر: مهلة 12 ثانية (على 4G الطلب ممكن يعلق للأبد فما تطلع الطبقة ولا مفتاحها) + إعادة محاولة كل دقيقة
-  const tf=u=>Promise.race([fetch(u).then(r=>r.ok?r.json():null).catch(()=>null),new Promise(ok=>setTimeout(()=>ok(null),12000))]);
+  // 9 ديسمبر (تجربة dalil_lab_sprweak — أبو مالك: «الشبكة ضعيفة والربيع ما وصل»): الفهرس اللي جا من المحفوظ عليه علامة من ملف الخدمة → سطر «من آخر نسخة محفوظة»،
+  //   والمحاولة تتعاد بعد 10 ث (ثم 20، 30… لين دقيقة) بدل دقيقة كاملة، وسطر «النت ضعيف» إذا الطبقة شغالة وما وصل شي
+  const SWEAK=(()=>{try{return localStorage.getItem('dalil_lab_sprweak')==='1'}catch(e){return false}})();let wkOld=false,wkTry=0;const wkT0=Date.now();
+  const tf=u=>Promise.race([fetch(u).then(r=>{if(SWEAK&&r.ok&&/\/index\.json/.test(u))try{wkOld=!!r.headers.get('x-dalil-old')}catch(e){}return r.ok?r.json():null}).catch(()=>null),new Promise(ok=>setTimeout(()=>ok(null),12000))]);
   const get=b=>Promise.all([tf(b+'index.json?h='+h+OQ),tf(b+'sat.json?h='+h+OQ)]);
   // 6 ديسمبر (تجربة dalil_lab_wetfix — مشترك القريات): بيانات تجريبية بفرع spring-lab (آخر صورة مبلولة/مغبرة ما تمسح الربيع)
   const NRL=(()=>{try{return localStorage.getItem('dalil_lab_nodata')!=='0'}catch(e){return true}})();   // 8 ديسمبر (أبو مالك: «نعم»): للكل من البيانات الأساسية   // 6 ديسمبر: تظليل «ما فيه قراءة» (بيانات spring-lab)
@@ -2635,9 +2638,17 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     let tip=false;try{tip=!localStorage.getItem('dalil_spring_tip')}catch(e){}if(tip)cardOn=true;
     setInterval(()=>{try{badge()}catch(e){}},1000)}
   const start=()=>(R2ON?get(R2B).then(x=>x[0]&&x[0].chunks?(BASE=R2B,x):null):Promise.resolve(null)).then(x=>x||get(RB).then(x=>x[0]&&x[0].chunks?(BASE=RB,x):get('data/spring/'))).then(([j,s])=>{
-    if(!j||j.v!==2||!j.chunks||!j.chunks.length){setTimeout(start,60000);return}IX=j;if(s&&s.chunks&&s.chunks.length)SX=s;
+    if(!j||j.v!==2||!j.chunks||!j.chunks.length){setTimeout(start,SWEAK?Math.min(60000,10000*(++wkTry)):60000);return}IX=j;if(s&&s.chunks&&s.chunks.length)SX=s;
     if(OFF){setTimeout(offTick,8000);setInterval(offTick,20000);addEventListener('online',()=>{setTimeout(offTick,3000);try{sync(1)}catch(e){}});addEventListener('offline',()=>{busyReg=null;try{sync(1)}catch(e){}try{offRender()}catch(e){}})}
     const iv=setInterval(()=>{if(!hasGL()||!glOk())return;clearInterval(iv);sync();gl.on('moveend',()=>sync(1));setInterval(()=>{if(!mapHidden())sync(1)},1500)},800)});
+  if(SWEAK){let el=null,shown='',oldUntil=0,wasOn=false,tl0=0;
+    const put=t=>{if(t===shown)return;shown=t;if(!el){el=document.createElement('div');el.id='sprWeak';el.setAttribute('role','status');el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 112px);z-index:40;max-width:calc(100% - 140px);background:rgba(255,250,240,.96);color:#6B4A16;border:1px solid #E6CFA6;border-radius:14px;padding:6px 12px;font-size:12.5px;font-weight:800;line-height:1.5;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.12);pointer-events:none;display:none';document.body.appendChild(el)}el.textContent=t;el.style.display=t?'block':'none'};
+    const tick=()=>{try{const on=!!LP.ndvi&&!mapHidden()&&navigator.onLine!==false;if(!on){wasOn=false;put('');return}   // بدون نت كامل: بطاقة «بدون نت» القديمة هي اللي تتكلم
+      if(!wasOn){wasOn=true;oldUntil=Date.now()+8000;tl0=0}
+      if(!IX){put(Date.now()-wkT0>4000?'⏳ النت ضعيف — نحاول نجيب الربيع…':'');return}
+      let slow=false;try{if(hasGL()&&glOk()&&gl.getSource('sprt-c')&&gl.getLayer('sprt-c')&&gl.getLayoutProperty('sprt-c','visibility')==='visible'&&!gl.isSourceLoaded('sprt-c')){if(!tl0)tl0=Date.now();slow=Date.now()-tl0>6000}else tl0=0}catch(e){}
+      put(slow?'⏳ النت ضعيف — بعض الربيع ما وصل لهذي المنطقة بعد':wkOld&&Date.now()<oldUntil?'📦 الربيع من آخر نسخة محفوظة (صورة '+fyDate(IX.asof)+') — النت ضعيف':'')}catch(e){}};
+    setInterval(tick,1000)}
   start();
 })();
 </script><script>

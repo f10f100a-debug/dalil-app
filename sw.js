@@ -1,4 +1,4 @@
-const SHELL_CACHE='dalil-shell-v654';
+const SHELL_CACHE='dalil-shell-v655';
 const LIVE_DATA='dalil-live-data-v1'; // 17 نوفمبر: آخر نسخة من الفياض والفقع ومطر الأسبوع (تشتغل بالبر بدون نت)
 const OFFLINE_MAPS='dalil-offline-maps-v1'; // خرائط PMTiles المحفوظة من map2.html (تُدار من الصفحة نفسها)
 const SHELL=['./','./index.html','./map.html','./map2.html','./vendor/maplibre-gl-csp.js','./vendor/maplibre-gl-csp-worker.js','./vendor/maplibre-gl.css','./vendor/pmtiles.js','./vendor/mapbox-gl-rtl-text.js','./data/maps.json','./vendor/glyphs/Noto%20Sans%20Regular/0-255.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/0-255.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/256-511.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/1536-1791.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/1792-2047.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/8192-8447.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/9472-9727.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/64256-64511.pbf','./vendor/glyphs/Dalil%20Kufi%20Bold/65024-65279.pbf','./vendor/glyphs/Noto%20Sans%20Regular/1536-1791.pbf','./vendor/glyphs/Noto%20Sans%20Regular/1792-2047.pbf','./vendor/glyphs/Noto%20Sans%20Regular/256-511.pbf','./vendor/glyphs/Noto%20Sans%20Regular/64256-64511.pbf','./vendor/glyphs/Noto%20Sans%20Regular/65024-65279.pbf','./vendor/glyphs/Noto%20Sans%20Regular/8192-8447.pbf','./vendor/glyphs/Noto%20Sans%20Regular/9472-9727.pbf','./manifest.webmanifest','./assets/icon-192.png','./data/open-places.json','./data/wadis.json','./events.js?v=32','./assets/sounds/event.m4a','./assets/sounds/rain.m4a',
@@ -141,15 +141,24 @@ const sdbResp=v=>new Response(v.b,{status:200,headers:{'content-type':v.t||'appl
 let SPRDB=null,SPRDBAT=0;
 self.addEventListener('message',e=>{if(e.data&&e.data.type==='dalil-flags'){SPRDB=null;FAST=null;SPRNET=null}});
 // 7 ديسمبر (تجربة dalil_lab_sprnet — أبو مالك: «النت ضعيف ما يظهر الربيع»): عندنا نسخة محفوظة والنت ما رد خلال 4 ث → المحفوظة فورًا والجديدة تكمل بالخلفية
-let SPRNET=null,SPRNETAT=0,SPRFAST=false;   // 8 ديسمبر: تجربة dalil_lab_sprfast = مهلة 1.5 ث بدل 4
-async function sprnetOn(){if(SPRNET!==null&&Date.now()-SPRNETAT<30000)return SPRNET;try{const c=await caches.open('dalil-flags');SPRNET=!!(await c.match('/__flag/sprnet'));SPRFAST=!!(await c.match('/__flag/sprfast'))}catch(e){SPRNET=false}SPRNETAT=Date.now();return SPRNET}
+let SPRNET=null,SPRNETAT=0,SPRFAST=false,SPRWEAK=false;   // 8 ديسمبر: تجربة dalil_lab_sprfast = مهلة 1.5 ث بدل 4
+async function sprnetOn(){if(SPRNET!==null&&Date.now()-SPRNETAT<30000)return SPRNET;try{const c=await caches.open('dalil-flags');SPRNET=!!(await c.match('/__flag/sprnet'));SPRFAST=!!(await c.match('/__flag/sprfast'));SPRWEAK=!!(await c.match('/__flag/sprweak'))}catch(e){SPRNET=false}SPRNETAT=Date.now();return SPRNET}
 async function sprdbOn(){if(SPRDB!==null&&Date.now()-SPRDBAT<30000)return SPRDB;try{const c=await caches.open('dalil-flags');SPRDB=!!(await c.match('/__flag/sprdb'))}catch(e){SPRDB=false}SPRDBAT=Date.now();return SPRDB}
+// 9 ديسمبر (تجربة dalil_lab_sprweak — أبو مالك: «الشبكة ضعيفة والربيع ما وصل» وهو محمّل من قبل): فهرس الطبقة كان ينتظر النت 6 ث حتى لو عندنا نسخة —
+//   مع التجربة: عندنا نسخة والنت ما رد خلال 2 ث → المحفوظة فورًا (وعليها علامة x-dalil-old عشان الخريطة تقول «من آخر نسخة محفوظة») والجديدة تنحفظ بالخلفية للفتحة الجاية
+const SPRWEAK_MS=2000;
+function oldMark(r){try{const h=new Headers(r.headers);h.set('x-dalil-old','1');return new Response(r.body,{status:200,headers:h})}catch(e){return r}}
+async function weakIndex(request,old,save){if(!old||/[?&]dl=1/.test(request.url))return null;await sprnetOn();if(!SPRWEAK)return null;
+  const fp=fetch(request).then(x=>{if(x&&x.ok)save(x);return x}).catch(()=>null);
+  const w=await Promise.race([fp,new Promise(ok=>setTimeout(()=>ok('T'),SPRWEAK_MS))]);
+  if(w!=='T'&&w&&w.ok)return w;return oldMark(old)}
 async function springIdb(request,url){
   const k=sdbKey(url),q=url.search.replace(/&dl=1$/,'');let v=null;try{v=await sdbGet(k)}catch(e){}
   const save=r=>{r.clone().blob().then(b=>sdbPut(k,{b,t:r.headers.get('content-type')||'',q,at:Date.now()})).then(()=>{if(++springPuts%200===0)sdbTrim()}).catch(()=>{})};
   // القديم (لين يخلص النقل): صندوق caches — نفتحه بس إذا ما لقينا بـIndexedDB
   const legacy=async(ign)=>{try{if(!(await caches.has(SPRING_CACHE)))return null;const c=await caches.open(SPRING_CACHE);return await c.match(request,ign?{ignoreSearch:true}:undefined)||await c.match(altSpring(url),ign?{ignoreSearch:true}:undefined)||null}catch(e){return null}};
   if(/\/(index|sat)\.json$/.test(url.pathname)){
+    try{await sprnetOn();if(SPRWEAK){const wk=await weakIndex(request,v?sdbResp(v):await legacy(true),save);if(wk)return wk}}catch(e){}
     try{const r=await Promise.race([fetch(request),new Promise((_,no)=>setTimeout(()=>no(0),6000))]);if(r&&r.ok){save(r);return r}}catch(e){}
     if(v)return sdbResp(v);const o=await legacy(true);if(o)return o;return fetch(request);
   }
@@ -168,6 +177,7 @@ async function springOffline(request,url){
   const c=await caches.open(SPRING_CACHE);
   if(/\/(index|sat)\.json$/.test(url.pathname)){
     const key=url.origin+url.pathname;
+    try{await sprnetOn();if(SPRWEAK){const o0=await c.match(key)||await c.match(altSpring(url).split('?')[0]);const wk=await weakIndex(request,o0,x=>{c.put(key,x.clone()).catch(()=>{})});if(wk)return wk}}catch(e){}
     try{const r=await Promise.race([fetch(request),new Promise((_,no)=>setTimeout(()=>no(0),6000))]);if(r&&r.ok){c.put(key,r.clone());return r}}catch(e){}
     const old=await c.match(key);if(old)return old;
     const ak=altSpring(url);const old2=await c.match(ak.split('?')[0]);if(old2)return old2;
