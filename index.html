@@ -5998,7 +5998,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     try{
       if(localStorage.getItem('dalil_lab_wxobs') !== '1' || !state.pos) return;
       let el = document.getElementById('wxLoc');
-      if(!el){ const t = document.getElementById('wxTemp'); if(!t) return; el = document.createElement('div'); el.id = 'wxLoc'; el.style.cssText = 'font-size:14px;font-weight:800;color:#7A5A2A;margin-bottom:2px'; t.parentNode.insertBefore(el, t); }
+      if(!el){ const top = document.querySelector('.wx-hero .wx-top'); if(!top) return; el = document.createElement('div'); el.id = 'wxLoc'; el.style.cssText = 'font-size:14px;font-weight:800;color:#7A5A2A;margin:0 2px 8px'; top.parentNode.insertBefore(el, top); }
       const n = wxLocName(state.pos.lat, state.pos.lng) || {};
       el.textContent = '📍 ' + (n.n ? n.n + ' · موقعك' : 'موقعك' + (n.rel ? ' · ' + n.rel : ''));
     }catch(e){}
