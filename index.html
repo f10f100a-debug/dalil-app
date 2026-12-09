@@ -5979,21 +5979,28 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const k = lat.toFixed(2) + ',' + lng.toFixed(2); if(k === wxLocK) return wxLocN;
     const cl = Math.cos(lat*Math.PI/180);
     // المدن الكبيرة أولًا (بعض المدن مو بدليل الأماكن باسمها، مثل حائل)
-    for(const [n, a, b, r] of WX_CITIES){ const d = Math.hypot((a-lat)*111.3, (b-lng)*111.3*cl); if(d <= r){ wxLocK = k; wxLocN = n; return n; } }
+    for(const [n, a, b, r] of WX_CITIES){ const d = Math.hypot((a-lat)*111.3, (b-lng)*111.3*cl); if(d <= r){ wxLocK = k; wxLocN = {n}; return wxLocN; } }
     // دليل البلدات لازم يكون محمّل (أسماء الفياض تتحمّل قبله — ما تكفي)
-    if(!bundledCatalog){ try{ ensureBundledCatalog().then(()=>{ if(bundledCatalog){ wxLocK = ''; wxLocShow(); } }); }catch(e){} return ''; }
-    const ci = catalog.cats.indexOf('معلم رئيسي'); if(ci < 0) return '';
-    let best = null, bd = 1e9;
-    for(const x of catalog.p){ if(x[4] !== ci) continue; const dy = (x[1]-lat)*111.3, dx = (x[2]-lng)*111.3*cl; if(Math.abs(dy) > 12 || Math.abs(dx) > 12) continue; const d = Math.hypot(dx, dy); if(d < bd){ bd = d; best = x[0]; } }
-    wxLocK = k; wxLocN = best ? (bd <= 3 ? best : 'قرب ' + best) : ''; return wxLocN;
+    if(!bundledCatalog){ try{ ensureBundledCatalog().then(()=>{ if(bundledCatalog){ wxLocK = ''; wxLocShow(); } }); }catch(e){} return null; }
+    const ci = catalog.cats.indexOf('معلم رئيسي'); if(ci < 0) return null;
+    let best = null, bd = 1e9, by = 0, bx = 0;
+    const cand = catalog.p.filter(x=>x[4] === ci).map(x=>[x[0], x[1], x[2]]).concat(WX_CITIES.map(c=>[c[0], c[1], c[2]]));
+    for(const x of cand){ const dy = (lat-x[1])*111.3, dx = (lng-x[2])*111.3*cl; if(Math.abs(dy) > 60 || Math.abs(dx) > 60) continue; const d = Math.hypot(dx, dy); if(d < bd){ bd = d; best = x[0]; by = dy; bx = dx; } }
+    wxLocK = k;
+    if(!best || bd > 60){ wxLocN = {}; return wxLocN; }
+    if(bd <= 3){ wxLocN = {n:best}; return wxLocN; }
+    // اتجاهك من البلدة: «25 كم شمال بقعاء»
+    const DIRS = ['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
+    const ang = (Math.atan2(bx, by)*180/Math.PI + 360) % 360, dir = DIRS[Math.round(ang/45) % 8];
+    wxLocN = {rel: iso(Math.round(bd)) + ' كم ' + dir + ' ' + best}; return wxLocN;
   }
   function wxLocShow(){
     try{
       if(localStorage.getItem('dalil_lab_wxobs') !== '1' || !state.pos) return;
       let el = document.getElementById('wxLoc');
       if(!el){ const t = document.getElementById('wxTemp'); if(!t) return; el = document.createElement('div'); el.id = 'wxLoc'; el.style.cssText = 'font-size:14px;font-weight:800;color:#7A5A2A;margin-bottom:2px'; t.parentNode.insertBefore(el, t); }
-      const n = wxLocName(state.pos.lat, state.pos.lng);
-      el.textContent = '📍 ' + (n ? n + ' · موقعك' : 'موقعك');
+      const n = wxLocName(state.pos.lat, state.pos.lng) || {};
+      el.textContent = '📍 ' + (n.n ? n.n + ' · موقعك' : 'موقعك' + (n.rel ? ' · ' + n.rel : ''));
     }catch(e){}
   }
   function renderWeather(bundle, offline){
