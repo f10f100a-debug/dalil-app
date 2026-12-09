@@ -5977,10 +5977,12 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   const WX_CITIES = [['الرياض',24.71,46.68,25],['جدة',21.54,39.17,20],['مكة',21.42,39.83,12],['المدينة',24.47,39.61,14],['الدمام',26.43,50.10,10],['الخبر',26.28,50.21,8],['الأحساء',25.38,49.59,14],['الجبيل',27.01,49.66,10],['حفر الباطن',28.43,45.96,10],['بريدة',26.33,43.97,12],['عنيزة',26.08,43.99,9],['الرس',25.87,43.50,8],['حائل',27.52,41.69,12],['سكاكا',29.97,40.21,10],['دومة الجندل',29.81,39.87,6],['عرعر',30.98,41.04,10],['رفحاء',29.63,43.50,6],['طريف',31.67,38.66,6],['القريات',31.33,37.34,8],['تبوك',28.38,36.57,12],['العلا',26.62,37.92,8],['تيماء',27.63,38.54,6],['ينبع',24.09,38.06,10],['الطائف',21.27,40.42,12],['الباحة',20.01,41.47,8],['أبها',18.22,42.51,9],['خميس مشيط',18.30,42.73,9],['نجران',17.49,44.13,10],['جازان',16.89,42.55,8],['بيشة',20.00,42.60,7],['الخرج',24.15,47.31,9],['المجمعة',25.90,45.35,7],['الزلفي',26.30,44.81,6],['شقراء',25.25,45.25,5],['الدوادمي',24.51,44.39,6],['وادي الدواسر',20.47,44.78,8],['النعيرية',27.47,48.49,5],['الأرطاوية',26.50,45.35,4]];
   function wxLocName(lat, lng){
     const k = lat.toFixed(2) + ',' + lng.toFixed(2); if(k === wxLocK) return wxLocN;
-    if(!catalog || !catalog.p || !catalog.p.length){ try{ ensureBundledCatalog().then(()=>{ wxLocK = ''; wxLocShow(); }); }catch(e){} return ''; }
-    const ci = catalog.cats.indexOf('معلم رئيسي'), cl = Math.cos(lat*Math.PI/180);
+    const cl = Math.cos(lat*Math.PI/180);
     // المدن الكبيرة أولًا (بعض المدن مو بدليل الأماكن باسمها، مثل حائل)
     for(const [n, a, b, r] of WX_CITIES){ const d = Math.hypot((a-lat)*111.3, (b-lng)*111.3*cl); if(d <= r){ wxLocK = k; wxLocN = n; return n; } }
+    // دليل البلدات لازم يكون محمّل (أسماء الفياض تتحمّل قبله — ما تكفي)
+    if(!bundledCatalog){ try{ ensureBundledCatalog().then(()=>{ if(bundledCatalog){ wxLocK = ''; wxLocShow(); } }); }catch(e){} return ''; }
+    const ci = catalog.cats.indexOf('معلم رئيسي'); if(ci < 0) return '';
     let best = null, bd = 1e9;
     for(const x of catalog.p){ if(x[4] !== ci) continue; const dy = (x[1]-lat)*111.3, dx = (x[2]-lng)*111.3*cl; if(Math.abs(dy) > 12 || Math.abs(dx) > 12) continue; const d = Math.hypot(dx, dy); if(d < bd){ bd = d; best = x[0]; } }
     wxLocK = k; wxLocN = best ? (bd <= 3 ? best : 'قرب ' + best) : ''; return wxLocN;
