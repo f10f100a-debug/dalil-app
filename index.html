@@ -5941,31 +5941,43 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   function wxTile(icon, label, value, sub='', extra=''){
     return `<div class="wx-tile"><div class="wx-tile-h">${icoSpan(icon)}${label}</div><div class="wx-tile-v">${value}${extra}</div><div class="wx-tile-s">${sub}</div></div>`;
   }
+  // تجربة: نطبق فرق الرصد على نسخة (الحالية + الساعات الجاية + صغرى الليلة) — ما نلمس المخزّن
+  function wxApplyObs(bundle){
+    try{
+      const ob = bundle && bundle.obs;
+      if(!ob || localStorage.getItem('dalil_lab_wxobs')!=='1' || !Number.isFinite(ob.bias) || Math.abs(ob.bias) < 0.5) return bundle;
+      const age = (Date.now() - ob.ts)/3600000; if(age > 3) return bundle;
+      const b = ob.bias, data = JSON.parse(JSON.stringify(bundle.data || {}));
+      const c = data.current || {}, h = data.hourly || {}, d = data.daily || {};
+      if(Number.isFinite(Number(c.temperature_2m))) c.temperature_2m = Number(c.temperature_2m) + b;
+      if(Number.isFinite(Number(c.apparent_temperature))) c.apparent_temperature = Number(c.apparent_temperature) + b;
+      const off = Number(data.utc_offset_seconds)||0, now = Date.now(), wt = [];
+      (h.time||[]).forEach((t,i)=>{
+        const hr = (Date.parse(t+':00Z') - off*1000 - now)/3600000;   // ساعات من الحين
+        const w = hr < -1 ? 0 : hr <= 12 ? 1 : hr <= 18 ? (18-hr)/6 : 0;
+        wt[i] = w;
+        if(w && Number.isFinite(Number(h.temperature_2m[i]))) h.temperature_2m[i] = Number(h.temperature_2m[i]) + b*w;
+      });
+      // صغرى اليوم: إذا ساعة الصغرى داخل نافذة التصحيح
+      (d.time||[]).forEach((day,k)=>{
+        let mi = -1, mv = 1e9;
+        (h.time||[]).forEach((t,i)=>{ if(t.slice(0,10)===day){ const v = Number(h.temperature_2m[i]) - b*(wt[i]||0); if(v < mv){ mv = v; mi = i; } } });
+        if(mi >= 0 && wt[mi] && Number.isFinite(Number((d.temperature_2m_min||[])[k]))) d.temperature_2m_min[k] = Number(d.temperature_2m_min[k]) + b*wt[mi];
+      });
+      return Object.assign({}, bundle, {data, obsD:b});
+    }catch(e){ return bundle; }
+  }
   function renderWeather(bundle, offline){
+    bundle = wxApplyObs(bundle);
     const data = bundle.data || {}, current = data.current || {}, daily = data.daily || {}, hourly = data.hourly || {};
     const code = Number(current.weather_code);
-    let temp = Number(current.temperature_2m);
-    // تجربة: تصحيح بقراءة رصد قريبة — الفرق = الرصد (مصحح للارتفاع) − النموذج في نفس الساعة
-    let obsD = 0;
-    try{
-      const ob = bundle.obs;
-      if(ob && localStorage.getItem('dalil_lab_wxobs')==='1' && Date.now()-ob.ts < 100*60000 && Array.isArray(hourly.time)){
-        const off = Number(data.utc_offset_seconds)||0;
-        let bi = -1, bd = 1e12;
-        hourly.time.forEach((t,i)=>{ const d = Math.abs(Date.parse(t+':00Z') - off*1000 - ob.ts); if(d < bd){ bd = d; bi = i; } });
-        const mT = bi >= 0 && bd <= 40*60000 ? Number(hourly.temperature_2m[bi]) : NaN;
-        const elAdj = Number.isFinite(ob.el) && Number.isFinite(Number(data.elevation)) ? (ob.el - Number(data.elevation))*0.0065 : 0;
-        const d = Number(ob.t) + elAdj - mT;
-        if(Number.isFinite(d) && Math.abs(d) >= 1 && Math.abs(d) <= 6) obsD = d;
-      }
-    }catch(e){}
-    if(obsD) temp += obsD;
+    const temp = Number(current.temperature_2m), obsD = bundle.obsD || 0;
     const desc = weatherDescription(code);
     document.getElementById('wxIcon').innerHTML = ico(WEATHER_ICON_BY_CODE(code));
     setText('wxTemp', Number.isFinite(temp) ? iso(Math.round(temp) + '°') : iso('--°'));
     setText('wxDesc', desc[1]);
-    const feels = Number(current.apparent_temperature) + obsD;
-    setText('wxFeels', Number.isFinite(feels) ? 'الإحساس الفعلي ' + iso(Math.round(feels) + '°') + (obsD ? ' · 🌡️ مصححة برصد قريب (' + (obsD>0?'+':'−') + iso(Math.abs(obsD).toFixed(1)) + '°)' : '') : '');
+    const feels = Number(current.apparent_temperature);
+    setText('wxFeels', Number.isFinite(feels) ? 'الإحساس الفعلي ' + iso(Math.round(feels) + '°') + (obsD ? ' · 🌡️ مصححة بالرصد (' + (obsD>0?'+':'−') + iso(Math.abs(obsD).toFixed(1)) + '°)' : '') : '');
     const updated = document.getElementById('wxUpdated');
     const clock = new Date(bundle.at).toLocaleTimeString('ar-SA-u-nu-latn', {hour:'numeric', minute:'2-digit'});
     const today = new Date(bundle.at).toDateString() === new Date().toDateString();
@@ -5997,7 +6009,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     if(start < 0) start = 0;
     let hoursHtml = '';
     for(let i=start; i<Math.min(times.length, start+12); i++){
-      const g = Number((hourly.wind_gusts_10m || [])[i]), w = Number((hourly.wind_speed_10m || [])[i]), t = Number((hourly.temperature_2m || [])[i]);
+      const g = Number((hourly.wind_gusts_10m || [])[i]), w = Number((hourly.wind_speed_10m || [])[i]), t = (i===start && Number.isFinite(temp) && localStorage.getItem('dalil_lab_wxobs')==='1') ? temp : Number((hourly.temperature_2m || [])[i]);
       const r = Number((hourly.precipitation_probability || [])[i]);
       hoursHtml += `<div class="wx-hour${i===start?' now':''}"><div class="t">${i===start?'الآن':wxHour(times[i])}</div>${icoSpan(WEATHER_ICON_BY_CODE(Number((hourly.weather_code || [])[i])))}`+
         `<div class="v">${Number.isFinite(t)?iso(Math.round(t)+'°'):''}</div>`+
