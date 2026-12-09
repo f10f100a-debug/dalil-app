@@ -1,0 +1,32 @@
+{
+ "baqaa-west-to-south": {
+  "km": 13,
+  "min": 10,
+  "dirtKm": 0,
+  "etaHalfMin": 5
+ },
+ "baqaa-west-to-south-driving": {
+  "km": 13,
+  "min": 10,
+  "dirtKm": 0,
+  "etaHalfMin": 5
+ },
+ "baqaa-west-to-south-paved": {
+  "km": 13,
+  "min": 10,
+  "dirtKm": 0,
+  "etaHalfMin": 5
+ },
+ "baqaa-west-to-south-short": {
+  "km": 12.1,
+  "min": 18,
+  "dirtKm": 0,
+  "etaHalfMin": 13
+ },
+ "rafha-town-to-south-dirt": {
+  "km": 19.4,
+  "min": 21,
+  "dirtKm": 3.2,
+  "etaHalfMin": 15
+ }
+}

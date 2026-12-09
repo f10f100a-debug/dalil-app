@@ -1,0 +1,13 @@
+{
+ "about": "رحلات ثابتة لفحص مسار البر (node tools/qa/route_check.js). أضف كل رحلة يشتكي منها أحد: from/to بالإحداثيات، والمتوقع: via (لازم يمر منه) أو avoid (لازم يتجنبه) أو maxKm. labs = التجارب المفعّلة وقت الفحص.",
+ "cases": [
+  {"id": "baqaa-west-to-south", "note": "مثال أبو مالك 10 ديسمبر: داخل للمدينة بدل الإسفلت المختصر — ينتظر إحداثيات الطريق الأحمر بالضبط عشان نضيف via",
+   "from": {"lat": 27.9005, "lng": 42.36}, "to": {"lat": 27.84, "lng": 42.428}, "mode": "fast", "labs": {"dalil_lab_eta": "1"}},
+  {"id": "baqaa-west-to-south-driving", "note": "نفس الرحلة وأنت تسوق شرق (ما يبدأ بلفّة)",
+   "from": {"lat": 27.9005, "lng": 42.36}, "to": {"lat": 27.84, "lng": 42.428}, "mode": "fast", "driving": true, "course": 92, "labs": {"dalil_lab_eta": "1"}},
+  {"id": "baqaa-west-to-south-paved", "from": {"lat": 27.9005, "lng": 42.36}, "to": {"lat": 27.84, "lng": 42.428}, "mode": "paved", "labs": {"dalil_lab_eta": "1"}},
+  {"id": "baqaa-west-to-south-short", "from": {"lat": 27.9005, "lng": 42.36}, "to": {"lat": 27.84, "lng": 42.428}, "mode": "short", "labs": {"dalil_lab_eta": "1"}},
+  {"id": "rafha-town-to-south-dirt", "note": "رفحاء: من المدينة لدرب ترابي جنوبها",
+   "from": {"lat": 29.62, "lng": 43.49}, "to": {"lat": 29.53, "lng": 43.52}, "mode": "fast", "labs": {"dalil_lab_eta": "1"}}
+ ]
+}

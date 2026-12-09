@@ -366,7 +366,7 @@ function updateNavigation(){
   setText(navEta,!BIG&&Number.isFinite(speed)&&speed>1.5&&d>50?'الوصول ≈ '+fmtDuration(d/speed)+' بسرعتك الحالية':(h===null?'السهم حسب أعلى الخريطة':'السهم حسب اتجاه جوالك'));
   const relative=h!==null?b-h:b-rot;
   navArrow.firstElementChild.style.transform=`rotate(${relative.toFixed(1)}deg)`;
-  try{if(barRoute&&barRoute.tgt&&distanceMeters(barRoute.tgt,targetPoint)>20){barRoute=null;brAll=null;brMode='fast'}barRouteShow();brMiniSet();const lf=brLeft();brOffCheck(lf);{const bb=$('#brLeftBig');if(bb){const on=!!(lf&&navigationActive);if(bb.hidden===on)bb.hidden=!on;if(on){const tot=r0=>r0.paved+r0.dirt+r0.head+r0.tail,k=lf.left/1000,av=brAvgSp(),sec=Number.isFinite(av)&&av>1.5?lf.left/av:barRoute.sec*lf.left/Math.max(1,tot(barRoute)),h='<b>'+(k<10?k.toFixed(1):k.toFixed(0))+'</b> كم · ≈ '+brFmtTime(sec);if(bb.innerHTML!==h)bb.innerHTML=h}}}
+  try{if(barRoute&&barRoute.tgt&&distanceMeters(barRoute.tgt,targetPoint)>20){barRoute=null;brAll=null;brMode='fast'}barRouteShow();brMiniSet();const lf=brLeft();brOffCheck(lf);{const bb=$('#brLeftBig');if(bb){const on=!!(lf&&navigationActive);if(bb.hidden===on)bb.hidden=!on;if(on){const tot=r0=>r0.paved+r0.dirt+r0.head+r0.tail,k=lf.left/1000,av=brAvgSp(),sec=(()=>{const x=brEta(barRoute,lf);return x!=null?x:Number.isFinite(av)&&av>1.5?lf.left/av:barRoute.sec*lf.left/Math.max(1,tot(barRoute))})(),h='<b>'+(k<10?k.toFixed(1):k.toFixed(0))+'</b> كم · ≈ '+brFmtTime(sec);if(bb.innerHTML!==h)bb.innerHTML=h}}}
     if(lf){const wa=(()=>{try{const r=barRoute;if(!r||!r.wr||!r.wr.length)return'';const al=r.cum[r.cum.length-1]+r.tail-lf.left;const w=r.wr.filter(x=>x.along>al-200);return w.length?' · ⚠️ وادي ممطر على المسار — تأكد'+(w.every(x=>x.test)?' (🧪 تجربة)':''):''}catch(e){return''}})();setText(navInfo,'باقي '+fmtDistance(lf.left)+' على مسار البر'+(lf.off>300?' · طلعت عنه '+fmtDistance(lf.off):'')+wa);{const av=brAvgSp();if(Number.isFinite(av)&&av>1.5)setText(navEta,'الوصول ≈ '+fmtDuration(lf.left/av)+' بمتوسط سرعتك')}}}catch(e){try{brDbgShow('ERR nav: '+String(e&&e.message).slice(0,120));if(Date.now()-brDiagAt>30000){brDiagAt=Date.now();brDiag({r:'nav',e:String(e&&e.message).slice(0,120)})}}catch(_){}}
 }
 navCoords.onclick=async()=>{if(!targetPoint)return;const text=fmtCoords(targetPoint.lat,targetPoint.lng);try{await navigator.clipboard.writeText(text);status.textContent='تم نسخ الإحداثيات'}catch(e){status.textContent=text}};
@@ -801,14 +801,14 @@ async function barRouteCompute(){
   if(!found){let bd=Infinity;for(const n of done){const p=brNode(E,adj,n);if(!p)continue;const d=distanceMeters(p,targetPoint);if(d<bd){bd=d;endNode=n}}
     if(endNode==null||bd>straight-500)return{err:'ما فيه درب مرسوم يقرّبك من المكان — امشِ بالبوصلة'};tailFrom=brNode(E,adj,endNode)}
   // نرسم المسار: من نقطة الالتقاء → الوصلات → نقطة الهدف
-  const segs=[],kl=[];let n=endNode,pv=0,dirt=0,ts=0;
-  while(true){const v=prev.get(n);if(!v||v.start)break;const e=E[v.ei];const pts=brPts(e.g);segs.push(e.a===v.from?pts:pts.reverse());kl.push([e.k,e.len]);(e.k===1?(dirt+=e.len):(pv+=e.len));ts+=e.len/brSpeed(e.k);n=v.from}
-  segs.reverse();kl.reverse();const v0=prev.get(n),S0=v0.snap,se=E[S0.ei],first=brPart(se,S0,v0&&v0.start);kl.unshift([se.k,v0.start==='a'?S0.fa:S0.fb]);(se.k===1?(dirt+=v0.start==='a'?S0.fa:S0.fb):(pv+=v0.start==='a'?S0.fa:S0.fb));ts+=(v0.start==='a'?S0.fa:S0.fb)/brSpeed(se.k);
-  let path=first.concat(...segs);
-  if(found){const T0=found.T,te=E[T0.ei],sd=found.sd,last=brPart(te,T0,sd).reverse();path=path.concat(last);kl.push([te.k,sd==='a'?T0.fa:T0.fb]);(te.k===1?(dirt+=sd==='a'?T0.fa:T0.fb):(pv+=sd==='a'?T0.fa:T0.fb));ts+=(sd==='a'?T0.fa:T0.fb)/brSpeed(te.k)}
+  const segs=[],kl=[],sk=[];let n=endNode,pv=0,dirt=0,ts=0;
+  while(true){const v=prev.get(n);if(!v||v.start)break;const e=E[v.ei];const pts=brPts(e.g);segs.push(e.a===v.from?pts:pts.reverse());sk.push(e.k);kl.push([e.k,e.len]);(e.k===1?(dirt+=e.len):(pv+=e.len));ts+=e.len/brSpeed(e.k);n=v.from}
+  segs.reverse();kl.reverse();sk.reverse();const v0=prev.get(n),S0=v0.snap,se=E[S0.ei],first=brPart(se,S0,v0&&v0.start);kl.unshift([se.k,v0.start==='a'?S0.fa:S0.fb]);(se.k===1?(dirt+=v0.start==='a'?S0.fa:S0.fb):(pv+=v0.start==='a'?S0.fa:S0.fb));ts+=(v0.start==='a'?S0.fa:S0.fb)/brSpeed(se.k);
+  let path=first.concat(...segs);const pk=first.map(()=>se.k);segs.forEach((g,j)=>{for(let q=0;q<g.length;q++)pk.push(sk[j])});   // نوع الطريق لكل نقطة (للوقت الباقي)
+  if(found){const T0=found.T,te=E[T0.ei],sd=found.sd,last=brPart(te,T0,sd).reverse();path=path.concat(last);for(let q=0;q<last.length;q++)pk.push(te.k);kl.push([te.k,sd==='a'?T0.fa:T0.fb]);(te.k===1?(dirt+=sd==='a'?T0.fa:T0.fb):(pv+=sd==='a'?T0.fa:T0.fb));ts+=(sd==='a'?T0.fa:T0.fb)/brSpeed(te.k)}
   const head=S0.off,tail=found?found.T.off:distanceMeters(tailFrom,targetPoint),sec=ts+(head+tail)/(15/3.6);
   let run=0,dRun=0;for(const[k,l]of kl){if(k===1){run+=l;if(run>dRun)dRun=run}else run=0}
-  return{path,head,tail,paved:pv,dirt,dRun,sec,from:{lat:gps.lat,lng:gps.lng},partial:!found,tgt:{lat:targetPoint.lat,lng:targetPoint.lng}}}
+  return{path,pk,head,tail,paved:pv,dirt,dRun,sec,from:{lat:gps.lat,lng:gps.lng},partial:!found,tgt:{lat:targetPoint.lat,lng:targetPoint.lng}}}
 // 28 نوفمبر (أبو مالك: «يتعرج بين المزارع»): كل لفّة حادة (> 45°) عند تقاطع = نص دقيقة — يفضّل الطريق المستقيم
 // اتجاه الوصلة عند العقدة n: out=true طالع منها، false داخل لها
 function brBear(e,n,out){const g=e.g,k=g.length;let a,b;if(e.a===n){a=[g[0],g[1]];b=[g[2],g[3]];if(!out)[a,b]=[b,a]}else{a=[g[k-2],g[k-1]];b=[g[k-4],g[k-3]];if(!out)[a,b]=[b,a]}
@@ -817,7 +817,16 @@ function brPts(g){const o=[];for(let i=0;i<g.length;i+=2)o.push([g[i],g[i+1]]);r
 // من نقطة الالتقاء لطرف الوصلة (a أو b)
 function brPart(e,s,end){const g=brPts(e.g),p=[s.lat,s.lng],vi=s.i/2;return end==='a'?[p,...g.slice(0,vi+1).reverse()]:[p,...g.slice(vi+1)]}
 function brNode(E,adj,n){const l=adj.get(n);if(!l||!l.length)return null;const e=E[l[0]],g=e.g;return e.a===n?{lat:g[0],lng:g[1]}:{lat:g[g.length-2],lng:g[g.length-1]}}
-function brCum(r){const c=[0];for(let i=1;i<r.path.length;i++)c.push(c[i-1]+distanceMeters({lat:r.path[i-1][0],lng:r.path[i-1][1]},{lat:r.path[i][0],lng:r.path[i][1]}));r.cum=c}
+// 10 ديسمبر (تجربة dalil_lab_eta — أبو مالك: «41 كم مرة 22 د ومرة 52 د»): الوقت الباقي كان = الباقي ÷ سرعتك آخر دقيقتين
+//   (على الخط السريع 110 → يحسب الدروب والمدينة بنفس السرعة)، ويتقلب للحساب الثاني لما تقل القراءات. مع التجربة: وقت كل قطعة باقية حسب نوع طريقها،
+//   وبعد 2 كم ودقيقتين على المسار نصححه بسرعتك الفعلية مقابل المتوقع (بين ×0.75 و×1.35)
+const BR_ETA=(()=>{try{return localStorage.getItem('dalil_lab_eta')==='1'}catch(e){return false}})();
+function brEta(r,lf){try{if(!BR_ETA||!r||!r.tc||!lf)return null;const tc=r.tc,end=tc[tc.length-1],walk=15/3.6;
+  if(lf.bi==null){const hl=Math.max(0,lf.left-r.cum[r.cum.length-1]-r.tail);return end+(hl+r.tail)/walk}
+  const i=Math.min(lf.bi,tc.length-1),at=tc[i]+(i+1<tc.length?(tc[i+1]-tc[i])*lf.bt:0),al=r.cum[i]+(i+1<r.cum.length?(r.cum[i+1]-r.cum[i])*lf.bt:0),now=Date.now();
+  let f=1;if(!r.eta0||al<r.eta0.al-500)r.eta0={t:now,at,al};else{const dm=at-r.eta0.at,dt=(now-r.eta0.t)/1000;if(al-r.eta0.al>=2000&&dm>=60&&dt>=120)f=Math.max(.75,Math.min(1.35,dt/dm))}
+  return Math.max(0,end-at)*f+r.tail/walk}catch(e){return null}}
+function brCum(r){const c=[0];for(let i=1;i<r.path.length;i++)c.push(c[i-1]+distanceMeters({lat:r.path[i-1][0],lng:r.path[i-1][1]},{lat:r.path[i][0],lng:r.path[i][1]}));r.cum=c;try{if(r.pk&&r.pk.length===r.path.length){const t=[0];for(let i=1;i<r.path.length;i++)t.push(t[i-1]+(c[i]-c[i-1])/brSpeed(r.pk[i-1]));r.tc=t}}catch(e){}r.eta0=null}
 // الباقي على المسار من أقرب نقطة لك (وإذا بعدت عنه أكثر من 300 م نقول لك)
 let brLeftC=null;function brLeft(){const r=barRoute;if(!r||!r.cum||!gps)return null;if(brLeftC&&brLeftC.g===gps&&brLeftC.r===r)return brLeftC.v;const v=brLeft0(r);brLeftC={g:gps,r,v};return v}
 /* 30 نوفمبر (أبو مالك: «طلعت عنه 915 م» وهو على الخط): كنا نقيس البعد لأقرب نقطة رسم (بقفزات) — على الطرق المستقيمة النقاط متباعدة كيلو وأكثر.
