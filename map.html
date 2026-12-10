@@ -568,6 +568,9 @@ $('#springSheet').addEventListener('click',async e=>{const b=e.target.closest('[
 // ---------- طبقات الخريطة وإعداداتها (تُحفظ في dalil_map_layers) ----------
 const LP_DEF={base:'barr',hs:true,hsOp:90,contour:true,wadi:true,dalil:true,mine:true,coords:true,ndvi:false,water:false,rain:false,clouds:false,radar:false,lightning:false};
 let LP=(()=>{try{return Object.assign({},LP_DEF,JSON.parse(localStorage.getItem('dalil_map_layers')||'{}'))}catch(e){return{...LP_DEF}}})();
+// 10 ديسمبر (أبو مالك + ملاحظة مستخدم: «مؤشر الإحداثيات يمشي مع الخريطة»): إحداثيات وسط الخريطة مطفية افتراضيًا — تنفتح من الطبقات.
+//   تجربة dalil_lab_coordsoff: نطفيها مرة وحدة (حتى لو كانت محفوظة «مفعّلة» من قبل)، وبعدها اختيار المستخدم يمشي
+try{if(localStorage.getItem('dalil_lab_coordsoff')==='1'&&!localStorage.getItem('dalil_coords_def2')){LP.coords=false;localStorage.setItem('dalil_map_layers',JSON.stringify(LP));localStorage.setItem('dalil_coords_def2','1')}}catch(e){}
 if(!['barr','topo','sat','osm'].includes(LP.base))LP.base='barr';
 if(LP.base==='osm')mapMode='online';
 function saveLP(){try{localStorage.setItem('dalil_map_layers',JSON.stringify(LP))}catch(e){}}
