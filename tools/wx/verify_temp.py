@@ -20,20 +20,40 @@ def get(url, tries=5):
             print('retry', k, str(e)[:120], file=sys.stderr); time.sleep(10 + 10 * k)
     raise SystemExit('ما قدرنا نجيب: ' + url[:120])
 
-# 1) الرصد: قراءات المطارات (على رأس الساعة ±15 د)
-met = get('https://aviationweather.gov/api/data/metar?' + urllib.parse.urlencode({'ids': ','.join(IDS), 'format': 'json', 'hours': str(DAYS * 24)}))
+# 1) الرصد: قراءات المطارات (على رأس الساعة ±15 د) — أرشيف جامعة آيوا (IEM) للتاريخ، وaviationweather احتياط
 obs, info = {}, {}
-for m in met if isinstance(met, list) else []:
-    t, s = m.get('temp'), m.get('icaoId')
-    ts = m.get('obsTime')
-    if t is None or s is None or ts is None: continue
-    d = dt.datetime.fromtimestamp(ts, dt.timezone.utc)
+def add(s, d, t, la, lo, el):
     hr = (d + dt.timedelta(minutes=30)).replace(minute=0, second=0, microsecond=0)
-    if abs((d - hr).total_seconds()) > 15 * 60: continue
+    if abs((d - hr).total_seconds()) > 15 * 60: return
     obs.setdefault(s, {})[hr.strftime('%Y-%m-%dT%H:00')] = float(t)
-    info[s] = (m.get('lat'), m.get('lon'), m.get('elev'), m.get('name') or s)
+    info[s] = (la, lo, el, s)
+e0 = dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=1); s0 = e0 - dt.timedelta(days=DAYS + 1)
+iem = [('station', x) for x in IDS] + [('data', 'tmpc'), ('tz', 'Etc/UTC'), ('format', 'onlycomma'), ('latlon', 'yes'), ('elev', 'yes'), ('missing', 'M'), ('direct', 'no'),
+       ('year1', s0.year), ('month1', s0.month), ('day1', s0.day), ('year2', e0.year), ('month2', e0.month), ('day2', e0.day), ('report_type', '3'), ('report_type', '4')]
+try:
+    for k in range(4):
+        try:
+            raw = urllib.request.urlopen(urllib.request.Request('https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?' + urllib.parse.urlencode(iem), headers={'User-Agent': 'dalil-verify/1'}), timeout=120).read().decode(); break
+        except Exception as e:
+            print('iem retry', k, str(e)[:120], file=sys.stderr); time.sleep(15)
+    rows = raw.strip().splitlines(); hd = rows[0].split(',')
+    ix = {c: hd.index(c) for c in ('station', 'valid', 'lon', 'lat', 'elevation', 'tmpc')}
+    for r in rows[1:]:
+        c = r.split(',')
+        if c[ix['tmpc']] in ('M', ''): continue
+        d = dt.datetime.strptime(c[ix['valid']], '%Y-%m-%d %H:%M').replace(tzinfo=dt.timezone.utc)
+        add(c[ix['station']], d, c[ix['tmpc']], float(c[ix['lat']]), float(c[ix['lon']]), float(c[ix['elevation']]))
+    print('IEM:', len(rows) - 1, 'سطر ·', {s: len(v) for s, v in obs.items()}, file=sys.stderr)
+except Exception as e:
+    print('IEM فشل:', str(e)[:200], file=sys.stderr)
+if sum(len(v) for v in obs.values()) < 200:
+    met = get('https://aviationweather.gov/api/data/metar?' + urllib.parse.urlencode({'ids': ','.join(IDS), 'format': 'json', 'hours': str(DAYS * 24)}))
+    print('aviationweather:', len(met) if isinstance(met, list) else type(met).__name__, file=sys.stderr)
+    for m in met if isinstance(met, list) else []:
+        if m.get('temp') is None or m.get('icaoId') is None or m.get('obsTime') is None: continue
+        add(m['icaoId'], dt.datetime.fromtimestamp(m['obsTime'], dt.timezone.utc), m['temp'], m.get('lat'), m.get('lon'), m.get('elev'))
 st = [s for s in IDS if s in info and len(obs.get(s, {})) >= 24]
-if not st: raise SystemExit('ما فيه رصد كافي')
+if not st: raise SystemExit('ما فيه رصد كافي: ' + str({s: len(v) for s, v in obs.items()}))
 
 # 2) النماذج لنفس الساعات (أرشيف التوقعات) — بارتفاع المحطة نفسه عشان المقارنة عادلة
 end = dt.datetime.now(dt.timezone.utc).date(); start = end - dt.timedelta(days=DAYS)

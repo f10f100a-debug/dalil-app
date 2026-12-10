@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: tools/wx }
-      - run: python3 tools/wx/verify_temp.py ${{ inputs.days || '7' }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: set -o pipefail; python3 tools/wx/verify_temp.py ${{ inputs.days || '7' }} | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Push to wx-diag
         run: |
           mv verify_temp.txt /tmp/verify_temp.txt
