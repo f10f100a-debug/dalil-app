@@ -1,6 +1,8 @@
 # طبقة الربيع الدقيقة: وين اخضرّت الأرض بعد المطر (تصنيف ~20 م + صورة القمر ~10 م حول الفياض)
 # مرتين بالأسبوع (الثلاثاء والسبت) — أجزاء 2°×2° مع بعض، وبعدها دمج ورفع لفرع spring-data (بدون تاريخ عشان المستودع ما يكبر)
 name: Spring layer
+# 11 ديسمبر: تشغيل التجربة باسم مختلف — عشان حارس «تشغيل قريب» ما يوقف المسح المجدول حق الكل بسببه
+run-name: ${{ inputs.target == 'spring-lab' && 'Spring layer (lab)' || 'Spring layer' }}
 on:
   schedule: [{ cron: "23 19 * * 1,5" }]   # 24 نوفمبر: 10:23 مساء الاثنين والجمعة بتوقيت الرياض (كان 4 الفجر — GitHub يتأخر لين 10 ساعات)
   workflow_dispatch:
@@ -10,6 +12,7 @@ on:
       from_run: { description: "دمج بس من أجزاء تشغيل سابق (رقمه) بدون مسح جديد", type: string, default: "" }
       wetfix: { description: "تجاهل آخر صورة لو أقل خضرة بوضوح من اللي قبلها (مبلولة/غبار) — مفعّل افتراضيًا من 7 ديسمبر، 0 = إيقاف", type: string, default: "" }
       target: { description: "الفرع (spring-data = الكل، spring-lab = تجربة على جوال أبو مالك)", type: string, default: "spring-data" }
+      shift: { description: "11 ديسمبر (تجربة النفود): 1 = نطرح الزيادة العامة بالمنطقة (رمل النفود يخضرّ كله شوي بعد المطر) — فاضي = الافتراضي (الغرب والجنوب بس)", type: string, default: "" }
 permissions: { contents: write, actions: write, issues: write }
 jobs:
   plan:
@@ -23,8 +26,8 @@ jobs:
         run: |
           # 24 نوفمبر (أبو مالك: «سوه»): GitHub يأخر المواعيد ساعات — لو فيه تشغيل ناجح أو شغال خلال آخر 20 ساعة، المتأخر يوقف بدل ما يكرر نفس الشغل
           since=$(date -u -d "-20 hours" +%FT%TZ)
-          n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow spring-layer.yml -L 10 --json databaseId,createdAt,status,conclusion \
-            --jq "[.[] | select(.databaseId != ${{ github.run_id }} and .createdAt > \"$since\" and (.status != \"completed\" or .conclusion == \"success\"))] | length")
+          n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow spring-layer.yml -L 10 --json databaseId,createdAt,status,conclusion,displayTitle \
+            --jq "[.[] | select(.databaseId != ${{ github.run_id }} and .displayTitle != \"Spring layer (lab)\" and .createdAt > \"$since\" and (.status != \"completed\" or .conclusion == \"success\"))] | length")
           echo "recent runs: $n"; if [ "$n" -gt 0 ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; echo "::notice::تشغيل قريب موجود — هذا المتأخر وقف"; fi
       - uses: actions/checkout@v4
         if: steps.g.outputs.skip != '1'
@@ -44,7 +47,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install --quiet rasterio numpy pillow
-      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ inputs.wetfix != '0' && '1' || '' }}" }
+      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ inputs.wetfix != '0' && '1' || '' }}", SPRING_SHIFT: "${{ inputs.shift }}" }
         run: |
           python3 tools/fayd/springlayer.py
           python3 -c "import json;json.dump({'bbox':[float(x) for x in '${{ matrix.bbox }}'.split(',')]},open('out/part.json','w'))"
