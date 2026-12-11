@@ -5975,6 +5975,13 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     // دليل البلدات لازم يكون محمّل (أسماء الفياض تتحمّل قبله — ما تكفي)
     if(!bundledCatalog){ try{ ensureBundledCatalog().then(()=>{ if(bundledCatalog){ wxLocK = ''; wxLocShow(); } }); }catch(e){} return null; }
     const ci = catalog.cats.indexOf('معلم رئيسي'); if(ci < 0) return null;
+    // 11 ديسمبر (الفجر طلع «اللويمي» وهو في بقعاء): البلدة الكبيرة أولى — حجمها = كم اسم حولها يبدأ باسمها (بقعاء، بقعاء الشرقية…)
+    try{const pool=catalog.p.filter(x=>x[4] === ci && Math.abs(x[1]-lat) < 0.12 && Math.abs(x[2]-lng) < 0.12);
+      let tb=null, ts=1e9;
+      for(const x of pool){const d = Math.hypot((x[1]-lat)*111.3, (x[2]-lng)*111.3*cl); if(d > 8) continue;
+        const n = pool.filter(y=>y[0] === x[0] || y[0].startsWith(x[0] + ' ')).length; if(n < 3) continue;   // بلدة = 3 أسماء أو أكثر
+        const sc = d / (1 + 0.5*n); if(sc < ts){ ts = sc; tb = x[0]; }}
+      if(tb){ wxLocK = k; wxLocN = {n:tb}; return wxLocN; }}catch(e){}
     let best = null, bd = 1e9, by = 0, bx = 0;
     const cand = catalog.p.filter(x=>x[4] === ci).map(x=>[x[0], x[1], x[2]]).concat(WX_CITIES.map(c=>[c[0], c[1], c[2]]));
     for(const x of cand){ const dy = (lat-x[1])*111.3, dx = (lng-x[2])*111.3*cl; if(Math.abs(dy) > 60 || Math.abs(dx) > 60) continue; const d = Math.hypot(dx, dy); if(d < bd){ bd = d; best = x[0]; by = dy; bx = dx; } }
