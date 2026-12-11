@@ -769,7 +769,7 @@ function brSnap(E,p,flt){const cl=Math.cos(p.lat*Math.PI/180);let best={d:Infini
 const brSpeed=k=>(k===1?25:k===2?40:k===3?20:80)/3.6;let brShort=false,brMode='fast',brKeep=false,brAll=null,brECache=null;   // fast · paved (الإسفلت أولًا) · short (أقصر)
    // 28 نوفمبر (أبو مالك): الرئيسي 80، الطرق الصغيرة بين المزارع 40، الدرب 25 (رمل وطعوس)
 const brCost=k=>brMode==='short'?1:brMode==='paved'&&k===1?brSpeed(1)/8:brSpeed(k);   // «الإسفلت أولًا»: الكيلو الترابي = 8 كيلو   // «أقصر طريق»: بالمسافة بس (دروب أكثر)
-async function barRouteCompute(){
+async function barRouteCompute(MODE){MODE=MODE||brMode;const brCost=k=>MODE==='short'?1:MODE==='paved'&&k===1?brSpeed(1)/8:brSpeed(k);   // نسخة محلية: الحساب بالخلفية ما يغيّر brMode العام
   if(!gps||!targetPoint)return{err:'ننتظر موقعك…'};
   const straight=distanceMeters(gps,targetPoint);if(straight>300e3)return{err:'مسار البر للرحلات لين 300 كم — المكان يبعد '+fmtDistance(straight)};
   brIndex=brIndex||await brGet('index.json');if(!brIndex)return{err:navigator.onLine?'تعذّر تحميل الدروب — حاول بعد شوي':'الدروب ما انحفظت بجوالك لهذي المنطقة — افتحها مرة وعندك نت'};
@@ -785,7 +785,7 @@ async function barRouteCompute(){
   const adj=new Map(),add=(n,ei)=>{let l=adj.get(n);if(!l)adj.set(n,l=[]);l.push(ei)};E.forEach((e,i)=>{add(e.a,i);add(e.b,i)});
   // 28 نوفمبر (أبو مالك: «طلبت الإسفلت وجابني بالبداية مع غير معبد»): شوارع الحواري مو بالملفات، فأقرب طريق لبيتك ممكن يكون درب —
   // نجرب نقطتين للبداية والنهاية: أقرب طريق من أي نوع، وأقرب طريق مسفلت (لين 2 كم)، والمشي بالحارة له وقت (20 كم/س)
-  const offC=m=>brMode==='short'?m:m/(20/3.6),paved=e=>e.k!==1;
+  const offC=m=>MODE==='short'?m:m/(20/3.6),paved=e=>e.k!==1;
   const drv=(()=>{try{return isDriving()&&gpsCourse!=null&&S&&S.off<=60}catch(e){return false}})();   // تسوق على طريق: نبدأ منه نفسه، ما نقطع البر لطريق ثاني
   const SN=[S],Sp=brSnap(E,gps,paved);if(!drv&&Sp&&Sp.ei!==S.ei&&Sp.off<=Math.max(2000,S.off+1500))SN.push(Sp);
   const TN=[T],Tp=brSnap(E,targetPoint,paved);if(Tp&&Tp.ei!==T.ei&&Tp.off<=Math.max(2000,T.off+1500))TN.push(Tp);
@@ -801,7 +801,7 @@ async function barRouteCompute(){
   while(H.size){const[c,n]=H.pop();if(found&&c>found.c)break;if(done.has(n))continue;done.add(n);if(goal.has(n))for(const g0 of goal.get(n)){const e0=E[g0.T.ei],other=g0.sd==='a'?g0.T.fa:g0.T.fb,tot=c+other/brCost(e0.k)+offC(g0.T.off);if(!found||tot<found.c)found={n,c:tot,T:g0.T,sd:g0.sd}}
     const vin=prev.get(n),L=adj.get(n)||[],inB=vin&&vin.ei!=null&&L.length>2?brBear(E[vin.ei],n,false):null;
     const st=drv&&vin&&vin.start&&(vin.start==='a'?vin.snap.fa:vin.snap.fb)<30;
-    for(const ei of L){const e=E[ei],m=e.a===n?e.b:e.a;let pen=0;if(st&&ei===vin.snap.ei)continue;if(st&&Math.abs(((brBear(e,n,true)-gpsCourse)%360+540)%360-180)>120)pen+=180;if(inB!=null&&brMode!=='short'&&ei!==vin.ei){const d=Math.abs(((brBear(e,n,true)-inB)%360+540)%360-180);if(d>45)pen=30}seed(m,c+e.len/brCost(e.k)+pen,{ei,from:n})}}
+    for(const ei of L){const e=E[ei],m=e.a===n?e.b:e.a;let pen=0;if(st&&ei===vin.snap.ei)continue;if(st&&Math.abs(((brBear(e,n,true)-gpsCourse)%360+540)%360-180)>120)pen+=180;if(inB!=null&&MODE!=='short'&&ei!==vin.ei){const d=Math.abs(((brBear(e,n,true)-inB)%360+540)%360-180);if(d>45)pen=30}seed(m,c+e.len/brCost(e.k)+pen,{ei,from:n})}}
   // ما فيه درب يوصل الهدف: أقرب نقطة وصلنا لها على الدروب
   let endNode=found&&found.n,tailFrom=null;
   if(!found){let bd=Infinity;for(const n of done){const p=brNode(E,adj,n);if(!p)continue;const d=distanceMeters(p,targetPoint);if(d<bd){bd=d;endNode=n}}
@@ -930,7 +930,11 @@ function brAck(){try{if(localStorage.getItem('dalil_br_ack')==='1')return Promis
     d.querySelector('#brAckOk').onclick=()=>{try{localStorage.setItem('dalil_br_ack','1')}catch(e){}d.remove();ok(true)};
     d.querySelector('#brAckNo').onclick=()=>{d.remove();ok(false)}})}
 async function barRouteToggle(){try{delete $('#brInfo').dataset.err}catch(e){}if(barRoute){barRoute=null;brAll=null;barRouteShow();render();return}if(brBusy)return;if(!await brAck())return;brBusy=true;const b=$('#brNav');b.textContent='جارٍ حساب المسار…';
-  try{const keep=brMode,all={};let r=null;for(const m of ['fast','paved','short']){brMode=m;const x=await barRouteCompute();if(x.err){r=x;break}brCum(x);all[m]=x}brMode=keep;if(!r){brAll=all;r=all[brMode];brWadiRain(all)}if(r.err){status.textContent=r.err;const el=$('#brInfo');el.innerHTML='🛣️ '+r.err;el.hidden=false;el.dataset.err='1';b.textContent='🛣️ مسار البر (الطرق والدروب)'}else{barRoute=r;barRouteShow();status.textContent='مسار البر جاهز';if(!brKeep)navCard.classList.add('mini');brKeep=false;try{navCloseGlyph()}catch(e){}syncNavCardSpace();if(view!=='follow'&&view!=='heading')try{fitNavigation()}catch(e){}render()}}
+  // 11 ديسمبر (أبو مالك: «تأخر باستبدال الخط»): نرسم الخيار المختار أول ونعرضه على طول، والخيارين الباقين بعده بالخلفية
+  try{const keep=brMode,all={};let r=null;const x0=await barRouteCompute(keep);if(x0.err)r=x0;else{brCum(x0);all[keep]=x0;r=x0;brAll={[keep]:x0}}
+    if(!r.err){barRoute=r;barRouteShow();render();
+      (async()=>{try{for(const m of ['fast','paved','short']){if(m===keep)continue;const x=await barRouteCompute(m);if(!x.err){brCum(x);all[m]=x}}}catch(e){}if(barRoute===r){brAll=all;try{brWadiRain(all)}catch(e){}try{barRouteShow();brMiniSet()}catch(e){}render()}})()}
+    if(r.err){status.textContent=r.err;const el=$('#brInfo');el.innerHTML='🛣️ '+r.err;el.hidden=false;el.dataset.err='1';b.textContent='🛣️ مسار البر (الطرق والدروب)'}else{barRoute=r;barRouteShow();status.textContent='مسار البر جاهز';if(!brKeep)navCard.classList.add('mini');brKeep=false;try{navCloseGlyph()}catch(e){}syncNavCardSpace();if(view!=='follow'&&view!=='heading')try{fitNavigation()}catch(e){}render()}}
   catch(e){console.log('barroute',e);status.textContent='تعذّر حساب المسار'}brBusy=false}
 function barRouteSvg(){if(!barRoute||!targetPoint)return'';const S=p=>{const w=world(p.lat,p.lng);return(w[0]+innerWidth/2-cx).toFixed(1)+','+(w[1]+innerHeight/2-cy).toFixed(1)};const r=barRoute;
   // 6 ديسمبر (أبو مالك: «لا يمسح الخط الخلفي بعد الانتهاء منه»): وقت التوجيه الخط يبدأ من مكانك على المسار — اللي قطعته يختفي (لو طلعت عنه >150 م يبقى كامل)
