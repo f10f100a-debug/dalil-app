@@ -5941,7 +5941,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       const c = data.current || {}, h = data.hourly || {}, d = data.daily || {};
       // غيوم عالية خفيفة بس (منخفضة ومتوسطة < 20%) = مشمس/صافٍ — من الأرض ما تنشاف
       const thin = (code, lo, mi)=> (code===1 || code===2 || code===3) && Number.isFinite(Number(lo)) && Number.isFinite(Number(mi)) && Number(lo) < 20 && Number(mi) < 20;
-      if(thin(Number(c.weather_code), c.cloud_cover_low, c.cloud_cover_mid)) c.weather_code = 0;
+      if(thin(Number(c.weather_code), c.cloud_cover_low, c.cloud_cover_mid)){ if(Number(c.weather_code) >= 2) c.__thin = 1; c.weather_code = 0; }
       (h.weather_code||[]).forEach((wc,i)=>{ if(thin(Number(wc), (h.cloud_cover_low||[])[i], (h.cloud_cover_mid||[])[i])) h.weather_code[i] = 0; });
       const ob = bundle && bundle.obs;
       if(!ob || !Number.isFinite(ob.bias) || Math.abs(ob.bias) < 0.5 || (Date.now() - ob.ts)/3600000 > 3) return Object.assign({}, bundle, {data});
@@ -6001,7 +6001,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const data = bundle.data || {}, current = data.current || {}, daily = data.daily || {}, hourly = data.hourly || {};
     const code = Number(current.weather_code);
     const temp = Number(current.temperature_2m), obsD = bundle.obsD || 0;
-    const desc = weatherDescription(code);
+    const desc = current.__thin ? 'صحو مع سحب خفيفة' : weatherDescription(code);   // 11 ديسمبر: غيوم عالية رقيقة بس — مو «غائم» ولا «صحو» كامل
     document.getElementById('wxIcon').innerHTML = ico(WEATHER_ICON_BY_CODE(code));
     setText('wxTemp', Number.isFinite(temp) ? iso(Math.round(temp) + '°') : iso('--°'));
     setText('wxDesc', desc[1]);
