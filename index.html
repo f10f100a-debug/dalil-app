@@ -6114,7 +6114,9 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(!response.ok) throw Object.assign(new Error('weather '+response.status), {svc:true});
       const bundle = {data:await response.json(), dust, at:Date.now(), lat:state.pos.lat, lng:state.pos.lng};
       // 11 ديسمبر (تجربة dalil_lab_wxifs): الحرارة من النموذج الأدق 9 كم — يمسك برودة ليل البر (بقعاء: 6.9° مقابل 7° المقاس، والحالي 8.9°). الباقي (مطر/رياح/غيوم) زي ما هو
-      if(localStorage.getItem('dalil_lab_wxifs')==='1'){
+      // المدن الكبيرة: مقارنة 20 مطار (7 أيام) طلّعت الحالي أدق شوي (0.83° مقابل 0.88°) والأدق أبرد فيها — فنخليه للبر والبلدات الصغيرة بس
+      let inCity=false;try{const cl=Math.cos(state.pos.lat*Math.PI/180);inCity=WX_CITIES.some(([n,a,b,r])=>Math.hypot((a-state.pos.lat)*111.3,(b-state.pos.lng)*111.3*cl)<=r)}catch(e){}
+      if(localStorage.getItem('dalil_lab_wxifs')==='1' && !inCity){
         try{
           const q2 = new URLSearchParams({latitude:state.pos.lat, longitude:state.pos.lng, models:'ecmwf_ifs', current:'temperature_2m,apparent_temperature', hourly:'temperature_2m', daily:'temperature_2m_max,temperature_2m_min', timezone:'auto', forecast_days:'4'});
           const ctl = new AbortController(), tt = setTimeout(()=>ctl.abort(), 5000);
