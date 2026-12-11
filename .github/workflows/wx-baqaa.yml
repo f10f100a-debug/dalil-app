@@ -1,0 +1,22 @@
+# أداة داخلية: مقارنة نماذج الحرارة الليلية في بقعاء — الناتج baqaa_models.txt في فرع wx-diag
+name: Wx Baqaa models
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/wx/baqaa_models.py, .github/workflows/wx-baqaa.yml]
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools/wx }
+      - run: set -o pipefail; python3 tools/wx/baqaa_models.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Push to wx-diag
+        run: |
+          mv baqaa_models.txt /tmp/baqaa_models.txt
+          git config user.name dalil-bot && git config user.email bot@users.noreply.github.com
+          git fetch -q origin wx-diag && git checkout -q wx-diag || git checkout -q --orphan wx-diag
+          cp /tmp/baqaa_models.txt baqaa_models.txt && git add baqaa_models.txt && git commit -qm "baqaa models $(date -u +%F)" && git push -q origin wx-diag
