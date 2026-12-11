@@ -2466,7 +2466,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(++taps < 5) return; taps = 0;
       let box = document.getElementById('labBox'); if(box){ box.remove(); return; }
       box = document.createElement('div'); box.id = 'labBox'; box.style.cssText = 'margin-top:10px;text-align:right;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;line-height:1.9';
-      const LABS = [['dalil_lab_nosat', '🔒 إخفاء زر «صورة القمر» من الخريطة والأماكن'], ['dalil_lab_cmpkeep', '🧭 «بالبوصلة» من الخريطة بدون ما يضيع مسار البر المرسوم'], ['dalil_lab_eta', '⏱️ وقت الوصول بمسار البر: يحسب كل جزء باقي حسب نوع طريقه (بدل سرعتك الحين لكل المسافة) — ما يتقلب 22 د ثم 52 د'], ['dalil_lab_sprweak', '🌱 الربيع مع النت الضعيف: يعرض آخر نسخة محفوظة بعد ثانيتين بدل الانتظار + سطر يوضح «من المحفوظ» أو «النت ضعيف»'], ['dalil_lab_brdbg', '🔧 تشخيص مسار البر: سطر فني تحت البطاقة وقت التوجيه (للفحص فقط)'], ['dalil_lab_wxobs', '🌡️ الأجواء أدق: حرارة مصححة بالرصد، «صحو» بدل الغيم الخفيف، واسم مكانك فوق الحرارة'], ['dalil_br_wrtest', '🌧️ تجربة تنبيه الوادي: يفترض نزل مطر 10 مم على كل وادي يقطعه مسار البر (للتجربة فقط — طفّها بعدها)'], ['dalil_lab_grow', '⭐ تقييمات أكثر: بطاقة تقييم بالأندرويد + «حمّل التطبيق» لمستخدمي المتصفح بعد لحظة نجاح (بالتجربة تطلع من أول مرة)'], ['dalil_lab_glite', '🗺️ الخريطة المبسطة (بدون WebGL) — للتجربة: تظهر بدل الخريطة الكاملة لجوالات «نمط المنع»'], ['dalil_lab_satgap', '🛰️ «صورة القمر» بالربيع: خلفية رملية مكان القطع اللي ما لها صورة (بدل الأسود بالليلي)'], ['dalil_lab_gshort', '🔗 لصق رابط قوقل ماب المختصر (maps.app.goo.gl) + «اعرضه على الخريطة»'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
+      const LABS = [['dalil_lab_cmpkeep', '🧭 «بالبوصلة» من الخريطة بدون ما يضيع مسار البر المرسوم'], ['dalil_lab_eta', '⏱️ وقت الوصول بمسار البر: يحسب كل جزء باقي حسب نوع طريقه (بدل سرعتك الحين لكل المسافة) — ما يتقلب 22 د ثم 52 د'], ['dalil_lab_sprweak', '🌱 الربيع مع النت الضعيف: يعرض آخر نسخة محفوظة بعد ثانيتين بدل الانتظار + سطر يوضح «من المحفوظ» أو «النت ضعيف»'], ['dalil_lab_brdbg', '🔧 تشخيص مسار البر: سطر فني تحت البطاقة وقت التوجيه (للفحص فقط)'], ['dalil_lab_wxobs', '🌡️ الأجواء أدق: حرارة مصححة بالرصد، «صحو» بدل الغيم الخفيف، واسم مكانك فوق الحرارة'], ['dalil_br_wrtest', '🌧️ تجربة تنبيه الوادي: يفترض نزل مطر 10 مم على كل وادي يقطعه مسار البر (للتجربة فقط — طفّها بعدها)'], ['dalil_lab_grow', '⭐ تقييمات أكثر: بطاقة تقييم بالأندرويد + «حمّل التطبيق» لمستخدمي المتصفح بعد لحظة نجاح (بالتجربة تطلع من أول مرة)'], ['dalil_lab_glite', '🗺️ الخريطة المبسطة (بدون WebGL) — للتجربة: تظهر بدل الخريطة الكاملة لجوالات «نمط المنع»'], ['dalil_lab_satgap', '🛰️ «صورة القمر» بالربيع: خلفية رملية مكان القطع اللي ما لها صورة (بدل الأسود بالليلي)'], ['dalil_lab_gshort', '🔗 لصق رابط قوقل ماب المختصر (maps.app.goo.gl) + «اعرضه على الخريطة»'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
       const get = k=>{ try{ if(k === 'dalil_lab_icons') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_font') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_home'){ const v = localStorage.getItem(k); return v === '1' || (v !== '0' && Date.now() >= Date.parse('2026-11-17T17:30:00+03:00')); } return ['dalil_lab_layout', 'dalil_lab_week', 'dalil_lab_nc', 'dalil_lab_camp', 'dalil_lab_where', 'dalil_lab_coords', 'dalil_lab_style', 'dalil_lab_poi', 'dalil_lab_ruler', 'dalil_lab_rainbar', 'dalil_lab_fastgps', 'dalil_lab_pttwait', 'dalil_lab_wkheavy', 'dalil_lab_xclr', 'dalil_lab_xbig', 'dalil_lab_sprdb', 'dalil_lab_rlfit', 'dalil_lab_pinsave', 'dalil_lab_fylbl', 'dalil_lab_fydens', 'dalil_lab_plink', 'dalil_lab_shrfab', 'dalil_lab_trkshort', 'dalil_lab_mapfollow', 'dalil_lab_fynew', 'dalil_lab_fyshelf', 'dalil_lab_spring', 'dalil_lab_fydot', 'dalil_lab_r2', 'dalil_lab_sproff', 'dalil_lab_nogl', 'dalil_lab_sprunder', 'dalil_lab_wk2', 'dalil_lab_fastboot', 'dalil_lab_fyfix', 'dalil_lab_blobs', 'dalil_lab_early2', 'dalil_lab_barrback', 'dalil_lab_trim', 'dalil_lab_names5', 'dalil_lab_bigarrow', 'dalil_lab_tour', 'dalil_lab_pushctx'].includes(k) ? localStorage.getItem(k) !== '0' : k === 'dalil_lab_mapfull' && /iPhone|iPad|iPod|DalilApp\/|Android/i.test(navigator.userAgent || '') ? localStorage.getItem(k) !== '0' : localStorage.getItem(k) === '1'; }catch(e){ return false; } };
@@ -5445,7 +5445,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     document.getElementById('placeSheetRename').hidden = isCar || isCatalog;
     document.getElementById('placeSheetSave').hidden = !isCatalog;
     document.getElementById('placeSheetSpring').hidden = !place.spring;
-    document.getElementById('placeSheetSat').hidden = !(String(id).startsWith('fy:') || place.spring) || localStorage.getItem('dalil_lab_nosat') === '1';
+    document.getElementById('placeSheetSat').hidden = true;
     // 23 نوفمبر (تجربة dalil_lab_sprmap): الربيع داخل دليل بدل موقع كوبرنيكس — وكوبرنيكس يبقى سطر ثاني «صورة أحدث»
     { const on = sprMapOn() && (String(id).startsWith('fy:') || !!place.spring); document.getElementById('placeSheetSprMap').hidden = !on;
       const sb = document.getElementById('placeSheetSat'); sb.querySelector('b').textContent = on ? '🛰️ صورة أحدث من القمر' : '🛰️ صورة القمر الصناعي اليوم';
@@ -5551,15 +5551,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     if(place) window.open('https://www.google.com/maps/dir/?api=1&destination=' + place.lat.toFixed(6) + ',' + place.lng.toFixed(6), '_blank', 'noopener');
   });
   // الخضرة في صور Sentinel-2 الأصلية (نفس القمر اللي نحسب منه الفياض) — عشان المستخدم يتأكد بعينه
-  document.getElementById('placeSheetSat').addEventListener('click', ()=>{
-    const place = findPlace(sheetPlaceId);
-    closePlaceSheet();
-    if(!place) return;
-    const d = new Date(), from = new Date(Date.now() - 10 * 86400e3), day = x=>x.toISOString().slice(0, 10);
-    const q = new URLSearchParams({zoom:'14', lat:place.lat.toFixed(5), lng:place.lng.toFixed(5), themeId:'DEFAULT-THEME', datasetId:'S2_L2A_CDAS',
-      fromTime:day(from) + 'T00:00:00.000Z', toTime:day(d) + 'T23:59:59.999Z', layerId:'3_NDVI', cloudCoverage:'30', dateMode:'MOSAIC'});
-    window.open('https://browser.dataspace.copernicus.eu/?' + q.toString(), '_blank', 'noopener');
-  });
+
   document.getElementById('placeSheetSprMap').addEventListener('click', ()=>{
     const place = findPlace(sheetPlaceId);
     closePlaceSheet();
@@ -6161,16 +6153,6 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   const radarOverlay=document.getElementById('radarOverlay');
 
   const saudiDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  // Copernicus Browser (Sentinel-2، دقة 10 م): على المكان المطلوب، بآخر 10 أيام (القمر يمر كل ~5 أيام فيوم واحد يكون فارغًا غالبًا)
-  const COPERNICUS_BASE='https://browser.dataspace.copernicus.eu/?zoom=9&lat=27.22692&lng=42.20947&themeId=DEFAULT-THEME&visualizationUrl=U2FsdGVkX19TiG5eG64kYMnGAj42aKwt2MeMSyIJBan5agBqFyQlXmaUaFwQyTBLe6iKNuDKAe5u8kVFV%2FrBHm1sS2TTEZ%2FsxASH1UoL8Tf9mC6aYcuPR3yZdiyI0OYQ&datasetId=S2_L2A_CDAS&fromTime=2026-09-19T00%3A00%3A00.000Z&toTime=2026-09-19T23%3A59%3A59.999Z&layerId=2_FALSE_COLOR&demSource3D=%22MAPZEN%22&cloudCoverage=30&dateMode=SINGLE';
-  window.copernicusUrl=(lat,lng,zoom,layer)=>{
-    const u=new URL(COPERNICUS_BASE),from=new Date(Date.now()-10*864e5);
-    const d=x=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(x);
-    u.searchParams.set('lat',lat.toFixed(5));u.searchParams.set('lng',lng.toFixed(5));u.searchParams.set('zoom',String(zoom||11));
-    u.searchParams.set('layerId',layer||'3_NDVI');u.searchParams.set('dateMode','MOSAIC');u.searchParams.set('cloudCoverage','30');
-    u.searchParams.set('fromTime',d(from)+'T00:00:00.000Z');u.searchParams.set('toTime',saudiDate+'T23:59:59.999Z');
-    return u.toString();
-  };
 
   document.getElementById('allRadarToolsBtn').addEventListener('click',()=>radarOverlay.classList.add('show'));
   document.getElementById('closeRadarBtn').addEventListener('click',()=>radarOverlay.classList.remove('show'));
