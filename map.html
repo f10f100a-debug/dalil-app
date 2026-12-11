@@ -2351,8 +2351,17 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     if(gl.getLayer('fy-lbl-o')){gl.setLayerZoomRange('fy-lbl-o',11.5,24);ok++}   // قريب: الباقي
     // نفس الفيضة كانت تنكتب مرتين بلونين (أزرق من أسماء الخريطة الأساسية + أخضر/بني من أسمائنا): نخفي اسمها من طبقات الخريطة الأساسية
     let dd=false;try{const src=gl.getSource('fy-lbl'),d=src&&src.serialize&&src.serialize().data;const fs=d&&d.features;
-      if(fs&&fs.length){const N=new Set();fs.forEach(f=>{const n=String(f.properties.n||'').trim();if(!n)return;N.add(n);N.add(n.replace(/ة(?=\s|$)/g,'ه'));N.add(n.replace(/ه(?=\s|$)/g,'ة'))});
-        const L=['literal',[...N]];
+      const isrc=gl.getSource('imp-names'),idt=isrc&&isrc.serialize&&isrc.serialize().data,ifs=(idt&&idt.features)||[];
+      if(fs&&fs.length&&(ifs.length||n>60)){
+        // توحيد الكتابة: الهمزات والتشكيل وة/ه وى/ي — «فيضة إبن سويلم» = «فيضة ابن سويلم»
+        const nz=x=>String(x||'').trim().replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ة(?=\s|$)/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');
+        const ours=new Set(fs.map(f=>nz(f.properties.n))),G=new Map(),key=(a,b)=>Math.round(a*10)+','+Math.round(b*10);
+        fs.forEach(f=>{const[x,y]=f.geometry.coordinates,k=key(y,x);(G.get(k)||G.set(k,[]).get(k)).push([y,x])});
+        const nearKm=(y,x)=>{let b=99;const cl=Math.cos(y*Math.PI/180);for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)for(const q of(G.get(Math.round(y*10+a)+','+Math.round(x*10+c))||[]))b=Math.min(b,Math.hypot((q[0]-y)*111.3,(q[1]-x)*111.3*cl));return b};
+        const H=new Set();fs.forEach(f=>{const n=String(f.properties.n||'').trim();if(n){H.add(n);H.add(n.replace(/ة(?=\s|$)/g,'ه'));H.add(n.replace(/ه(?=\s|$)/g,'ة'))}});
+        // من أسماء الخريطة الأساسية: نفس الاسم بعد التوحيد، أو فيضة/روضة على بعد 1.5 كم من فيضة عندنا = نفس المكان
+        ifs.forEach(f=>{const n=f.properties.n;if(!n)return;const[x,y]=f.geometry.coordinates;if(ours.has(nz(n))||(/^(فيضة|فيضه|فياض|فياضة|روضة|روضه|رياض)/.test(n)&&nearKm(y,x)<=1.5))H.add(n)});
+        const L=['literal',[...H]];
         [['imp-names','n'],['dalil-label','name'],['nature','name']].forEach(([id,k])=>{if(!gl.getLayer(id)||FYDD.has(id))return;const f0=gl.getFilter(id),nf=['!',['in',['coalesce',['get',k],''],L]];gl.setFilter(id,f0?['all',f0,nf]:nf);FYDD.add(id)});dd=FYDD.has('imp-names')||n>60}}catch(e){dd=true}
     if(ok===3&&dd){clearInterval(iv);try{render()}catch(e){}}}catch(e){clearInterval(iv)}},1000)})();
 // 20 نوفمبر (تجربة dalil_lab_fynew): «خضرة جديدة» خارج الفياض أوضح — حلقة أعرض وتعبئة أغمق، وكلمة «خضرة جديدة» على البقع الكبيرة (40 هكتار+)
