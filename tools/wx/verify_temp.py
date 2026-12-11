@@ -10,6 +10,7 @@ DAYS = int(sys.argv[1]) if len(sys.argv) > 1 else 7
 IDS = ['OEHL', 'OEGS', 'OERF', 'OEAR', 'OESK', 'OEGT', 'OETR', 'OETB', 'OEPA', 'OEKK', 'OERK', 'OEDW', 'OEMA', 'OEAO', 'OEWJ',
        'OEAH', 'OEDF', 'OEWD', 'OEBH', 'OENG', 'OEKM', 'OESH', 'OEYN', 'OEUL']
 MODELS = ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless']
+EXTRA = ['ecmwf_ifs']   # 11 ديسمبر: الأوروبي الدقيق 9 كم — أمسك برودة الليل في بقعاء (مقارنة مع قراءات أبو مالك)
 
 def get(url, tries=5):
     for k in range(tries):
@@ -62,11 +63,11 @@ q = {'latitude': ','.join(str(info[s][0]) for s in st), 'longitude': ','.join(st
      'hourly': 'temperature_2m,cloud_cover_low,cloud_cover_mid,wind_speed_10m', 'timezone': 'GMT',
      'start_date': start.isoformat(), 'end_date': end.isoformat()}
 base = get('https://historical-forecast-api.open-meteo.com/v1/forecast?' + urllib.parse.urlencode(q))
-ens = get('https://historical-forecast-api.open-meteo.com/v1/forecast?' + urllib.parse.urlencode(dict(q, hourly='temperature_2m,cloud_cover_low,cloud_cover_mid', models=','.join(MODELS))))
+ens = get('https://historical-forecast-api.open-meteo.com/v1/forecast?' + urllib.parse.urlencode(dict(q, hourly='temperature_2m,cloud_cover_low,cloud_cover_mid', models=','.join(MODELS + EXTRA))))
 base = base if isinstance(base, list) else [base]; ens = ens if isinstance(ens, list) else [ens]
 
 # 3) الأخطاء
-KEYS = ['التطبيق الحالي'] + [m.split('_')[0].upper() for m in MODELS] + ['الوسيط (التجربة)']
+KEYS = ['التطبيق الحالي'] + [m.split('_')[0].upper() for m in MODELS] + ['الوسيط (التجربة)', 'الأوروبي الدقيق 9 كم']
 err = {g: {k: [] for k in KEYS} for g in ('الكل', 'الليل', 'ليالي صافية هادئة')}
 per = {}
 for s, b, e in zip(st, base, ens):
@@ -76,9 +77,10 @@ for s, b, e in zip(st, base, ens):
         if i is None: continue
         v0 = hb['temperature_2m'][i]
         vm = [he.get('temperature_2m_' + m, [None] * (i + 1))[i] for m in MODELS]
-        if v0 is None or any(v is None for v in vm): continue
+        vx = he.get('temperature_2m_ecmwf_ifs', [None] * (i + 1))[i]
+        if v0 is None or vx is None or any(v is None for v in vm): continue
         med = statistics.median(vm)
-        vals = [v0] + vm + [med]
+        vals = [v0] + vm + [med, vx]
         h_local = (int(t[11:13]) + 3) % 24
         night = h_local >= 21 or h_local < 6
         lo, mi, ws = hb['cloud_cover_low'][i], hb['cloud_cover_mid'][i], hb['wind_speed_10m'][i]
@@ -99,9 +101,9 @@ for g, d in err.items():
         v = d[k]; mae = sum(abs(x) for x in v) / len(v); bias = sum(v) / len(v)
         out.append(f'  {k:<18} متوسط الخطأ {mae:4.2f}°  الانحياز {bias:+.2f}°')
     out.append('')
-out.append('== لكل مطار (متوسط الخطأ: الحالي ← الوسيط) ==')
+out.append('== لكل مطار (متوسط الخطأ: الحالي ← الأوروبي الدقيق) ==')
 for s in st:
     if s not in per or not per[s][KEYS[0]]: continue
-    a = sum(abs(x) for x in per[s][KEYS[0]]) / len(per[s][KEYS[0]]); m = sum(abs(x) for x in per[s][KEYS[-1]]) / len(per[s][KEYS[-1]])
+    a = sum(abs(x) for x in per[s][KEYS[0]]) / len(per[s][KEYS[0]]); m = sum(abs(x) for x in per[s]['الأوروبي الدقيق 9 كم']) / len(per[s]['الأوروبي الدقيق 9 كم'])
     out.append(f'  {s} {str(info[s][3])[:28]:<28} {a:4.2f}° ← {m:4.2f}°  {"✓ أحسن" if m < a - .05 else "✗ أسوأ" if m > a + .05 else "= نفسه"}')
 txt = '\n'.join(out); print(txt); open('verify_temp.txt', 'w').write(txt + '\n')
