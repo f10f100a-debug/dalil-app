@@ -44,7 +44,9 @@ jobs:
           from rasterio.windows import Window
           b=[float(x) for x in os.environ["BBOX"].split(",")]
           its=s2.search(b, f'{os.environ["SINCE"]}T00:00:00Z/{datetime.date.today()}T23:59:59Z', 60)
-          for it in its[:8]:
+          for it in (its[:2]+its[-2:]):
+              print("ID", it["id"], {k:v for k,v in it["properties"].items() if any(x in k for x in ("tile","grid","mgrs","utm","baseline"))}, flush=True)
+          for it in its[:0]:
               p=it["properties"]; h={k:it["assets"][k]["href"] for k in ("B04","B08","SCL")}
               msg=f'{p["datetime"][:10]} {p.get("s2:mgrs_tile")} pb={p.get("s2:processing_baseline")} cc={round(p.get("eo:cloud_cover",-1))}'
               try:
