@@ -792,16 +792,19 @@ async function barRouteCompute(MODE){MODE=MODE||brMode;const brCost=k=>MODE==='s
   const dist=new Map(),prev=new Map(),H=brHeap();
   const seed=(n,c,via)=>{if(!(dist.get(n)<=c)){dist.set(n,c);prev.set(n,via);H.push(c,n)}};
   // 9 ديسمبر (أبو مالك: «المسار الجديد يقول ارجع ورا»): وأنت تسوق، البداية عكس اتجاهك = لفّة كاملة (3 دقايق) — يختار اللي قدامك إلا إذا ما فيه طريق معقول
-  const uPen=(e0,s0,end)=>{try{if(!isDriving()||s0.off>60||gpsCourse==null)return 0;const g=e0.g,p={lat:s0.lat,lng:s0.lng};let j=end==='a'?s0.i:s0.i+2,q=null;
+  // 12 ديسمبر (أبو مالك على طريق حائل–بقعاء: فاته مفترق رفحاء وكل إعادة رسم ترجّعه للخلف بدل الطريق اللي قدامه بعد 18 كم):
+  //   الرجوع للخلف على طريق مزفلت وأنت فوق 60 كم/س = 20 دقيقة عقوبة (الرجوع على طريق سريع مفصول صعب وخطر) — بالبر أو بطيء تبقى 3 دقايق
+  const UPEN=k=>{try{const sp=gps&&Number.isFinite(Number(gps.speed))?gps.speed*3.6:0;return sp>60&&k!==1?1200:180}catch(e){return 180}};
+  const uPen=(e0,s0,end)=>{try{if(!isDriving()||s0.off>(UPEN(0)>180?150:60)||gpsCourse==null)return 0;const g=e0.g,p={lat:s0.lat,lng:s0.lng};let j=end==='a'?s0.i:s0.i+2,q=null;
     while(j>=0&&j+1<g.length){const c={lat:g[j],lng:g[j+1]};if(distanceMeters(p,c)>=15){q=c;break}j+=end==='a'?-2:2}if(!q)return 0;
-    const d=Math.abs(((gpsCourse-targetBearing(p,q))%360+540)%360-180);return d>120?180:0}catch(e){return 0}};
+    const d=Math.abs(((gpsCourse-targetBearing(p,q))%360+540)%360-180);return d>120?UPEN(e0.k):0}catch(e){return 0}};
   for(const s0 of SN){const e0=E[s0.ei];seed(e0.a,offC(s0.off)+s0.fa/brCost(e0.k)+uPen(e0,s0,'a'),{start:'a',snap:s0});seed(e0.b,offC(s0.off)+s0.fb/brCost(e0.k)+uPen(e0,s0,'b'),{start:'b',snap:s0})}
   const goal=new Map();for(const t0 of TN){if(t0.off>15000)continue;const e0=E[t0.ei];for(const sd of ['a','b']){const nd=e0[sd];if(!goal.has(nd))goal.set(nd,[]);goal.get(nd).push({T:t0,sd})}}
   let found=null;const done=new Set();
   while(H.size){const[c,n]=H.pop();if(found&&c>found.c)break;if(done.has(n))continue;done.add(n);if(goal.has(n))for(const g0 of goal.get(n)){const e0=E[g0.T.ei],other=g0.sd==='a'?g0.T.fa:g0.T.fb,tot=c+other/brCost(e0.k)+offC(g0.T.off);if(!found||tot<found.c)found={n,c:tot,T:g0.T,sd:g0.sd}}
     const vin=prev.get(n),L=adj.get(n)||[],inB=vin&&vin.ei!=null&&L.length>2?brBear(E[vin.ei],n,false):null;
     const st=drv&&vin&&vin.start&&(vin.start==='a'?vin.snap.fa:vin.snap.fb)<30;
-    for(const ei of L){const e=E[ei],m=e.a===n?e.b:e.a;let pen=0;if(st&&ei===vin.snap.ei)continue;if(st&&Math.abs(((brBear(e,n,true)-gpsCourse)%360+540)%360-180)>120)pen+=180;if(inB!=null&&MODE!=='short'&&ei!==vin.ei){const d=Math.abs(((brBear(e,n,true)-inB)%360+540)%360-180);if(d>45)pen=30}seed(m,c+e.len/brCost(e.k)+pen,{ei,from:n})}}
+    for(const ei of L){const e=E[ei],m=e.a===n?e.b:e.a;let pen=0;if(st&&ei===vin.snap.ei)continue;if(st&&Math.abs(((brBear(e,n,true)-gpsCourse)%360+540)%360-180)>120)pen+=UPEN(E[vin.snap.ei].k);if(inB!=null&&MODE!=='short'&&ei!==vin.ei){const d=Math.abs(((brBear(e,n,true)-inB)%360+540)%360-180);if(d>45)pen=30}seed(m,c+e.len/brCost(e.k)+pen,{ei,from:n})}}
   // ما فيه درب يوصل الهدف: أقرب نقطة وصلنا لها على الدروب
   let endNode=found&&found.n,tailFrom=null;
   if(!found){let bd=Infinity;for(const n of done){const p=brNode(E,adj,n);if(!p)continue;const d=distanceMeters(p,targetPoint);if(d<bd){bd=d;endNode=n}}
