@@ -11,6 +11,23 @@ for d in sorted(glob.glob(f"{parts}/*/")):
     m = J(f"{d}/part.json", None); ix = J(f"{d}/index.json", None)
     if not m or ix is None: print("skip", d); continue
     done.append((m["bbox"], d, ix, J(f"{d}/sat.json", {"chunks": []})))
+# 12 ديسمبر (أبو مالك: «لا ترجع للوراء»): حارس — لو مصدر الصور تأخر (11 ديسمبر اختفت صور ديسمبر منه فرجع المسح لصور نوفمبر)،
+#   الجزء اللي أحدث صوره أقدم من الطبقة الحالية بأكثر من 5 أيام، أو طلع فاضي والطبقة الحالية فيها ربيع بمكانه، ما يبدّل — تبقى القطع القديمة.
+#   للإنتاج بس (SPRING_NOBACK=1 من الـworkflow لما الهدف spring-data)؛ التجارب تمشي بدونه.
+if os.environ.get("SPRING_NOBACK") == "1" and pi.get("asof"):
+    import datetime as _dt
+    P0 = _dt.date.fromisoformat(pi["asof"][:10])
+    def _old(b, ix):
+        a = ix.get("asof", "")[:10]
+        if a and _dt.date.fromisoformat(a) < P0 - _dt.timedelta(days=5): return f"صوره لين {a} والطبقة الحالية {pi['asof'][:10]}"
+        if not ix.get("chunks") and any(b[0] <= c[1] + CH / 2 <= b[2] and b[1] <= c[0] + CH / 2 <= b[3] for c in pi.get("chunks", [])): return "الجزء طلع فاضي"
+        return ""
+    kept = []
+    for t in done:
+        why = _old(t[0], t[2])
+        if why: print(f"::warning::لا ترجع للوراء — الجزء {t[0]} ما تبدّل ({why})")
+        else: kept.append(t)
+    done = kept
 inside = lambda c: any(b[0] <= c[1] + CH / 2 <= b[2] and b[1] <= c[0] + CH / 2 <= b[3] for b, *_ in done)
 nm = lambda c: f"{c[0]:.2f}_{c[1]:.2f}"
 idx, sat, asof, pal = [], [], [pi.get("asof", "")], pi.get("pal")

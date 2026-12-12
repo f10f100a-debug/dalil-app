@@ -47,7 +47,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install --quiet rasterio numpy pillow
-      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ inputs.wetfix != '0' && '1' || '' }}", SPRING_SHIFT: "${{ inputs.shift }}" }
+      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ format('{0}', inputs.wetfix) != '0' && '1' || '' }}", SPRING_SHIFT: "${{ inputs.shift }}" }
         run: |
           python3 tools/fayd/springlayer.py
           python3 -c "import json;json.dump({'bbox':[float(x) for x in '${{ matrix.bbox }}'.split(',')]},open('out/part.json','w'))"
@@ -66,7 +66,8 @@ jobs:
           if git fetch -q origin spring-data 2>/dev/null; then git archive FETCH_HEAD | tar -x -C prev; fi
       - uses: actions/download-artifact@v4
         with: { path: parts, pattern: "spring-*", run-id: "${{ inputs.from_run || github.run_id }}", github-token: "${{ github.token }}" }
-      - run: pip install --quiet numpy pillow && python3 tools/fayd/spring_merge.py prev parts outd   # 6 ديسمبر: unc.png يحتاج numpy
+      - env: { SPRING_NOBACK: "${{ (inputs.target || 'spring-data') == 'spring-data' && '1' || '' }}" }   # 12 ديسمبر: حارس «لا ترجع للوراء» للإنتاج بس
+        run: pip install --quiet numpy pillow && python3 tools/fayd/spring_merge.py prev parts outd   # 6 ديسمبر: unc.png يحتاج numpy
       # 5 ديسمبر: spring_shrubs.py (خطوط الكثبان = شجيرات) انلغى نفس اليوم — بالنفود العشب يطلع بنفس ممرات الشجيرات وبنفس الشكل،
       # فقلب ربيع حقيقي (مكان ربيع 1448، 28.030,42.379) بنفسجي. البديل: البلاغ الميداني يتقدّم بالبطاقة، والتفريق بالوقت (دراسة لاحقة)
       - run: pip install --quiet numpy pillow && python3 tools/fayd/spring_fayd.py outd && python3 tools/fayd/spring_satpick.py outd && python3 tools/fayd/spring_satfade.py outd && python3 tools/fayd/spring_tiles.py outd   # درجة كل فيضة + بلاطات الخريطة
