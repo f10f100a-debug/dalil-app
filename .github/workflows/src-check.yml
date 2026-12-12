@@ -1,0 +1,36 @@
+name: Image source check
+# 12 ديسمبر: فحص مصادر صور القمر (ما يلمس أي طبقة) — يطبع تواريخ الصور ونسبة الغيم لكل مصدر لمربع واحد
+on:
+  workflow_dispatch:
+    inputs:
+      bbox: { description: "lon1,lat1,lon2,lat2", type: string, default: "42.5,28,42.75,28.25" }
+      since: { description: "من تاريخ", type: string, default: "2026-11-20" }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Query sources
+        env: { BBOX: "${{ inputs.bbox }}", SINCE: "${{ inputs.since }}" }
+        shell: python
+        run: |
+          import json, os, urllib.request, collections, datetime
+          b = [float(x) for x in os.environ["BBOX"].split(",")]
+          dt = f'{os.environ["SINCE"]}T00:00:00Z/{datetime.date.today()}T23:59:59Z'
+          S = {"PC (الحالي)": ("https://planetarycomputer.microsoft.com/api/stac/v1/search", "sentinel-2-l2a"),
+               "EarthSearch C1": ("https://earth-search.aws.element84.com/v1/search", "sentinel-2-c1-l2a"),
+               "EarthSearch L2A": ("https://earth-search.aws.element84.com/v1/search", "sentinel-2-l2a"),
+               "CDSE (الرسمي)": ("https://stac.dataspace.copernicus.eu/v1/search", "sentinel-2-l2a")}
+          for name, (url, col) in S.items():
+              try:
+                  body = {"collections": [col], "bbox": b, "datetime": dt, "limit": 200}
+                  r = urllib.request.urlopen(urllib.request.Request(url, data=json.dumps(body).encode(), headers={"content-type": "application/json"}), timeout=60)
+                  f = json.load(r).get("features", [])
+                  d = collections.defaultdict(list)
+                  for i in f:
+                      p = i["properties"]; d[p["datetime"][:10]].append(round(p.get("eo:cloud_cover", -1)))
+                  print(f"== {name}: {len(f)} صورة")
+                  for k in sorted(d): print("  ", k, "غيم%", d[k])
+                  if f: print("   أصول:", ",".join(sorted(f[0]["assets"].keys()))[:300])
+              except Exception as e:
+                  print(f"== {name}: خطأ {e}")
