@@ -34,3 +34,23 @@ jobs:
                   if f: print("   أصول:", ",".join(sorted(f[0]["assets"].keys()))[:300])
               except Exception as e:
                   print(f"== {name}: خطأ {e}")
+      - name: Inspect newest PC items (read test)
+        env: { BBOX: "${{ inputs.bbox }}", SINCE: "${{ inputs.since }}" }
+        run: |
+          pip install --quiet rasterio numpy
+          cd tools/fayd && python3 - <<'PY'
+          import os, datetime, numpy as np, rasterio, s2
+          from rasterio.windows import Window
+          b=[float(x) for x in os.environ["BBOX"].split(",")]
+          its=s2.search(b, f'{os.environ["SINCE"]}T00:00:00Z/{datetime.date.today()}T23:59:59Z', 60)
+          for it in its[:8]:
+              p=it["properties"]; h={k:it["assets"][k]["href"] for k in ("B04","B08","SCL")}
+              msg=f'{p["datetime"][:10]} {p.get("s2:mgrs_tile")} pb={p.get("s2:processing_baseline")} cc={round(p.get("eo:cloud_cover",-1))}'
+              try:
+                  with rasterio.open(h["B04"]+"?"+s2.token(h["B04"])) as R, rasterio.open(h["B08"]+"?"+s2.token(h["B08"])) as N, rasterio.open(h["SCL"]+"?"+s2.token(h["SCL"])) as S:
+                      w=Window(2000,2000,500,500); r=R.read(1,window=w).astype(float); n=N.read(1,window=w).astype(float); sc=S.read(1,window=Window(1000,1000,250,250))
+                      u,c=np.unique(sc,return_counts=True)
+                      msg+=f' dtype={R.dtypes[0]} red_med={np.median(r):.0f} nir_med={np.median(n):.0f} SCL={dict(zip(u.tolist(),c.tolist()))}'
+              except Exception as e: msg+=f' READ-ERR {str(e)[:150]}'
+              print("ITEM", msg, flush=True)
+          PY
