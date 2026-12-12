@@ -253,7 +253,7 @@ def main():
     print("searching…", flush=True)
     nowi = s2.search(BBOX, f"{(today - dtm.timedelta(days=12)).isoformat()}T00:00:00Z/{today.isoformat()}T23:59:59Z", 30)
     dryi = s2.search(BBOX, f"{y}-06-01T00:00:00Z/{y}-10-05T23:59:59Z", 10)   # الصيف كله: أي خضرة بالصيف = سقي
-    g = lambda its: {t: sorted([i for i in its if i["properties"].get("s2:mgrs_tile") == t], key=lambda i: (i["properties"]["eo:cloud_cover"] > 5, i["properties"]["datetime"]), reverse=False) for t in {i["properties"].get("s2:mgrs_tile") for i in its}}
+    g = lambda its: {t: sorted([i for i in its if s2.tile_of(i) == t], key=lambda i: (i["properties"]["eo:cloud_cover"] > 5, i["properties"]["datetime"]), reverse=False) for t in {s2.tile_of(i) for i in its}}
     N = {t: sorted(v, key=lambda i: i["properties"]["datetime"], reverse=True) for t, v in g(nowi).items()}
     # الجفاف: صور متفرقة على الصيف (وحدة كل ~3 أسابيع، كاملة أول) + صور المدار الثاني عشان تنغطى كل أجزاء البلاطة
     D = {}

@@ -135,7 +135,7 @@ def main():
     w, s_, e, n = BBOX
     nowi = s2.search(BBOX, f"{(today - dtm.timedelta(days=21 if WETFIX else 14)).isoformat()}T00:00:00Z/{today.isoformat()}T23:59:59Z", 60 if WETFIX else 40)   # WETFIX: 3 أسابيع عشان نلقى صورة سليمة
     dryi = s2.search(BBOX, f"{y}-07-20T00:00:00Z/{y}-10-05T23:59:59Z", 5)
-    by = lambda its: {t: [i for i in its if i["properties"].get("s2:mgrs_tile") == t] for t in {i["properties"].get("s2:mgrs_tile") for i in its}}
+    by = lambda its: {t: [i for i in its if s2.tile_of(i) == t] for t in {s2.tile_of(i) for i in its}}   # 12 ديسمبر: tile_of (الحقل تغيّر بالمصدر)
     NI, DI = by(nowi), by(dryi)
     tiles = sorted(set(NI) & set(DI))
     print(f"::notice::spring layer bbox {BBOX} tiles {len(tiles)}", flush=True)

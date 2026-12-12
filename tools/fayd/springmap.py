@@ -42,9 +42,9 @@ def box(name, bb):
     dry = [i for i in s2.search([w_, s_, e_, n_], f"{y}-07-15T00:00:00Z/{y}-10-05T23:59:59Z", 10) if cov(i)]
     now = [i for i in s2.search([w_, s_, e_, n_], f"{NOW_FROM}T00:00:00Z/{today.isoformat()}T23:59:59Z", 40) if cov(i)]
     if not dry or not now: print(name, "no items", len(dry), len(now)); return
-    tile = max({i["properties"]["s2:mgrs_tile"] for i in now}, key=lambda t: sum(i["properties"]["s2:mgrs_tile"] == t for i in now + dry))
-    dry = [i for i in dry if i["properties"]["s2:mgrs_tile"] == tile][::max(1, len(dry) // 12)][:12]
-    now = sorted([i for i in now if i["properties"]["s2:mgrs_tile"] == tile], key=lambda i: i["properties"]["datetime"], reverse=True)[:4]
+    tile = max({s2.tile_of(i) for i in now}, key=lambda t: sum(s2.tile_of(i) == t for i in now + dry))
+    dry = [i for i in dry if s2.tile_of(i) == tile][::max(1, len(dry) // 12)][:12]
+    now = sorted([i for i in now if s2.tile_of(i) == tile], key=lambda i: i["properties"]["datetime"], reverse=True)[:4]
     with ThreadPoolExecutor(8) as ex:
         D = [x for x in ex.map(lambda i: read(i, bb), dry) if x]; Nw = [x for x in ex.map(lambda i: read(i, bb), now) if x]
     shp = min(x[1].shape for x in D + Nw)

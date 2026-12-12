@@ -1,3 +1,4 @@
+import re
 # خضرة الفياض بدقة 10 م من Sentinel-2 L2A (Planetary Computer) مع إزالة الغيم والظلال بطبقة SCL.
 # لكل فيضة: مربع ~410 م حول مركزها → NDVI (المئين 75 والمتوسط) ونسبة البكسلات الخضراء (NDVI > 0.18).
 import json, time, urllib.request
@@ -23,6 +24,16 @@ def token(href):
             except Exception as e:
                 print("token retry", e, flush=True); time.sleep(5 * (i + 1))
     return t[0]
+
+def tile_of(it):
+    """12 ديسمبر: رقم بلاطة القمر (مثل 38RKR). المصدر غيّر اسم الحقل للصور الجديدة (باصدار المعالجة 05.13):
+    كان s2:mgrs_tile وصار grid:code = 'MGRS-38RKR' — فصور ديسمبر ما كانت تنطابق مع بلاطاتها وتنتجاهل بصمت."""
+    p = it.get("properties", {})
+    t = p.get("s2:mgrs_tile")
+    if not t and str(p.get("grid:code", "")).startswith("MGRS-"): t = p["grid:code"][5:]
+    if not t:
+        m = re.search(r"_T(\d{2}[A-Z]{3})_", it.get("id", "")); t = m.group(1) if m else None
+    return t
 
 def search(bbox, dt, max_cloud):
     items, url = [], STAC
