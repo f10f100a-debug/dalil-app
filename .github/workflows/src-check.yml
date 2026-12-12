@@ -44,16 +44,18 @@ jobs:
           from rasterio.windows import Window
           b=[float(x) for x in os.environ["BBOX"].split(",")]
           its=s2.search(b, f'{os.environ["SINCE"]}T00:00:00Z/{datetime.date.today()}T23:59:59Z', 60)
-          for it in (its[:2]+its[-2:]):
-              print("ID", it["id"], {k:v for k,v in it["properties"].items() if any(x in k for x in ("tile","grid","mgrs","utm","baseline"))}, flush=True)
-          for it in its[:0]:
-              p=it["properties"]; h={k:it["assets"][k]["href"] for k in ("B04","B08","SCL")}
-              msg=f'{p["datetime"][:10]} {p.get("s2:mgrs_tile")} pb={p.get("s2:processing_baseline")} cc={round(p.get("eo:cloud_cover",-1))}'
+          import numpy as np
+          for it in its:
+              p=it["properties"]
+              if p.get("eo:cloud_cover",99)>5: continue
+              h={k:it["assets"][k]["href"] for k in ("B04","B08","SCL")}
               try:
-                  with rasterio.open(h["B04"]+"?"+s2.token(h["B04"])) as R, rasterio.open(h["B08"]+"?"+s2.token(h["B08"])) as N, rasterio.open(h["SCL"]+"?"+s2.token(h["SCL"])) as S:
-                      w=Window(2000,2000,500,500); r=R.read(1,window=w).astype(float); n=N.read(1,window=w).astype(float); sc=S.read(1,window=Window(1000,1000,250,250))
-                      u,c=np.unique(sc,return_counts=True)
-                      msg+=f' dtype={R.dtypes[0]} red_med={np.median(r):.0f} nir_med={np.median(n):.0f} SCL={dict(zip(u.tolist(),c.tolist()))}'
-              except Exception as e: msg+=f' READ-ERR {str(e)[:150]}'
-              print("ITEM", msg, flush=True)
+                  with rasterio.open(h["B04"]+"?"+s2.token(h["B04"])) as R, rasterio.open(h["B08"]+"?"+s2.token(h["B08"])) as N:
+                      w=Window(4000,4000,800,800); r=R.read(1,window=w).astype(float); n=N.read(1,window=w).astype(float)
+                      ok=(r>0)&(n>0)
+                      if ok.mean()<.5: continue
+                      nd0=np.median(((n-r)/(n+r))[ok]); nd1=np.median(((n-1000)-(r-1000))[ok]/((n+r-2000)[ok]))
+                      print("ITEM",p["datetime"][:10],s2.tile_of(it),"pb",p.get("s2:processing_baseline"),"red",int(np.median(r[ok])),"nir",int(np.median(n[ok])),"ndvi_raw %.3f ndvi_off %.3f"%(nd0,nd1),
+                            {k:v for k,v in p.items() if "offset" in k.lower() or "harmon" in k.lower() or "boa" in k.lower()}, "assetkeys", [k for k in it["assets"]["B04"].keys()], flush=True)
+              except Exception as e: print("ERR",e)
           PY
