@@ -15,6 +15,7 @@ on:
       target: { description: "الفرع (spring-data = الكل، spring-lab = تجربة على جوال أبو مالك)", type: string, default: "spring-data" }
       shift: { description: "11 ديسمبر (تجربة النفود): 1 = نطرح الزيادة العامة بالمنطقة (رمل النفود يخضرّ كله شوي بعد المطر) — فاضي = الافتراضي (الغرب والجنوب بس)", type: string, default: "" }
       shiftk: { description: "قوة الإزاحة خارج الغرب والجنوب (0.5 = نص) — مع shift=1", type: string, default: "" }
+      seam: { description: "تجربة (1 = تشغيل)", type: string, default: "" }
 permissions: { contents: write, actions: write, issues: write }
 jobs:
   plan:
@@ -57,7 +58,7 @@ jobs:
         with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
       - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - run: pip install --quiet rasterio numpy pillow
-      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ format('{0}', inputs.wetfix) != '0' && '1' || '' }}", SPRING_SHIFT: "${{ inputs.shift }}", SPRING_SHIFT_K: "${{ inputs.shiftk }}" }
+      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ format('{0}', inputs.wetfix) != '0' && '1' || '' }}", SPRING_SHIFT: "${{ inputs.shift }}", SPRING_SHIFT_K: "${{ inputs.shiftk }}", SPRING_SEAM: "${{ inputs.seam }}" }
         run: |
           python3 tools/fayd/springlayer.py
           python3 -c "import json;json.dump({'bbox':[float(x) for x in '${{ matrix.bbox }}'.split(',')]},open('out/part.json','w'))"
@@ -65,7 +66,7 @@ jobs:
         with: { name: "spring-${{ matrix.i }}", path: out/, retention-days: 3 }
   merge:
     needs: parts
-    if: always() && (needs.parts.result != 'skipped' || inputs.from_run)
+    if: always() && inputs.target != 'none' && (needs.parts.result != 'skipped' || inputs.from_run)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -96,7 +97,8 @@ jobs:
       - name: Push spring-data (single commit)
         run: |
           cd outd && git init -q && git checkout -q -b spring-data && git add . && git -c user.name=dalil-bot -c user.email=ci@dalil commit -qm "طبقة الربيع $(date -u +%F)"
-          T="${{ inputs.target || 'spring-data' }}"; case "$T" in spring-data|spring-lab) ;; *) echo "bad target"; exit 1;; esac
+          T="${{ inputs.target || 'spring-data' }}"; [ "$T" = none ] && { echo "::notice::تجربة بدون نشر"; exit 0; }
+          case "$T" in spring-data|spring-lab) ;; *) echo "bad target"; exit 1;; esac
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "spring-data:$T"
       - name: Fayd update (uses the new layer levels)
         if: ${{ !inputs.bbox && (inputs.target || 'spring-data') == 'spring-data' }}
