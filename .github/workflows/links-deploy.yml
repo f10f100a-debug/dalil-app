@@ -11,6 +11,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Core tools (private)
+        uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: links }
+      - name: Private values
+        run: python3 -c "import pathlib;w=pathlib.Path('links/worker.js');v=pathlib.Path('.core/links/sat.txt').read_text().strip();w.write_text(w.read_text().replace('__SAT_BASE__',v))" && rm -rf .core
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - name: Deploy dalil-links worker

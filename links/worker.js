@@ -9,6 +9,16 @@ const STORE = "https://apps.apple.com/app/id6822651903";
 const PLAY = "https://play.google.com/store/apps/details?id=com.alluhaybi.dalil";   // 29 نوفمبر: دليل للأندرويد نزل على Google Play
 const GUIDE = "https://f10f100a-debug.github.io/dalil-app/guide/";   // 30 نوفمبر: صفحات خفيفة بدل PDF 15.7 ميجا (الـPDF من زر فوق)
 const OG_IMG = APP + "assets/og-room.jpg", ICON = APP + "assets/icon-192.png";
+// 13 ديسمبر (تجربة dalil_lab_satlink): /s?lat=&lng= → صورة أحدث للنقطة. العنوان ينحط وقت النشر من المستودع الخاص (ما هو بالكود العام)
+const SAT_BASE = "__SAT_BASE__";
+function satGo(url) {
+  const la = parseFloat(url.searchParams.get("lat")), lo = parseFloat(url.searchParams.get("lng"));
+  if (!/^https:\/\//.test(SAT_BASE) || !(la > 10 && la < 35 && lo > 30 && lo < 60)) return new Response("", { status: 404 });
+  const d = (t) => new Date(t).toISOString().slice(0, 10), u = new URL(SAT_BASE);
+  u.searchParams.set("zoom", "14"); u.searchParams.set("lat", la.toFixed(5)); u.searchParams.set("lng", lo.toFixed(5));
+  u.searchParams.set("fromTime", d(Date.now() - 14 * 864e5) + "T00:00:00.000Z"); u.searchParams.set("toTime", d(Date.now()) + "T23:59:59.999Z");
+  return new Response(null, { status: 302, headers: { location: u.toString(), "cache-control": "no-store", "referrer-policy": "no-referrer" } });
+}
 // 4 ديسمبر: Android App Links — بصمة شهادة توقيع التطبيق في Google Play (Play Console ← توقيع التطبيق)
 const ASSETLINKS = [{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "com.alluhaybi.dalil",
   sha256_cert_fingerprints: ["9B:8C:2F:99:D6:27:97:79:14:41:21:D4:08:FC:76:19:BE:BD:AB:62:1F:11:E3:5F:DF:08:03:1D:F9:EB:5E:08"] } }];
@@ -25,6 +35,7 @@ export default {
     const p = url.pathname;
     if (p === "/.well-known/apple-app-site-association" || p === "/apple-app-site-association")
       return new Response(JSON.stringify(AASA), { headers: { "content-type": "application/json", "cache-control": "max-age=3600" } });
+    if (p === "/s") return satGo(url);
     if (p === "/gm") return gmResolve(url);   // 4 ديسمبر: رابط قوقل ماب المختصر → إحداثيات
     if (p === "/.well-known/assetlinks.json")
       return new Response(JSON.stringify(ASSETLINKS), { headers: { "content-type": "application/json", "cache-control": "max-age=3600" } });

@@ -1771,8 +1771,13 @@ function updateFaydCard(){const el=$('#navFayd'),b=$('#satNav');if(!el||!b)retur
 // 23 نوفمبر (تجربة dalil_lab_sprmap): الطبقة هي الأساس هنا — زر كوبرنيكس صار «صورة أحدث»
 try{if(localStorage.getItem('dalil_lab_sprmap')!=='0'){const b=document.getElementById('satNav');if(b)b.textContent='🛰️ صورة أحدث من القمر — الدوائر الغامقة مزارع'}}catch(e){}
 // 11 ديسمبر (أبو مالك «عمم»): زر صورة القمر انشال — نخلي العنصر مخفي (بطاقة الفيضة تعتمد على وجوده)
-try{const st=document.createElement('style');st.textContent='#satNav{display:none!important}';document.head.appendChild(st)}catch(e){}
-function openSat(){}
+// 13 ديسمبر (تجربة dalil_lab_satlink، جوال أبو مالك): الزر يرجع لأي نقطة ويفتح صورة أحدث لها عن طريق dalilbarr.com/s (العنوان الحقيقي بالسيرفر)
+const SATL=(()=>{try{return localStorage.getItem('dalil_lab_satlink')==='1'}catch(e){return false}})();
+if(!SATL){try{const st=document.createElement('style');st.textContent='#satNav{display:none!important}';document.head.appendChild(st)}catch(e){}}
+else{try{const b=document.getElementById('satNav');if(b)b.textContent='📡 صورة القمر لهذي النقطة (آخر أسبوعين)'}catch(e){}
+  const _ufc=updateFaydCard;updateFaydCard=function(){_ufc.apply(this,arguments);try{if(targetPoint){$('#satNav').hidden=false;try{syncNavCardSpace()}catch(e){}}}catch(e){}}}
+function openSat(){if(!SATL)return;const p=targetPoint||satPoint;if(!p){status.textContent='حدد نقطة أولًا';return}if(!navigator.onLine){status.textContent='صورة القمر تحتاج اتصالًا بالإنترنت';return}
+  const url='https://dalilbarr.com/s?lat='+p.lat.toFixed(5)+'&lng='+p.lng.toFixed(5);if(isEmbedded)window.open(url,'_blank','noopener');else location.href=url}
 async function loadFaydLayer(){
   if(fyLoaded||!glOk())return;fyLoaded=true;
   try{const {f,sites}=await faydData();
