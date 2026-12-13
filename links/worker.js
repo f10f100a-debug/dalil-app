@@ -9,9 +9,10 @@ const STORE = "https://apps.apple.com/app/id6822651903";
 const PLAY = "https://play.google.com/store/apps/details?id=com.alluhaybi.dalil";   // 29 نوفمبر: دليل للأندرويد نزل على Google Play
 const GUIDE = "https://f10f100a-debug.github.io/dalil-app/guide/";   // 30 نوفمبر: صفحات خفيفة بدل PDF 15.7 ميجا (الـPDF من زر فوق)
 const OG_IMG = APP + "assets/og-room.jpg", ICON = APP + "assets/icon-192.png";
-// 13 ديسمبر (تجربة dalil_lab_satlink): /s?lat=&lng= → صورة أحدث للنقطة. العنوان ينحط وقت النشر من المستودع الخاص (ما هو بالكود العام)
-const SAT_BASE = "__SAT_BASE__";
-function satGo(url) {
+// 13 ديسمبر (تجربة dalil_lab_satlink): /s?lat=&lng= → صورة أحدث للنقطة. العنوان سر بإعدادات السيرفر (SAT_BASE) من المستودع الخاص — ما هو بالكود العام
+//   (كان يتعبّى بالكود وقت النشر، بس نشر Cloudflare التلقائي من GitHub يرجّع الكود الخام فيضيع — السر يبقى)
+function satGo(url, env) {
+  const SAT_BASE = (env && env.SAT_BASE) || "";
   const la = parseFloat(url.searchParams.get("lat")), lo = parseFloat(url.searchParams.get("lng"));
   if (!/^https:\/\//.test(SAT_BASE) || !(la > 10 && la < 35 && lo > 30 && lo < 60)) return new Response("", { status: 404 });
   const d = (t) => new Date(t).toISOString().slice(0, 10), u = new URL(SAT_BASE);
@@ -36,13 +37,13 @@ const AASA = {
 };
 
 export default {
-  async fetch(req) {
+  async fetch(req, env) {
     const url = new URL(req.url);
     if (url.hostname.startsWith("www.")) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
     const p = url.pathname;
     if (p === "/.well-known/apple-app-site-association" || p === "/apple-app-site-association")
       return new Response(JSON.stringify(AASA), { headers: { "content-type": "application/json", "cache-control": "max-age=3600" } });
-    if (p === "/s") return satGo(url);
+    if (p === "/s") return satGo(url, env);
     if (p === "/gm") return gmResolve(url);   // 4 ديسمبر: رابط قوقل ماب المختصر → إحداثيات
     if (p === "/.well-known/assetlinks.json")
       return new Response(JSON.stringify(ASSETLINKS), { headers: { "content-type": "application/json", "cache-control": "max-age=3600" } });

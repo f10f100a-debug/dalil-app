@@ -14,15 +14,6 @@ jobs:
       - name: Core tools (private)
         uses: actions/checkout@v4
         with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: links }
-      - name: Private values
-        run: |
-          python3 - <<'PY'
-          import pathlib
-          w = pathlib.Path("links/worker.js"); v = pathlib.Path(".core/links/sat.txt").read_text().strip()
-          t = w.read_text(encoding="utf-8"); n = t.count("__SAT_BASE__"); w.write_text(t.replace("__SAT_BASE__", v), encoding="utf-8")
-          print("placeholders replaced:", n, "| value ok:", v.startswith("https://"))
-          PY
-          rm -rf .core
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - name: Deploy dalil-links worker
@@ -30,4 +21,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx -y wrangler@3 deploy
+        run: |
+          npx -y wrangler@3 deploy
+          # 13 ديسمبر: سر رابط الصورة من المستودع الخاص (يبقى حتى لو انتشر الكود من مكان ثاني)
+          tr -d '\n' < ../.core/links/sat.txt | npx -y wrangler@3 secret put SAT_BASE
+          rm -rf ../.core
