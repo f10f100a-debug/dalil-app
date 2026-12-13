@@ -10,3 +10,6 @@ jobs:
             code=$(curl -s -o body.txt -D h.txt -w '%{http_code}' "$u"); loc=$(grep -i '^location:' h.txt | tr -d '\r')
             echo "::notice::$u -> $code $loc | $(tr -d '\n' < body.txt | head -c 260)"
           done
+          # 13 ديسمبر: رابط الصورة — نطبع الحالة بس (العنوان ما ينطبع بالسجل العام)
+          code=$(curl -s -o /dev/null -D h2.txt -w '%{http_code}' "https://dalilbarr.com/s?lat=27.87120&lng=42.96020"); n=$(grep -ci '^location: https' h2.txt || true)
+          echo "::notice::/s -> $code location=$n"
