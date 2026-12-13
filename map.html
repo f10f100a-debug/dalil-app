@@ -1194,7 +1194,8 @@ let REGIONS=[],glReady=false,regionTimer=0,layerBox='',outsideShown=false,unsave
 const savedRegions=new Set(),activeRegions=new Set();
 /* 30 نوفمبر (خطأ Can't find variable: maplibregl — 3 أجهزة اليوم، ومن 18 نوفمبر): ملف محرك الخريطة ما تحمّل (شبكة ضعيفة بالبر) — نعيد تحميل الصفحة مرتين بالكثير بدل خريطة ميتة */
 /* 4 ديسمبر (خطأ pmtiles is not defined — جهاز أندرويد بشبكة ضعيفة): ملف pmtiles.js نفس الشي */
-if(typeof maplibregl==='undefined'||typeof pmtiles==='undefined'){let n=0;try{n=+(sessionStorage.getItem('dalil_ml_retry')||0)}catch(e){}try{status.textContent=n<2?'يحمّل محرك الخريطة… الشبكة ضعيفة':'تعذّر تحميل الخريطة — تأكد من النت واقفل الصفحة وافتحها'}catch(e){}if(n<2){try{sessionStorage.setItem('dalil_ml_retry',n+1)}catch(e){}setTimeout(()=>location.reload(),2500+n*2500)}throw new Error('dalil:noml try'+n)}
+/* 14 ديسمبر (أبو مالك: «لا تؤجل» — آيفون 1.11: 3 محاولات خلال 7 ث وماتت): صبر أطول للنت الضعيف — 5 محاولات خلال ~45 ث، وأول ما يرجع النت نعيد على طول */
+if(typeof maplibregl==='undefined'||typeof pmtiles==='undefined'){let n=0;try{n=+(sessionStorage.getItem('dalil_ml_retry')||0)}catch(e){}const W=[2500,5000,9000,13000,16000],MAX=W.length;try{status.textContent=n<MAX?'يحمّل محرك الخريطة… الشبكة ضعيفة ('+(n+1)+'/'+MAX+')':'تعذّر تحميل الخريطة — تأكد من النت واقفل الصفحة وافتحها'}catch(e){}if(n<MAX){try{sessionStorage.setItem('dalil_ml_retry',n+1)}catch(e){}let go=false;const again=()=>{if(go)return;go=true;location.reload()};setTimeout(again,W[n]);try{window.addEventListener('online',()=>setTimeout(again,800),{once:true})}catch(e){}}throw new Error('dalil:noml try'+n)}
 try{sessionStorage.removeItem('dalil_ml_retry')}catch(e){}
 maplibregl.setWorkerUrl(abs('vendor/maplibre-gl-csp-worker'+(window.__mlSuf||'')+'.js'));
 // 28 نوفمبر: أجهزة فحص قوقل (أندرويد قديم/محاكي) — «updateTransitions of null» داخل maplibre قبل ما يكتمل الستايل. نتجاهل هالإطار بدل ما يوقف الرسم
