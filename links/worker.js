@@ -37,7 +37,7 @@ export default {
     const tm = p.match(/^\/t\/([2-9A-Za-z]{7})\/?$/);
     if (tm) return shortTrack(tm[1]);
     if (p === "/t" || p === "/t/") {
-      const r = await fetch(APP + "t/", { cf: { cacheTtl: 86400, cacheEverything: true } }).catch(() => null);
+      const r = await fetch(APP + "t/?v=677", { cf: { cacheTtl: 86400, cacheEverything: true } }).catch(() => null);
       if (r && r.ok) return new Response(await r.text(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "max-age=3600" } });
       return new Response(null, { status: 302, headers: { location: APP + "t/" } });
     }
@@ -138,7 +138,7 @@ async function shortTrack(id) {
     if (r.ok) t = await r.json();
   } catch (e) {}
   if (!t || !t.code || !/^T1[A-Za-z0-9_-]+$/.test(t.code)) return new Response("الرابط انتهى (المسارات تنحفظ 30 يوم) — اطلب من صاحبه يرسله مرة ثانية", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
-  const page = await fetch(APP + "t/", { cf: { cacheTtl: 86400, cacheEverything: true } }).catch(() => null);
+  const page = await fetch(APP + "t/?v=677", { cf: { cacheTtl: 86400, cacheEverything: true } }).catch(() => null);
   if (!page || !page.ok) return Response.redirect("https://dalilbarr.com/t#" + t.code, 302);
   const title = "🧭 مسار «" + (t.name || "مسار") + "»" + (t.km ? " · " + t.km + " كم" : "") + " — افتحه في دليل";
   let html = await page.text();
