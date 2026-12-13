@@ -13,6 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: tools/birds }
+      - name: Core tools (private)
+        uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
+      - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - name: Previous results
         run: git fetch -q origin birds-study && for f in birds_study.json birds_full.json birds_species.json; do git show origin/birds-study:$f > $f || true; done
       - run: python3 tools/birds/${{ inputs.script || 'study.py' }}

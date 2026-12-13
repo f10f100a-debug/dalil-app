@@ -11,4 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: tools/wxtrial }
+      - name: Core tools (private)
+        uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
+      - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - run: pip install pillow -q && python3 tools/wxtrial/probe.py ${{ inputs.box }} > out.txt 2>&1; cat out.txt; echo "::notice::$(tr "\n" "|" < out.txt | cut -c1-3900)"

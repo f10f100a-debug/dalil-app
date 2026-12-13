@@ -11,6 +11,10 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Core tools (private)
+        uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
+      - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - run: pip install --quiet ecmwf-opendata eccodes numpy && python3 -c "import eccodes; print(eccodes.__version__)"
       - run: python3 tools/wx/rain_wk2.py
       - name: Commit

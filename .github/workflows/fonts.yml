@@ -8,6 +8,10 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
+      - name: Core tools (private)
+        uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
+      - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - uses: actions/setup-node@v4
         with: { node-version: 18 }
       - run: pip install --quiet fonttools && npm i --no-save --silent fontnik@0.7.2

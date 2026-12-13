@@ -31,6 +31,10 @@ jobs:
           echo "recent runs: $n"; if [ "$n" -gt 0 ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; echo "::notice::تشغيل قريب موجود — هذا المتأخر وقف"; fi
       - uses: actions/checkout@v4
         if: steps.g.outputs.skip != '1'
+      - name: Core tools (private)
+        uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
+      - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - id: p
         if: steps.g.outputs.skip != '1'
         env: { BBOX: "${{ inputs.bbox }}" }
@@ -46,6 +50,10 @@ jobs:
       matrix: ${{ fromJson(needs.plan.outputs.m) }}
     steps:
       - uses: actions/checkout@v4
+      - name: Core tools (private)
+        uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
+      - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - run: pip install --quiet rasterio numpy pillow
       - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ format('{0}', inputs.wetfix) != '0' && '1' || '' }}", SPRING_SHIFT: "${{ inputs.shift }}" }
         run: |
@@ -60,6 +68,10 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: Core tools (private)
+        uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
+      - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - name: Previous data
         run: |
           mkdir prev

@@ -10,6 +10,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: tools/fq }
+      - name: Core tools (private)
+        uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
+      - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - run: python3 tools/fq/study.py
       - name: Publish
         run: |

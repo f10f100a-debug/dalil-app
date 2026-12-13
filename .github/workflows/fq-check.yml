@@ -11,6 +11,10 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
+      - name: Core tools (private)
+        uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
+      - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - run: pip install -q rasterio numpy
       - run: python3 tools/fayd/fqcheck.py
         env: { MODE: "${{ inputs.mode }}" }
