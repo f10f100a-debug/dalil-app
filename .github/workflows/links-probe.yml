@@ -10,6 +10,8 @@ jobs:
             code=$(curl -s -o body.txt -D h.txt -w '%{http_code}' "$u"); loc=$(grep -i '^location:' h.txt | tr -d '\r')
             echo "::notice::$u -> $code $loc | $(tr -d '\n' < body.txt | head -c 260)"
           done
-          # 13 ديسمبر: رابط الصورة — نطبع الحالة بس (العنوان ما ينطبع بالسجل العام)
-          code=$(curl -s -o /dev/null -D h2.txt -w '%{http_code}' "https://dalilbarr.com/s?lat=27.87120&lng=42.96020"); n=$(grep -ci '^location: https' h2.txt || true)
-          echo "::notice::/s -> $code location=$n page=$(curl -s "https://dalilbarr.com/s?lat=27.87120&lng=42.96020" | grep -c "جاري فتح")"
+          # 13 ديسمبر: رابط الصورة — نطبع الحالة وأول حروف بس (العنوان ما ينطبع بالسجل العام)
+          for q in "lat=27.87120&lng=42.96020" "lat=26.8&lng=41.9&x=$RANDOM" "lat=27.87&lng=42.96"; do
+            code=$(curl -s -o b2.txt -D h2.txt -w '%{http_code}' "https://dalilbarr.com/s?$q"); n=$(grep -ci '^location: https' h2.txt || true)
+            echo "::notice::/s?$q -> $code loc=$n body=$(head -c 40 b2.txt | tr -d '\n') len=$(wc -c < b2.txt) cf=$(grep -i '^cf-cache-status' h2.txt | tr -d '\r')"
+          done
