@@ -225,10 +225,11 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light
   *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
   html,body{margin:0; padding:0; background:var(--bg); overscroll-behavior:none;}
   /* 14 ديسمبر (تجربة dalil_lab_fontsz): تكبير كامل للشاشات (الخط والأزرار مع بعض، فما يخرب الترتيب) — الخريطة ما تتكبر (لها تكبير أسمائها) */
-  html.fs1 .app-head, html.fs1 main > .screen:not(#screen-track), html.fs1 .sheet, html.fs1 .tabbar{zoom:1.15}
-  html.fs2 .app-head, html.fs2 main > .screen:not(#screen-track), html.fs2 .sheet, html.fs2 .tabbar{zoom:1.3}
+  html.fs1 .app-head, html.fs1 main > .screen:not(#screen-track), html.fs1 .sheet, html.fs1 .tabbar, html.fs1 #moreFade{zoom:1.15}
+  html.fs2 .app-head, html.fs2 main > .screen:not(#screen-track), html.fs2 .sheet, html.fs2 .tabbar, html.fs2 #moreFade{zoom:1.3}
   /* 14 ديسمبر (صورة أبو مالك): بشاشة الخريطة الشريط السفلي المكبّر صار أطول من المساحة المحجوزة له فغطّت الخريطة أيقوناته — نخليه عادي هناك */
-  html.fs1 body.on-track .tabbar, html.fs2 body.on-track .tabbar{zoom:1}
+  html.fs1 body.on-track .tabbar, html.fs2 body.on-track .tabbar, html.fs1 body.on-track #moreFade, html.fs2 body.on-track #moreFade{zoom:1}
+  /* 14 ديسمبر (صورة الأماكن): التدرّج فوق الشريط ينحط على ارتفاع الشريط بدون التكبير فكان يغطي أيقوناته — نكبّره بنفس النسبة فيجي فوقه بالضبط */
   @media (min-width:700px){
     html.lab-ipad #app{max-width:min(100%,860px)}
     html.lab-ipad .tabbar, html.lab-ipad #moreFade{max-width:none}
