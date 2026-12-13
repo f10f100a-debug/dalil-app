@@ -1,0 +1,19 @@
+# 13 ديسمبر: نتيجة تجربة ربيع (target=none) لفرع مؤقت — للمراجعة بالعين بس، التطبيق ما يقراه
+name: Spring test out
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: "رقم التشغيل", type: string, required: true }
+      name: { description: "اسم الفرع (spring-test-...)", type: string, required: true }
+permissions: { contents: write, actions: read }
+jobs:
+  out:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: "spring-*", run-id: "${{ inputs.run }}", github-token: "${{ github.token }}" }
+      - run: |
+          case "${{ inputs.name }}" in spring-test-*) ;; *) echo "bad name"; exit 1;; esac
+          mkdir o && cp parts/*/*.png parts/*/index.json o/ 2>/dev/null; ls o | wc -l
+          cd o && git init -q && git checkout -q -b t && git add . && git -c user.name=dalil-bot -c user.email=ci@dalil commit -qm "test ${{ inputs.run }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "t:${{ inputs.name }}"
