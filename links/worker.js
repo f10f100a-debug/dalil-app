@@ -17,7 +17,14 @@ function satGo(url) {
   const d = (t) => new Date(t).toISOString().slice(0, 10), u = new URL(SAT_BASE);
   u.searchParams.set("zoom", "14"); u.searchParams.set("lat", la.toFixed(5)); u.searchParams.set("lng", lo.toFixed(5));
   u.searchParams.set("fromTime", d(Date.now() - 14 * 864e5) + "T00:00:00.000Z"); u.searchParams.set("toTime", d(Date.now()) + "T23:59:59.999Z");
-  return new Response(null, { status: 302, headers: { location: u.toString(), "cache-control": "no-store", "referrer-policy": "no-referrer" } });
+  // صفحة صغيرة بدل التحويل المباشر: تبين «جاري الفتح» وزر يدوي (سفاري بالآيفون كان يعلق على صفحة بيضا)
+  const t = u.toString().replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="refresh" content="1;url=' + t + '"><title>دليل</title></head>'
+    + '<body style="font-family:-apple-system,system-ui,sans-serif;background:#F2EFE9;color:#3b2f1e;text-align:center;padding:60px 20px">'
+    + '<p style="font-size:18px">جاري فتح صورة النقطة…</p><p style="font-size:14px;opacity:.7">الموقع ثقيل شوي، ممكن ياخذ ثواني</p>'
+    + '<a href="' + t + '" rel="noreferrer" style="display:inline-block;margin-top:18px;padding:14px 26px;border-radius:14px;background:#2E7D52;color:#fff;text-decoration:none;font-size:17px">افتح الصورة</a>'
+    + '</body></html>';
+  return new Response(html, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" } });
 }
 // 4 ديسمبر: Android App Links — بصمة شهادة توقيع التطبيق في Google Play (Play Console ← توقيع التطبيق)
 const ASSETLINKS = [{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "com.alluhaybi.dalil",

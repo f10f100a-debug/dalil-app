@@ -12,4 +12,4 @@ jobs:
           done
           # 13 ديسمبر: رابط الصورة — نطبع الحالة بس (العنوان ما ينطبع بالسجل العام)
           code=$(curl -s -o /dev/null -D h2.txt -w '%{http_code}' "https://dalilbarr.com/s?lat=27.87120&lng=42.96020"); n=$(grep -ci '^location: https' h2.txt || true)
-          echo "::notice::/s -> $code location=$n"
+          echo "::notice::/s -> $code location=$n page=$(curl -s "https://dalilbarr.com/s?lat=27.87120&lng=42.96020" | grep -c "جاري فتح")"
