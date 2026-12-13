@@ -390,7 +390,7 @@ function setHeadingPref(v){if(orientMode!=='auto')return;headingPref=v;try{local
 let orientMode='auto',autoFollow=false,autoFollowPending=false;
 // 4 ديسمبر (تجربة dalil_lab_orientfix، أبو مالك: «الخريطة ما تلتزم بالإعدادات — أسويها من أيقونة الخريطة»، وضعه «اتجاه الحركة»):
 // كل ما تنفتح الخريطة أو يتغيّر الإعداد ترجع لوضع الإعدادات، حتى لو حوّلتها شمال للأعلى من الأيقونة آخر مرة (الأيقونة تبقى للتغيير المؤقت)
-function orientFix(){try{return localStorage.getItem('dalil_lab_orientfix')==='1'}catch(e){return false}}
+function orientFix(){try{return localStorage.getItem('dalil_lab_orientfix')!=='0'}catch(e){return false}}
 // (نفس التجربة) لفّة إصبعين غير مقصودة: نحسبها لفّة بعد 25° بدل 10°، وإذا لفيتها بيدك وأنت تسوق ترجع تدور مع اتجاهك بعد 20 ث بدون لمس
 let lastTouchAt=0;
 function wantsTurn(){return orientMode!=='north'&&!(orientMode==='auto'&&headingPref==='north')}
@@ -1524,7 +1524,7 @@ if(noglLab()&&/[?&]nogltest=1/.test(location.search)){window.__mapOk=1;const go=
 // الفحص نجح لكن المحرك نفسه فشل؟ نفس المعالجة (ونسجل السبب)
 addEventListener('error',e=>{if(!glReady&&/WebGL/.test(e.message||'')){const m=glFail('map',e.message);try{parent!==window&&parent.__dalilReport&&parent.__dalilReport(m,'map.html')}catch(_){}}});
 /* 30 نوفمبر (تجربة dalil_lab_andlite، أبو مالك: «يشتكي شخص إن التطبيق ثقيل في الأندرويد — الخرائط»): دقة رسم الخريطة بالأندرويد 2 كحد أقصى (1.5 للجوالات 4 جيجا وأقل) بدل دقة الشاشة الكاملة (3 وأكثر) */
-const ANDROID_UA=/Android/i.test(navigator.userAgent||''),ANDLITE=(()=>{try{return ANDROID_UA&&localStorage.getItem('dalil_lab_andlite')==='1'}catch(e){return false}})(),ANDPR=ANDLITE?Math.min(devicePixelRatio||1,navigator.deviceMemory&&navigator.deviceMemory<=4?1.5:2):0;
+const ANDROID_UA=/Android/i.test(navigator.userAgent||''),ANDLITE=(()=>{try{const v=localStorage.getItem('dalil_lab_andlite');return ANDROID_UA&&(v==='1'||(v!=='0'&&!!navigator.deviceMemory&&navigator.deviceMemory<=4))}catch(e){return false}})()/* 13 ديسمبر «عمم»: تلقائي للأندرويد الضعيف (ذاكرة ≤4 جيجا) بس */,ANDPR=ANDLITE?Math.min(devicePixelRatio||1,navigator.deviceMemory&&navigator.deviceMemory<=4?1.5:2):0;
 window.__mapOk=1;const gl=new maplibregl.Map({container:layer,interactive:false,attributionControl:false,fadeDuration:0,...(ANDPR?{pixelRatio:ANDPR}:{}),minZoom:2,maxZoom:19,center:[45,24],zoom:6,
   style:{version:8,glyphs:abs('vendor/glyphs/')+'{fontstack}/{range}.pbf',
     sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19},
@@ -2387,7 +2387,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   const iv=setInterval(()=>{try{add()}catch(e){done=true}if(done)clearInterval(iv)},1000);
 })();
 // 11 ديسمبر (أبو مالك: «الفياض تطلع على 20 كيلو زوم»): تجربة dalil_lab_fylbl — من بعيد أسماء أكثف الفياض بس وبخط أصغر، والباقي يطلع لما تقرّب
-(function(){let on=false;try{on=localStorage.getItem('dalil_lab_fylbl')==='1'}catch(e){}if(!on)return;
+(function(){let on=true;try{on=localStorage.getItem('dalil_lab_fylbl')!=='0'}catch(e){}if(!on)return;   // 13 ديسمبر «عمم»
   let n=0;const FYDD=new Set();const iv=setInterval(()=>{try{if(++n>90){clearInterval(iv);return}if(!hasGL()||!glOk())return;let ok=0;
     if(gl.getLayer('fayd-lbl')){gl.setLayerZoomRange('fayd-lbl',8,10);gl.setLayoutProperty('fayd-lbl','text-size',TS(9.5));ok++}   // بعيد: الكثيفة بس، وتختفي لما تطلع الأسماء الثانية (ما تتكرر)
     if(gl.getLayer('fy-lbl-g')){gl.setLayerZoomRange('fy-lbl-g',10,24);gl.setLayoutProperty('fy-lbl-g','text-size',['interpolate',['linear'],['zoom'],10,TS(9.5),12,TS(12)]);ok++}   // متوسط: الفياض اللي فيها ربيع
@@ -2530,7 +2530,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
       const v=show&&on?'visible':'none';if(gl.getLayer(id)&&gl.getLayoutProperty(id,'visibility')!==v)gl.setLayoutProperty(id,'visibility',v)})}
   // 5 ديسمبر (تجربة dalil_lab_satgap — مشترك: «عندي كذا بالخريطة»): «صورة القمر» تغطي القطع اللي فيها خضرة بس، والقطعة بلا صورة كانت تطلع
   //   لون الخريطة تحتها (أسود بالليلي). الحين خلفية رملية هادية تحت الصور (الطرق والأسماء فوقها مثل ما هي)
-  const SGL=(()=>{try{return localStorage.getItem('dalil_lab_satgap')==='1'}catch(e){return false}})();
+  const SGL=(()=>{try{return localStorage.getItem('dalil_lab_satgap')!=='0'}catch(e){return false}})();
   function satGap(on){if(!SGL)return;const id='spr-satgap',dk=/^(dark|red)$/.test(document.documentElement.getAttribute('data-theme')||''),col=dk?'#5E5444':'#E6DAC0';
     try{if(!gl.getLayer(id)){if(!on)return;gl.addLayer({id,type:'background',layout:{visibility:'none'},paint:{'background-color':col,'background-opacity':.97}})}
       const first=gl.getStyle().layers.find(l=>l.id==='sprt-s'||l.id.startsWith('sps-'));const bf=first?first.id:(sprBefore()||undefined);
@@ -2567,7 +2567,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   // 22 نوفمبر: مهلة 12 ثانية (على 4G الطلب ممكن يعلق للأبد فما تطلع الطبقة ولا مفتاحها) + إعادة محاولة كل دقيقة
   // 9 ديسمبر (تجربة dalil_lab_sprweak — أبو مالك: «الشبكة ضعيفة والربيع ما وصل»): الفهرس اللي جا من المحفوظ عليه علامة من ملف الخدمة → سطر «من آخر نسخة محفوظة»،
   //   والمحاولة تتعاد بعد 10 ث (ثم 20، 30… لين دقيقة) بدل دقيقة كاملة، وسطر «النت ضعيف» إذا الطبقة شغالة وما وصل شي
-  const SWEAK=(()=>{try{return localStorage.getItem('dalil_lab_sprweak')==='1'}catch(e){return false}})();let wkOld=false,wkTry=0;const wkT0=Date.now();
+  const SWEAK=(()=>{try{return localStorage.getItem('dalil_lab_sprweak')!=='0'}catch(e){return false}})();let wkOld=false,wkTry=0;const wkT0=Date.now();
   const tf=u=>Promise.race([fetch(u).then(r=>{if(SWEAK&&r.ok&&/\/index\.json/.test(u))try{wkOld=!!r.headers.get('x-dalil-old')}catch(e){}return r.ok?r.json():null}).catch(()=>null),new Promise(ok=>setTimeout(()=>ok(null),12000))]);
   const get=b=>Promise.all([tf(b+'index.json?h='+h+OQ),tf(b+'sat.json?h='+h+OQ)]);
   // 6 ديسمبر (تجربة dalil_lab_wetfix — مشترك القريات): بيانات تجريبية بفرع spring-lab (آخر صورة مبلولة/مغبرة ما تمسح الربيع)

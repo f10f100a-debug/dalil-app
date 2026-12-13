@@ -181,6 +181,8 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;window._
 (function(){try{if(localStorage.getItem('dalil_lab_font')!=='0')document.documentElement.classList.add('ftj')}catch(e){}})();
 // 13 ديسمبر (تجربة dalil_lab_ipad، أبو مالك: «بالآيباد ما ظهر ملء الشاشة»): الشاشات العريضة (700+) ياخذ التطبيق عرض أكبر بدل عمود الجوال 480
 (function(){try{if(localStorage.getItem('dalil_lab_ipad')==='1')document.documentElement.classList.add('lab-ipad')}catch(e){}})();
+// 13 ديسمبر (أبو مالك «عمم» + تنظيف): تجارب انتهت أو تعممت — نمسح مفاتيحها عشان المعممة تشتغل بإعدادها الافتراضي والفحص يطفى
+try{['dalil_lab_gshort','dalil_lab_orientfix','dalil_lab_owner','dalil_lab_fylbl','dalil_lab_sprweak','dalil_lab_satgap','dalil_lab_grow','dalil_lab_andlite','dalil_lab_obvid','dalil_lab_brdbg','dalil_br_wrtest','dalil_lab_bootdiag','dalil_lab_glite'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
 // تطبيق المظهر قبل رسم الصفحة لتجنّب الوميض الأبيض ليلًا.
 (function(){var p='auto';try{p=localStorage.getItem('dalil_theme')||'auto'}catch(e){}
 var t=p==='auto'?(function(){var q={lat:24.71,lng:46.68};try{var v=JSON.parse(localStorage.getItem('dalil_sun_pos')||'null');if(v&&isFinite(v.lat)&&isFinite(v.lng))q=v}catch(e){}return (function(a,b,d){var r=Math.PI/180,J=+d/864e5+2440587.5,s=2451545.0009-b/360+Math.round(J-2451545.0009+b/360),M=(357.5291+.98560028*(s-2451545))%360,L=(M+102.9372+1.9148*Math.sin(M*r)+.02*Math.sin(2*M*r)+180)%360,t=s+.0053*Math.sin(M*r)-.0069*Math.sin(2*L*r),e=Math.asin(Math.sin(L*r)*Math.sin(23.44*r)),w=Math.acos((Math.sin(-.833*r)-Math.sin(a*r)*Math.sin(e))/(Math.cos(a*r)*Math.cos(e)))/(2*Math.PI);return J<t-w||J>t+w})(q.lat,q.lng,new Date())?'dark':'light'})():p;
@@ -2475,7 +2477,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(++taps < 5) return; taps = 0;
       let box = document.getElementById('labBox'); if(box){ box.remove(); return; }
       box = document.createElement('div'); box.id = 'labBox'; box.style.cssText = 'margin-top:10px;text-align:right;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;line-height:1.9';
-      const LABS = [['dalil_lab_ipad', '📱 الآيباد والشاشات الكبيرة: التطبيق ياخذ عرض الشاشة بدل عمود الجوال'], ['dalil_lab_satlink', '📡 زر «صورة القمر» لأي نقطة بالخريطة (يفتح صورة آخر أسبوعين للنقطة نفسها)'], ['dalil_lab_springlab', '🌱 طبقة ربيع تجريبية (صور أحدث مع تصحيح المبالغة)'], ['dalil_lab_navpeek', '🧭 أثناء التوجيه: اسحب البطاقة لتحت تصير شريط رفيع (المسافة والوقت) والخريطة تبان كاملة'], ['dalil_lab_wxifs', '🌡️ حرارة الليل أدق: من نموذج أدق للبر (يطفّي تصحيح المحطات)'], ['dalil_lab_brkeep', '🛣️ مسار البر ما يختفي لما تختار نقطة ثانية (وقت التوجيه يسألك أول)'], ['dalil_lab_fylbl', '🏷️ أسماء الفياض أخف من بعيد: الكثيفة بس، والباقي لما تقرّب'], ['dalil_lab_cmpkeep', '🧭 «بالبوصلة» من الخريطة بدون ما يضيع مسار البر المرسوم'], ['dalil_lab_eta', '⏱️ وقت الوصول بمسار البر: يحسب كل جزء باقي حسب نوع طريقه (بدل سرعتك الحين لكل المسافة) — ما يتقلب 22 د ثم 52 د'], ['dalil_lab_sprweak', '🌱 الربيع مع النت الضعيف: يعرض آخر نسخة محفوظة بعد ثانيتين بدل الانتظار + سطر يوضح «من المحفوظ» أو «النت ضعيف»'], ['dalil_lab_brdbg', '🔧 تشخيص مسار البر: سطر فني تحت البطاقة وقت التوجيه (للفحص فقط)'], ['dalil_lab_wxobs', '🌡️ الأجواء أدق: حرارة مصححة بالرصد، «صحو» بدل الغيم الخفيف، واسم مكانك فوق الحرارة'], ['dalil_br_wrtest', '🌧️ تجربة تنبيه الوادي: يفترض نزل مطر 10 مم على كل وادي يقطعه مسار البر (للتجربة فقط — طفّها بعدها)'], ['dalil_lab_grow', '⭐ تقييمات أكثر: بطاقة تقييم بالأندرويد + «حمّل التطبيق» لمستخدمي المتصفح بعد لحظة نجاح (بالتجربة تطلع من أول مرة)'], ['dalil_lab_glite', '🗺️ الخريطة المبسطة (بدون WebGL) — للتجربة: تظهر بدل الخريطة الكاملة لجوالات «نمط المنع»'], ['dalil_lab_satgap', '🛰️ «صورة القمر» بالربيع: خلفية رملية مكان القطع اللي ما لها صورة (بدل الأسود بالليلي)'], ['dalil_lab_gshort', '🔗 لصق رابط قوقل ماب المختصر (maps.app.goo.gl) + «اعرضه على الخريطة»'], ['dalil_lab_orientfix', '🧭 الخريطة تلتزم باتجاه الإعدادات كل ما تفتحها (مثل «اتجاه الحركة»)'], ['dalil_lab_andlite', '🤖 خريطة أخف للأندرويد (دقة رسم أقل — أسلس بالجوالات المتوسطة)'], ['dalil_lab_obvid', '🎬 فيديو الجيب في شاشة الترحيب (أول مرة)'], ['dalil_lab_bootdiag', '⏱️ قياس سرعة فتح التطبيق (يرسل الأوقات لـClaude)'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)'], ['dalil_lab_owner', '👑 صاحب الغرفة (إخراج عضو وتغيير الرمز)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
+      const LABS = [['dalil_lab_satlink', '📡 زر «صورة القمر» لأي نقطة بالخريطة (يفتح صورة آخر أسبوعين للنقطة نفسها)'], ['dalil_lab_springlab', '🌱 طبقة ربيع تجريبية (صور أحدث مع تصحيح المبالغة)'], ['dalil_lab_navpeek', '🧭 أثناء التوجيه: اسحب البطاقة لتحت تصير شريط رفيع (المسافة والوقت) والخريطة تبان كاملة'], ['dalil_lab_wxifs', '🌡️ حرارة الليل أدق: من نموذج أدق للبر (يطفّي تصحيح المحطات)'], ['dalil_lab_brkeep', '🛣️ مسار البر ما يختفي لما تختار نقطة ثانية (وقت التوجيه يسألك أول)'], ['dalil_lab_cmpkeep', '🧭 «بالبوصلة» من الخريطة بدون ما يضيع مسار البر المرسوم'], ['dalil_lab_eta', '⏱️ وقت الوصول بمسار البر: يحسب كل جزء باقي حسب نوع طريقه (بدل سرعتك الحين لكل المسافة) — ما يتقلب 22 د ثم 52 د'], ['dalil_lab_wxobs', '🌡️ الأجواء أدق: حرارة مصححة بالرصد، «صحو» بدل الغيم الخفيف، واسم مكانك فوق الحرارة'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
       const get = k=>{ try{ if(k === 'dalil_lab_icons') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_font') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_home'){ const v = localStorage.getItem(k); return v === '1' || (v !== '0' && Date.now() >= Date.parse('2026-11-17T17:30:00+03:00')); } return ['dalil_lab_layout', 'dalil_lab_week', 'dalil_lab_nc', 'dalil_lab_camp', 'dalil_lab_where', 'dalil_lab_coords', 'dalil_lab_style', 'dalil_lab_poi', 'dalil_lab_ruler', 'dalil_lab_rainbar', 'dalil_lab_fastgps', 'dalil_lab_pttwait', 'dalil_lab_wkheavy', 'dalil_lab_xclr', 'dalil_lab_xbig', 'dalil_lab_sprdb', 'dalil_lab_rlfit', 'dalil_lab_pinsave', 'dalil_lab_fylbl', 'dalil_lab_fydens', 'dalil_lab_plink', 'dalil_lab_shrfab', 'dalil_lab_trkshort', 'dalil_lab_mapfollow', 'dalil_lab_fynew', 'dalil_lab_fyshelf', 'dalil_lab_spring', 'dalil_lab_fydot', 'dalil_lab_r2', 'dalil_lab_sproff', 'dalil_lab_nogl', 'dalil_lab_sprunder', 'dalil_lab_wk2', 'dalil_lab_fastboot', 'dalil_lab_fyfix', 'dalil_lab_blobs', 'dalil_lab_early2', 'dalil_lab_barrback', 'dalil_lab_trim', 'dalil_lab_names5', 'dalil_lab_bigarrow', 'dalil_lab_tour', 'dalil_lab_pushctx'].includes(k) ? localStorage.getItem(k) !== '0' : k === 'dalil_lab_mapfull' && /iPhone|iPad|iPod|DalilApp\/|Android/i.test(navigator.userAgent || '') ? localStorage.getItem(k) !== '0' : localStorage.getItem(k) === '1'; }catch(e){ return false; } };
@@ -5836,7 +5838,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     setPasteDetected(false);
     state.pasteParsed = null;
   }
-  function gShortLab(){ try{ return localStorage.getItem('dalil_lab_gshort') === '1'; }catch(e){ return false; } }
+  function gShortLab(){ try{ return localStorage.getItem('dalil_lab_gshort') !== '0'; }catch(e){ return false; } }
   // بعد اكتشاف موقع يصبح «التوجّه فورًا» هو الزر الأساسي.
   function setPasteDetected(found){
     if(gShortLab()){   // 4 ديسمبر (تجربة dalil_lab_gshort): «اعرض على الخريطة» قبل الحفظ
@@ -8526,7 +8528,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const tell = ()=>{ const f = document.getElementById('trackMapFrame'); try{ if(f && f.contentWindow) f.contentWindow.postMessage({type:'DALIL_MAP_PREFS'}, location.origin); }catch(e){} };
     const mark = ()=>{ const v = cur(); document.querySelectorAll('[data-orient]').forEach(c=>{ c.classList.toggle('active', c.dataset.orient === v); c.setAttribute('aria-checked', String(c.dataset.orient === v)); }); setText('orientNote', NOTE[v] + ' التدوير بإصبعين يبقى متاح، وزر الشمال يرجّعها.'); };
     mark();
-    document.querySelectorAll('[data-orient]').forEach(c=>c.addEventListener('click', ()=>{ try{ if(c.dataset.orient === 'compass' && localStorage.getItem('dalil_lab_orientfix') === '1' && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(()=>{}); }catch(e){} try{ localStorage.setItem('dalil_map_orient', c.dataset.orient); if(c.dataset.orient === 'north') localStorage.setItem('dalil_map_heading', 'north'); else localStorage.setItem('dalil_map_heading', 'auto'); }catch(e){} mark(); tell(); }));
+    document.querySelectorAll('[data-orient]').forEach(c=>c.addEventListener('click', ()=>{ try{ if(c.dataset.orient === 'compass' && localStorage.getItem('dalil_lab_orientfix') !== '0' && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(()=>{}); }catch(e){} try{ localStorage.setItem('dalil_map_orient', c.dataset.orient); if(c.dataset.orient === 'north') localStorage.setItem('dalil_map_heading', 'north'); else localStorage.setItem('dalil_map_heading', 'auto'); }catch(e){} mark(); tell(); }));
     const af = document.getElementById('mapAutoFollow');
     af.checked = true; try{ af.checked = localStorage.getItem('dalil_map_autofollow') !== '0'; }catch(e){}
     af.addEventListener('change', ()=>{ try{ localStorage.setItem('dalil_map_autofollow', af.checked ? '1' : '0'); }catch(e){} tell(); });
@@ -9364,7 +9366,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     }
   }
   window.__dalilHappy = function(why){
-    if((GROW || 0) && (window.DALIL_ANDROID || !window.DALIL_NATIVE)){ growHappy(why); return; }
+    if(LSG('dalil_lab_grow') !== '0' && (window.DALIL_ANDROID || !window.DALIL_NATIVE)){ growHappy(why); return; }   // 13 ديسمبر «عمم»: للكل بشروطه (3 أيام/لحظتين)، و'1' = بدون شروط للفحص
     if(!window.DALIL_NATIVE || window.DALIL_ANDROID || LSG('dalil_rated')) return;
     const n = (+LSG('dalil_happy') || 0) + 1; LSS('dalil_happy', String(n));
     const first = +LSG('dalil_first_open') || Date.now(), last = +LSG('dalil_rate_asked') || 0;
@@ -9527,7 +9529,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
 <script>
 /* 29 نوفمبر (تجربة dalil_lab_obvid، أبو مالك: فيديو الجيب بشعار دليل): شاشة الترحيب (أول مرة بس) بخلفية فيديو 4 ثواني يعيد نفسه، بدون صوت
    + زر «▶️ اعرض شاشة الترحيب» في التجارب عشان يشوفها بدون ما يمسح التطبيق */
-(function(){ let on = false; try{ on = localStorage.getItem('dalil_lab_obvid') === '1'; }catch(e){}
+(function(){ let on = false; try{ on = localStorage.getItem('dalil_lab_obvid') !== '0'; }catch(e){}   // 13 ديسمبر «عمم» (أبو مالك: «افعل ما تراه»)
   const ob = document.getElementById('onboard'); if(!ob) return;
   function dress(force){ if(!(on || force) || ob.classList.contains('obv')) return; ob.classList.add('obv');
     const st = document.createElement('style'); st.textContent = `
@@ -9548,6 +9550,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const v = document.createElement('video'); v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.poster = 'assets/intro-poster.jpg'; v.src = 'assets/intro-loop.mp4';
     const sh = document.createElement('div'); sh.className = 'obv-sh';
     ob.prepend(sh); ob.prepend(v); try{ v.play().catch(()=>{}); }catch(e){}
+    // 13 ديسمبر: لو الفيديو ما اشتغل خلال ثانيتين (نت ضعيف / جوال قديم يمنع التشغيل التلقائي) نرجع لشاشة الترحيب العادية بدل الأسود
+    setTimeout(()=>{ try{ if(!(v.currentTime > 0) && !force){ v.remove(); sh.remove(); ob.classList.remove('obv'); } }catch(e){} }, 2000);
     // لو الشاشة انقفلت نوقف الفيديو (بطارية)
     new MutationObserver(()=>{ const vis = ob.style.display !== 'none' && getComputedStyle(ob).display !== 'none'; try{ vis ? v.play().catch(()=>{}) : v.pause(); }catch(e){} }).observe(ob, {attributes:true, attributeFilter:['style']});
   }
