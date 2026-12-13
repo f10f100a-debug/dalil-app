@@ -4,7 +4,8 @@ name: Spring layer
 # 11 ديسمبر: تشغيل التجربة باسم مختلف — عشان حارس «تشغيل قريب» ما يوقف المسح المجدول حق الكل بسببه
 run-name: ${{ inputs.target == 'spring-lab' && 'Spring layer (lab)' || 'Spring layer' }}
 on:
-  schedule: [{ cron: "23 19 * * 1,5" }]   # 24 نوفمبر: 10:23 مساء الاثنين والجمعة بتوقيت الرياض (كان 4 الفجر — GitHub يتأخر لين 10 ساعات)
+  # 13 ديسمبر: المسح المجدول موقوف لين يعتمد أبو مالك تصحيح صور ديسمبر (مبالغة الصمّان 12 ديسمبر) — يرجع بعد «عمم»
+  # schedule: [{ cron: "23 19 * * 1,5" }]   # 24 نوفمبر: 10:23 مساء الاثنين والجمعة بتوقيت الرياض (كان 4 الفجر — GitHub يتأخر لين 10 ساعات)
   workflow_dispatch:
     inputs:
       bbox: { description: "جزء واحد للتجربة: غرب,جنوب,شرق,شمال (فاضي = كل المناطق)", type: string, default: "" }
@@ -13,6 +14,7 @@ on:
       wetfix: { description: "تجاهل آخر صورة لو أقل خضرة بوضوح من اللي قبلها (مبلولة/غبار) — مفعّل افتراضيًا من 7 ديسمبر، 0 = إيقاف", type: string, default: "" }
       target: { description: "الفرع (spring-data = الكل، spring-lab = تجربة على جوال أبو مالك)", type: string, default: "spring-data" }
       shift: { description: "11 ديسمبر (تجربة النفود): 1 = نطرح الزيادة العامة بالمنطقة (رمل النفود يخضرّ كله شوي بعد المطر) — فاضي = الافتراضي (الغرب والجنوب بس)", type: string, default: "" }
+      shiftk: { description: "قوة الإزاحة خارج الغرب والجنوب (0.5 = نص) — مع shift=1", type: string, default: "" }
 permissions: { contents: write, actions: write, issues: write }
 jobs:
   plan:
@@ -55,7 +57,7 @@ jobs:
         with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
       - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - run: pip install --quiet rasterio numpy pillow
-      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ format('{0}', inputs.wetfix) != '0' && '1' || '' }}", SPRING_SHIFT: "${{ inputs.shift }}" }
+      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ format('{0}', inputs.wetfix) != '0' && '1' || '' }}", SPRING_SHIFT: "${{ inputs.shift }}", SPRING_SHIFT_K: "${{ inputs.shiftk }}" }
         run: |
           python3 tools/fayd/springlayer.py
           python3 -c "import json;json.dump({'bbox':[float(x) for x in '${{ matrix.bbox }}'.split(',')]},open('out/part.json','w'))"
