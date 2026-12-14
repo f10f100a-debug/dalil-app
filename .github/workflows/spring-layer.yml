@@ -20,6 +20,8 @@ on:
       slope: { description: "ميل بالدرجات فوقه «كثيف» ينزل «متوسط» (فاضي = بدون)", type: string, default: "" }
       probe: { description: "نقاط معايرة lat,lng;lat,lng (تطبع بالسجل)", type: string, default: "" }
       wbase: { description: "شتاء بشتاء: سنين أجدب ديسمبر مثل 2018-2025 (فاضي = بدون)", type: string, default: "" }
+      persist: { description: "الخضرة لازم تثبت بصورتين (1 = تشغيل)", type: string, default: "" }
+      hollow: { description: "الكثيف بس بالمنخفضات والفياض (1 = تشغيل)", type: string, default: "" }
 permissions: { contents: write, actions: write, issues: write }
 jobs:
   plan:
@@ -44,7 +46,7 @@ jobs:
       - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - id: p
         if: steps.g.outputs.skip != '1'
-        env: { BBOX: "${{ inputs.bbox }}" }
+        env: { BBOX: "${{ inputs.bbox }}", SEAM: "${{ inputs.seam }}" }
         run: echo "m=$(python3 tools/fayd/spring_parts.py)" >> "$GITHUB_OUTPUT"
   parts:
     needs: plan
@@ -62,7 +64,7 @@ jobs:
         with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
       - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - run: pip install --quiet rasterio numpy pillow
-      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ format('{0}', inputs.wetfix) != '0' && '1' || '' }}", SPRING_SHIFT: "${{ inputs.shift }}", SPRING_SHIFT_K: "${{ inputs.shiftk }}", SPRING_SEAM: "${{ inputs.seam }}", SPRING_DENSE: "${{ inputs.dense }}", SPRING_SLOPE: "${{ inputs.slope }}", SPRING_PROBE: "${{ inputs.probe }}", SPRING_WBASE: "${{ inputs.wbase }}" }
+      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ format('{0}', inputs.wetfix) != '0' && '1' || '' }}", SPRING_SHIFT: "${{ inputs.shift }}", SPRING_SHIFT_K: "${{ inputs.shiftk }}", SPRING_SEAM: "${{ inputs.seam }}", SPRING_DENSE: "${{ inputs.dense }}", SPRING_SLOPE: "${{ inputs.slope }}", SPRING_PROBE: "${{ inputs.probe }}", SPRING_WBASE: "${{ inputs.wbase }}", SPRING_PERSIST: "${{ inputs.persist }}", SPRING_HOLLOW: "${{ inputs.hollow }}" }
         run: |
           python3 tools/fayd/springlayer.py
           python3 -c "import json;json.dump({'bbox':[float(x) for x in '${{ matrix.bbox }}'.split(',')]},open('out/part.json','w'))"
