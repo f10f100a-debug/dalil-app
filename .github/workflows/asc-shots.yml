@@ -1,0 +1,24 @@
+name: App Store screenshots
+# صور المتجر (آيفون 6.9) من المستودع الخاص (store/) — check: يقرأ بس · upload: يستبدل صور 6.9 بالنسخة القابلة للتعديل
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: "check أو upload", type: string, default: "check" }
+permissions: { contents: read }
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Core tools (private)
+        uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: "tools/store\nstore" }
+      - name: Screenshots
+        working-directory: .core
+        env:
+          MODE: ${{ inputs.mode }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 || secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          python3 -m pip install --quiet pyjwt cryptography
+          python3 tools/store/asc_shots.py
