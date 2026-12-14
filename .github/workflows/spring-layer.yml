@@ -16,6 +16,9 @@ on:
       shift: { description: "11 ديسمبر (تجربة النفود): 1 = نطرح الزيادة العامة بالمنطقة (رمل النفود يخضرّ كله شوي بعد المطر) — فاضي = الافتراضي (الغرب والجنوب بس)", type: string, default: "" }
       shiftk: { description: "قوة الإزاحة خارج الغرب والجنوب (0.5 = نص) — مع shift=1", type: string, default: "" }
       seam: { description: "تجربة (1 = تشغيل)", type: string, default: "" }
+      dense: { description: "حد «كثيف» (افتراضي 0.09)", type: string, default: "" }
+      slope: { description: "ميل بالدرجات فوقه «كثيف» ينزل «متوسط» (فاضي = بدون)", type: string, default: "" }
+      probe: { description: "نقاط معايرة lat,lng;lat,lng (تطبع بالسجل)", type: string, default: "" }
 permissions: { contents: write, actions: write, issues: write }
 jobs:
   plan:
@@ -58,7 +61,7 @@ jobs:
         with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
       - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - run: pip install --quiet rasterio numpy pillow
-      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ format('{0}', inputs.wetfix) != '0' && '1' || '' }}", SPRING_SHIFT: "${{ inputs.shift }}", SPRING_SHIFT_K: "${{ inputs.shiftk }}", SPRING_SEAM: "${{ inputs.seam }}" }
+      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_D: "${{ inputs.d }}", SPRING_OUT: "out", SPRING_WETFIX: "${{ format('{0}', inputs.wetfix) != '0' && '1' || '' }}", SPRING_SHIFT: "${{ inputs.shift }}", SPRING_SHIFT_K: "${{ inputs.shiftk }}", SPRING_SEAM: "${{ inputs.seam }}", SPRING_DENSE: "${{ inputs.dense }}", SPRING_SLOPE: "${{ inputs.slope }}", SPRING_PROBE: "${{ inputs.probe }}" }
         run: |
           python3 tools/fayd/springlayer.py
           python3 -c "import json;json.dump({'bbox':[float(x) for x in '${{ matrix.bbox }}'.split(',')]},open('out/part.json','w'))"
