@@ -249,9 +249,9 @@ body.embed.fs.has-target .ctrl,body.embed.fs.has-target .badge{bottom:calc(var(-
   <label class="lp-row"><span>رادار الأمطار — لحظي <small class="lp-tag lp-tag-b">إنترنت</small></span><input type="checkbox" id="lpRadar"></label>
   <div class="lp-sub">رادارات الأرصاد الأرضية (15 رادارًا) · تتحدث كل 10 دقائق · ▶ لحركة المطر آخر ساعتين · أضعف بعيدًا عن المدن وفي الربع الخالي وأطراف الشرقية</div>
   <label class="lp-row"><span>البرق الآن <small class="lp-tag lp-tag-b">إنترنت</small></span><input type="checkbox" id="lpLightning"></label>
-  <div class="lp-sub">صواعق آخر دقائق من القمر الأوروبي (MTG) · البرق يعني سحبًا رعدية وقد يصاحبها برد وسيول</div>
+  <div class="lp-sub">صواعق آخر دقائق من القمر الصناعي · البرق يعني سحبًا رعدية وقد يصاحبها برد وسيول</div>
   <label class="lp-row"><span>السحب الآن <small class="lp-tag lp-tag-b">إنترنت</small></span><input type="checkbox" id="lpClouds"></label>
-  <div class="lp-sub">القمر الأوروبي الثابت فوق المنطقة (EUMETSAT) · تتحدث كل 15 دقيقة تقريبًا · الفاتح سحب عادية، والأزرق الداكن سحب عالية باردة (رعدية غالبًا)</div>
+  <div class="lp-sub">القمر الصناعي الثابت فوق المنطقة · تتحدث كل 15 دقيقة تقريبًا · الفاتح سحب عادية، والأزرق الداكن سحب عالية باردة (رعدية غالبًا)</div>
   <label class="lp-row"><span>المطر من الأقمار — تقديري <small class="lp-tag lp-tag-b">إنترنت</small></span><input type="checkbox" id="lpRain"></label>
   <div class="lp-sub">من أقمار NASA (IMERG) · يغطي الأماكن البعيدة عن الرادار · متأخر 4–6 ساعات (ليس لحظيًا) · الأزرق خفيف والأحمر غزير · التحذيرات الرسمية من الأرصاد</div>
   <div id="lpUser"></div>
@@ -684,8 +684,8 @@ body.full .lp-g{margin-top:6px;width:100%}
 $('#lpClose').onclick=()=>layersPanel.classList.remove('show');
 $('#lpBase').onclick=e=>{const b=e.target.closest('[data-base]');if(b)setBase(b.dataset.base)};
 for(const[id,key]of[['#lpHs','hs'],['#lpContour','contour'],['#lpWadi','wadi'],['#lpDalil','dalil'],['#lpCoords','coords'],['#lpMine','mine'],['#lpNdvi','ndvi'],['#lpWater','water'],['#lpRain','rain'],['#lpClouds','clouds'],['#lpRadar','radar'],['#lpLightning','lightning']])$(id).onchange=e=>{LP[key]=e.target.checked;saveLP();applyPrefs();
-  if(key==='clouds'&&LP.clouds){status.textContent=navigator.onLine?'السحب الآن من القمر الأوروبي — اضغط ▶ لترى حركتها واتجاهها لآخر 3 ساعات. الأزرق الداكن سحب رعدية غالبًا':'طبقة السحب تحتاج اتصالًا بالإنترنت';if(z>8){const c=stageToLatLng(innerWidth/2,innerHeight/2);z=7;setView('free');const[wx,wy]=world(c.lat,c.lng);cx=wx+innerWidth/2-originX;cy=wy+innerHeight/2-originY;render()}}
-  if(key==='rain'&&LP.rain){status.textContent=navigator.onLine?'المطر من أقمار NASA لآخر الساعات — اضغط ▶ لترى اتجاه السحب الممطرة. صغّر الخريطة لترى المملكة':'طبقة المطر تحتاج اتصالًا بالإنترنت';if(z>8){const c=stageToLatLng(innerWidth/2,innerHeight/2);z=7;setView('free');const[wx,wy]=world(c.lat,c.lng);cx=wx+innerWidth/2-originX;cy=wy+innerHeight/2-originY;render()}}
+  if(key==='clouds'&&LP.clouds){status.textContent=navigator.onLine?'السحب الآن من القمر الصناعي — اضغط ▶ لترى حركتها واتجاهها لآخر 3 ساعات. الأزرق الداكن سحب رعدية غالبًا':'طبقة السحب تحتاج اتصالًا بالإنترنت';if(z>8){const c=stageToLatLng(innerWidth/2,innerHeight/2);z=7;setView('free');const[wx,wy]=world(c.lat,c.lng);cx=wx+innerWidth/2-originX;cy=wy+innerHeight/2-originY;render()}}
+  if(key==='rain'&&LP.rain){status.textContent=navigator.onLine?'المطر من الأقمار الصناعية لآخر الساعات — اضغط ▶ لترى اتجاه السحب الممطرة. صغّر الخريطة لترى المملكة':'طبقة المطر تحتاج اتصالًا بالإنترنت';if(z>8){const c=stageToLatLng(innerWidth/2,innerHeight/2);z=7;setView('free');const[wx,wy]=world(c.lat,c.lng);cx=wx+innerWidth/2-originX;cy=wy+innerHeight/2-originY;render()}}
   if(key==='radar'&&LP.radar){status.textContent=navigator.onLine?'رادار الأمطار: الأزرق خفيف والأصفر والأحمر غزير — اضغط ▶ لترى اتجاه المطر لآخر ساعتين':'الرادار يحتاج اتصالًا بالإنترنت';if(z>10){const c=stageToLatLng(innerWidth/2,innerHeight/2);z=9;setView('free');const[wx,wy]=world(c.lat,c.lng);cx=wx+innerWidth/2-originX;cy=wy+innerHeight/2-originY;render()}}
   if(key==='lightning'&&LP.lightning)status.textContent=navigator.onLine?'البرق: مناطق الصواعق في آخر دقائق — ابتعد عن الأودية والمرتفعات إذا كانت قريبة منك':'طبقة البرق تحتاج اتصالًا بالإنترنت';
   if(key==='water'&&LP.water)status.textContent=navigator.onLine?'مياه السيول: الأزرق الفاتح أماكن يتجمّع فيها الماء عادة (غدران وروض وسدود)، والأزرق الغامق مياه رصدها القمر آخر يومين':'طبقة المياه تحتاج اتصالًا بالإنترنت';
@@ -1367,7 +1367,7 @@ document.addEventListener('visibilitychange',radarWake);window.addEventListener(
 function rebuildRaster(id,tiles){const src=gl.getSource(id);if(!src)return;const spec={...src.serialize(),tiles};
   const st=gl.getStyle().layers,i=st.findIndex(l=>l.id===id),def=i>=0?st[i]:null,before=i>=0&&st[i+1]?st[i+1].id:undefined;
   if(def)gl.removeLayer(id);gl.removeSource(id);gl.addSource(id,spec);if(def)gl.addLayer(def,before)}
-// البرق: مساحة الومضات المتراكمة من حساس البرق في القمر الأوروبي MTG (EUMETSAT)، تُحدَّث كل 5 دقائق
+// البرق: مساحة الومضات المتراكمة من حساس البرق في القمر الصناعي، تُحدَّث كل 5 دقائق
 let lightningAt=0;
 function refreshLightning(){
   if(!glReady||Date.now()-lightningAt<4*60e3&&gl.getSource('lightning'))return;lightningAt=Date.now();

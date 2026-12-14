@@ -7349,7 +7349,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     return ctx;
   }
   // 4 ديسمبر (تجربة dalil_lab_sprcard، أبو مالك: «ليش جرداء مع إن فيه بداية ربيع وربيع متوسط؟»): بطاقة «حالة الربيع حولك» من نفس طبقة الربيع
-  //   اللي بالخريطة (صور القمر الأوروبي ~20 م، تصنيفنا) بدل صور ناسا (250 م–1 كم، متوسط 8 أيام) — دائرة 3 كم حولك.
+  //   اللي بالخريطة (صور القمر الصناعي ~20 م، تصنيفنا) بدل صور ناسا (250 م–1 كم، متوسط 8 أيام) — دائرة 3 كم حولك.
   //   القطع (0.25°) موجودة بس للأماكن اللي فيها شي؛ القطعة الناقصة = ما فيها ربيع. ولو ولا قطعة حولك → نرجع لناسا مثل قبل
   function sprCardLab(){ return true; }   // عُمّمت 4 ديسمبر (أبو مالك: «عمم»)
   async function springLayerAround(lat, lng){
@@ -7967,7 +7967,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const best = near.find(x=>x.st > 0 && (x.flag === 5 || (x.flag !== 4 && x.pct >= 10)));
     let level, note, color;
     const far = best && best.km > 10;   // أقرب خضرة بعيدة: لا نقول «بداية اخضرار» عن مكانك
-    const slDate = sl && sl.asof ? ' — صورة القمر الأوروبي ' + new Date(sl.asof + 'T12:00:00Z').toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', {day:'numeric', month:'long'}) : '', pc = v=>fmt(Math.round(v)) + '٪';
+    const slDate = sl && sl.asof ? ' — صورة القمر الصناعي ' + new Date(sl.asof + 'T12:00:00Z').toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', {day:'numeric', month:'long'}) : '', pc = v=>fmt(Math.round(v)) + '٪';
     if(slFail){
       level = 'جارٍ قراءة الربيع'; note = 'ما وصلت صورة طبقة الربيع (الشبكة ضعيفة) — اضغط 🔄 للمحاولة مرة ثانية.'; color = '#F1ECE2';
     }
@@ -8003,17 +8003,17 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     }
     else if(far){
       level = 'حولك ما اخضرّ';
-      note = 'أقرب خضرة: ' + best.name + ' على بعد ' + Math.round(best.km) + ' كم (' + FY_ST[Math.min(4, best.st)][0] + ') — من صور القمر الأوروبي.';
+      note = 'أقرب خضرة: ' + best.name + ' على بعد ' + Math.round(best.km) + ' كم (' + FY_ST[Math.min(4, best.st)][0] + ') — من صور القمر الصناعي.';
       color = '#F1ECE2';
     }
     else if(best){
       level = best.st === 1 ? 'بداية اخضرار' : best.st === 2 ? 'ربيع متوسط' : 'ربيع جيد';
-      note = 'في ' + best.name + ' على بعد ' + (best.km < 10 ? best.km.toFixed(1) : Math.round(best.km)) + ' كم — من صور القمر الأوروبي.';
+      note = 'في ' + best.name + ' على بعد ' + (best.km < 10 ? best.km.toFixed(1) : Math.round(best.km)) + ' كم — من صور القمر الصناعي.';
       color = best.st === 1 ? '#EEF1DC' : best.st === 2 ? '#E4F0D6' : '#D7EBC7';
     }
     else if(near.some(x=>x.s2 && x.km <= 10)){
       // الصور الأدق (10 م) تقول الفياض القريبة ما اخضرّت → نعتمدها بدل صور ناسا التقريبية
-      level = 'ما بدأ الربيع'; note = 'الفياض القريبة منك ما اخضرّت حسب صور القمر الأوروبي (10 م).'; color = '#F1ECE2';
+      level = 'ما بدأ الربيع'; note = 'الفياض القريبة منك ما اخضرّت حسب صور القمر الصناعي (10 م).'; color = '#F1ECE2';
     }
     else if(g === undefined){ level = 'تعذّر القراءة'; note = 'لم تصل صور الأقمار الصناعية؛ حاول لاحقًا.'; color = '#F1ECE2'; }
     else if(g === null){ level = 'لا تتوفر صورة'; note = 'لا توجد قراءة لهذا المكان في آخر صورة (غيوم أو بحر).'; color = '#F1ECE2'; }
