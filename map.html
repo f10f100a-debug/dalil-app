@@ -1828,7 +1828,9 @@ function addGrip(el,{down,up,tap,pos='top',zone=''}){if(!el||el.querySelector(':
   pos==='top'?el.insertBefore(g,el.firstChild):el.appendChild(g);
   // اللمس (آيفون وأندرويد): نسحب من المقبض أو من رأس البطاقة (zone)، والبطاقة تمشي مع الإصبع، ونمنع الصفحة/الخريطة تاخذ الحركة
   let y0=null,dy=0,moved=false,fromZone=false;
-  const inZone=t=>t===g||g.contains(t)||(zone&&t.closest&&t.closest(zone)&&el.contains(t.closest(zone)));
+  let XT=false;try{XT=localStorage.getItem('dalil_lab_wkxtap')==='1'}catch(e){}
+  // 14 ديسمبر (تجربة dalil_lab_wkxtap): لمسة تبدأ على زر ما تنحسب سحب — كانت ✕ في رأس «مطر الأسبوع» تنلغي على الآيفون لو تحرّك الإصبع شوي
+  const inZone=t=>{if(XT&&t&&t.closest&&t.closest('button,a,input,select'))return false;return t===g||g.contains(t)||(zone&&t.closest&&t.closest(zone)&&el.contains(t.closest(zone)))};
   const end=()=>{if(y0===null)return;el.style.transition='transform .18s';el.style.transform='';const d=dy;y0=null;
     if(Math.abs(d)>24){const f=d>0?down:up;f&&f()}else if(!moved&&!fromZone&&tap)tap()};
   el.addEventListener('touchstart',e=>{if(e.touches.length!==1||!inZone(e.target))return;y0=e.touches[0].clientY;dy=0;moved=false;fromZone=!(e.target===g||g.contains(e.target));el.style.transition='none'},{passive:true});
