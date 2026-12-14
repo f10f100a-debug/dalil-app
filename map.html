@@ -969,6 +969,25 @@ if(BR_ON)(function(){let on=false;try{on=localStorage.getItem('dalil_lab_brkeep'
       if(nav){const nT=Object.assign({},targetPoint),nN=navName.textContent;targetPoint=pT;navName.textContent=pN;barRoute=R;brAll=A;brMode=M;updateNavigation();render();ask(nT,nN)}
       else setTimeout(()=>{try{if(!barRoute&&!brBusy)barRouteToggle()}catch(_){}},60)}catch(_){}};
 })();
+// 14 ديسمبر (أبو مالك: «أمشي على الخط المتقطع ولو لمست الخريطة بالغلط تتغيّر الوجهة»): تجربة dalil_lab_tgtkeep
+//   فيه وجهة وأنت تتحرك (≥1.5 م/ث) أو تتوجّه: اللمسة ما تبدّلها — تطلع «وجّهني لها بدال؟». واقف: مثل قبل
+(function(){let on=false;try{on=localStorage.getItem('dalil_lab_tgtkeep')==='1'}catch(e){}if(!on)return;
+  const inner=selectMapPoint;
+  function ask(oT,oN,nT,nName){try{const old=$('#tkSwitch');if(old)old.remove();const d=Math.round(distanceMeters(gps||oT,nT));
+    const e=document.createElement('div');e.id='tkSwitch';e.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 150px);z-index:80;background:#fff;color:#2B231A;border-radius:16px;padding:12px 14px;box-shadow:0 6px 22px rgba(0,0,0,.3);font:600 15px system-ui,sans-serif;direction:rtl';
+    e.innerHTML='<div style="font-weight:800">📍 '+String(nName||'نقطة على الخريطة').replace(/[<>&]/g,'')+'</div><div style="font-size:13px;opacity:.8;margin:2px 0 10px">على بعد '+(d>=1000?(d/1000).toFixed(1)+' كم':d+' م')+' · وجهتك الحالية باقية</div><div style="display:flex;gap:8px"><button type="button" data-a="go" style="flex:1;border:0;border-radius:12px;padding:10px;background:#2E6B34;color:#fff;font:800 15px system-ui">وجّهني لها بدال</button><button type="button" data-a="no" style="flex:0 0 30%;border:0;border-radius:12px;padding:10px;background:#EFE9DD;color:#2B231A;font:800 15px system-ui">لا</button></div>';
+    e.onclick=ev=>{const a=ev.target&&ev.target.dataset&&ev.target.dataset.a;if(!a)return;ev.stopPropagation();e.remove();if(a!=='go')return;
+      targetPoint=nT;navName.textContent=nName;try{barRoute=null;brAll=null}catch(_){}updateNavigation();render()};
+    document.body.appendChild(e);setTimeout(()=>{try{e.remove()}catch(_){}},15000)}catch(_){}}
+  selectMapPoint=function(sx,sy){
+    const pT=targetPoint?Object.assign({},targetPoint):null,pN=navName.textContent,sp=gps&&Number(gps.speed);
+    const moving=navigationActive||(Number.isFinite(sp)&&sp>=1.5);
+    let R,A,M;try{R=barRoute;A=brAll;M=brMode}catch(_){}
+    inner(sx,sy);
+    try{if(!pT||!moving||!targetPoint||$('#brSwitch')||distanceMeters(pT,targetPoint)<=20)return;
+      const nT=Object.assign({},targetPoint),nN=navName.textContent;
+      targetPoint=pT;navName.textContent=pN;try{barRoute=R;brAll=A;brMode=M}catch(_){}updateNavigation();render();ask(pT,pN,nT,nN)}catch(_){}};
+})();
 if(BR_ON){$('#brNav').onclick=e=>{e.stopPropagation();barRouteToggle()};$('#brGo').onclick=async e=>{e.stopPropagation();await startNav.onclick();navCard.classList.add('mini');try{navCloseGlyph()}catch(e){}syncNavCardSpace();brMiniSet();render()};setTimeout(brPrefetch,8000);addEventListener('online',()=>setTimeout(brPrefetch,3000))}
 function drawTrack(){trackOverlay.setAttribute('viewBox',`0 0 ${innerWidth} ${innerHeight}`);let shapes='';
   // 28 نوفمبر (dalil_lab_trkghost): المسار السابق باهت تحت التسجيل الجديد
