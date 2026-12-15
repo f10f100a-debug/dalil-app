@@ -525,9 +525,11 @@ async function loadRainReports(force){if(!glReady||(!force&&Date.now()-rrAt<120e
     vis('rain-answers',LP.radar)}catch(e){}}
 setInterval(()=>{if(LP.radar)loadRainReports()},60e3);
 // أعلى الخريطة نظيف: دليل الألوان والملاحظة مطويّة، وتنفتح بزر ⓘ في شريط الرادار (يتذكر اختيارك)
-(()=>{const lg=$('#radarLegend'),bt=$('#rlInfo');let open=false;try{open=localStorage.getItem('dalil_rl_open')==='1'}catch(e){}
-  const set=v=>{open=v;lg.classList.toggle('rl-open',v);bt.setAttribute('aria-expanded',v);try{localStorage.setItem('dalil_rl_open',v?'1':'0')}catch(e){}try{springBarSync()}catch(e){}};set(open);
+(()=>{const lg=$('#radarLegend'),bt=$('#rlInfo');let open=false,RA=false,rt=0;try{RA=localStorage.getItem('dalil_lab_rlauto')==='1';open=!RA&&localStorage.getItem('dalil_rl_open')==='1'}catch(e){}
+  // 15 ديسمبر (تجربة dalil_lab_rlauto، أبو مالك: «تلزم مغطية ولازم يضغط حتى تختفي»): الدليل يختفي لحاله بعد 8 ث أو بأي لمسة برّاه، وما يتذكر إنه مفتوح
+  const set=v=>{open=v;lg.classList.toggle('rl-open',v);bt.setAttribute('aria-expanded',v);if(!RA)try{localStorage.setItem('dalil_rl_open',v?'1':'0')}catch(e){}try{springBarSync()}catch(e){}if(RA){clearTimeout(rt);if(v)rt=setTimeout(()=>set(false),8000)}};set(open);
   bt.addEventListener('click',()=>set(!open));
+  if(RA){document.addEventListener('pointerdown',e=>{if(!open)return;const t=e.target;if(t&&t.closest&&t.closest('#radarLegend,#rainBar,#rainSheet')){clearTimeout(rt);rt=setTimeout(()=>set(false),8000);return}set(false)},true)}
   const nt=$('#rlNote');if(nt)new MutationObserver(()=>bt.classList.toggle('dot',!nt.hidden)).observe(nt,{attributes:true,attributeFilter:['hidden']});
   $('#rlRep2').addEventListener('click',()=>$('#rlReport').click())})();
 $('#rlReport').addEventListener('click',()=>{if(!gps){status.textContent='بانتظار تحديد موقعك…';return}$('#rainSheet').hidden=false});
