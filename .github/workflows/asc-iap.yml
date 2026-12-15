@@ -1,0 +1,29 @@
+# اشتراكات دليل+ في App Store Connect (check = قراءة بس، apply = إنشاء الناقص)
+name: App Store subscriptions
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check أو apply"
+        type: choice
+        options: [check, apply]
+        default: check
+jobs:
+  iap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: README.md }
+      - name: Core tools (private)
+        uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
+      - run: rm -rf tools && mv .core/tools tools && rm -rf .core
+      - run: pip install --quiet pyjwt cryptography
+      - name: Subscriptions
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 || secrets.ASC_KEY_P8_BASE64 }}
+          MODE: ${{ inputs.mode }}
+        run: python3 tools/asc/iap_setup.py
