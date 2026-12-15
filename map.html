@@ -2836,7 +2836,9 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
 </script>
 <script>
 // 15 ديسمبر (تجربة dalil_lab_paywall، أبو مالك: «الربيع يصير منطقه وحده مجانا للي هو فيها»): معاينة وضع غير مشترك — الربيع والفياض بدائرة 50 كم حول موقعك، والباقي مقفل
-(function(){let on=false;try{on=localStorage.getItem('dalil_lab_paywall')==='1'}catch(e){}if(!on)return;
+(function(){let on=false,PL=false;try{PL=localStorage.getItem('dalil_lab_plus')==='1';on=PL||localStorage.getItem('dalil_lab_paywall')==='1'}catch(e){}if(!on)return;
+  // تجربة dalil_lab_plus: المشترك (من parent.DalilPlus بعد تحقق السيرفر) ما يشوف أي قفل
+  const DP=()=>{try{return parent.DalilPlus||null}catch(e){return null}},isPlus=()=>{const d=DP();try{return !!(d&&d.isPlus())}catch(e){return false}};let ndviPrev;
   const R=50,KM=111.32;let C=null,ring=null,bar=null,sheet=null,wrapped=false;const OF={};
   const inC=p=>{if(!C||!p)return false;const k=Math.cos(C.lat*Math.PI/180);return Math.hypot((p.lat-C.lat)*KM,(p.lng-C.lng)*KM*k)<=R};
   const mkRing=()=>{const k=Math.cos(C.lat*Math.PI/180),r=[];for(let i=0;i<=64;i++){const a=i/64*2*Math.PI;r.push([C.lng+R/(KM*k)*Math.cos(a),C.lat+R/KM*Math.sin(a)])}return r};
@@ -2848,17 +2850,42 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     for(const id of FL){if(!gl.getLayer(id))continue;if(!(id in OF))OF[id]=gl.getFilter(id)||null;const w=['within',poly];try{gl.setFilter(id,OF[id]?['all',OF[id],w]:w)}catch(e){}}}
   function place(){try{if(!gl.getLayer('pw-mask'))return;const vis=LP.ndvi?'visible':'none';gl.setLayoutProperty('pw-mask','visibility',vis);gl.setLayoutProperty('pw-edge','visibility',vis);
       const L=gl.getStyle().layers;let top=-1;L.forEach((l,i)=>{if(/^(spr-|sps-|sprt-)/.test(l.id))top=i});const b=sprBefore();if(b)gl.moveLayer('pw-mask',b);gl.moveLayer('pw-edge',b||undefined);
-      if(gl.getLayer('ndvi'))gl.setLayoutProperty('ndvi','visibility','none')}catch(e){}}
+      if(gl.getLayer('ndvi')){if(ndviPrev===undefined)ndviPrev=gl.getLayoutProperty('ndvi','visibility')||'visible';gl.setLayoutProperty('ndvi','visibility','none')}}catch(e){}}
+  function unapply(){try{for(const id of ['pw-edge','pw-mask'])if(gl.getLayer(id))gl.removeLayer(id);if(gl.getSource('pw-mask'))gl.removeSource('pw-mask');
+      for(const id in OF){if(gl.getLayer(id))gl.setFilter(id,OF[id]);delete OF[id]}
+      if(ndviPrev!==undefined&&gl.getLayer('ndvi')){gl.setLayoutProperty('ndvi','visibility',ndviPrev);ndviPrev=undefined}C=null;ring=null}catch(e){}if(bar)bar.hidden=true}
   function wrap(){if(wrapped)return;wrapped=true;const fa=faydAt,na=newAt,fi=fieldAt;
-    faydAt=(x,y)=>{const h=fa(x,y);return h&&inC(h)?h:null};newAt=(x,y)=>{const h=na(x,y);return h&&inC(h)?h:null};fieldAt=(x,y)=>{const h=fi(x,y);return h&&inC(h)?h:null}}
-  function wrapSA(){const f=window.__springAt;if(!f||f.__pw)return;const g=async p=>inC(p)?f(p):(LP.ndvi?'🔒 الربيع هنا لمشتركي دليل+ — مجاني بدائرة 50 كم حولك':null);g.__pw=1;window.__springAt=g}
+    faydAt=(x,y)=>{const h=fa(x,y);return h&&(isPlus()||inC(h))?h:null};newAt=(x,y)=>{const h=na(x,y);return h&&(isPlus()||inC(h))?h:null};fieldAt=(x,y)=>{const h=fi(x,y);return h&&(isPlus()||inC(h))?h:null}}
+  function wrapSA(){const f=window.__springAt;if(!f||f.__pw)return;const g=async p=>(isPlus()||inC(p))?f(p):(LP.ndvi?'🔒 الربيع هنا لمشتركي دليل+ — مجاني بدائرة 50 كم حولك':null);g.__pw=1;window.__springAt=g}
   function ui(){if(!bar){const st=document.createElement('style');st.textContent='#pwBar[hidden]{display:none!important}#pwBar{position:fixed;left:50%;right:auto;bottom:auto;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 128px);z-index:900;width:auto!important;height:auto!important;min-width:0;white-space:nowrap;display:block;line-height:1.3;border:0;background:#2F5D3A;color:#fff;font:800 13.5px system-ui;padding:9px 14px;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,.25);max-width:90vw}#pwSheet{position:fixed;inset:auto 0 0 0;z-index:2147483000;background:#FBF7EE;color:#2A241B;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.25);font:500 15px system-ui;direction:rtl}#pwSheet h3{margin:0 0 4px;font-size:22px}#pwSheet ul{margin:10px 0;padding:0 18px 0 0;line-height:1.9}#pwSheet .pr{display:flex;gap:10px;margin:12px 0}#pwSheet .pr div{flex:1;border:2px solid #D9CCB2;border-radius:14px;padding:10px;text-align:center}#pwSheet .pr div.b{border-color:#2F6B3A;background:#EEF5EC}#pwSheet button{width:100%;min-height:48px;border-radius:14px;border:0;font:800 16px system-ui;margin-top:8px}#pwSheet .go{background:#C9964F;color:#2b1a05}#pwSheet .x{background:#EDE5D6;color:#5C5040}';document.head.appendChild(st);
       bar=document.createElement('button');bar.id='pwBar';bar.type='button';bar.textContent='🔒 الربيع بكل المملكة — دليل+ (أسبوعين مجاناً)';bar.hidden=true;document.body.appendChild(bar);bar.onclick=e=>{e.stopPropagation();openSheet()}}
     let show=false;try{const g=gl.getCenter(),c={lat:g.lat,lng:g.lng};show=!!LP.ndvi&&!!C&&!inC(c)}catch(e){}bar.hidden=!show||!!sheet}
-  function openSheet(){if(sheet)return;sheet=document.createElement('div');sheet.id='pwSheet';sheet.setAttribute('role','dialog');
-    sheet.innerHTML='<h3>🌱 دليل+</h3><div>الربيع مجاني بدائرة 50 كم حولك. مع دليل+ تشوفه بكل المملكة قبل لا تطلع.</div><ul><li>الربيع والفياض بكل المملكة</li><li>مسار البر يشتغل بدون نت</li><li>صورة القمر لأي نقطة</li><li>تنبيهات السيول والمطر</li></ul><div class="pr"><div class="b"><b>39.99 ر.س</b><br>بالسنة</div><div><b>9.99 ر.س</b><br>بالشهر</div></div><div style="font-size:13px;color:#6B5E4A">أول أسبوعين مجاناً · تقدر تلغي بأي وقت</div><button type="button" class="go" disabled>ابدأ أسبوعين مجاناً (قريباً — معاينة)</button><button type="button" class="x">إغلاق</button>';
-    document.body.appendChild(sheet);sheet.querySelector('.x').onclick=()=>{sheet.remove();sheet=null}}
-  setInterval(()=>{try{if(typeof gl==='undefined'||!glReady)return;wrap();wrapSA();
+  function openSheet(){if(sheet)return;const d=DP(),nat=!!(PL&&d&&d.native());let sel='dalil.plus.yearly',busy=false;
+    sheet=document.createElement('div');sheet.id='pwSheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','دليل+');
+    sheet.innerHTML='<h3>🌱 دليل+</h3><div>الربيع والفياض مجاناً بدائرة 50 كم حولك. مع دليل+ تشوفها بكل المملكة قبل لا تطلع.</div><ul><li>الربيع والفياض بكل المملكة</li><li>مسار البر يشتغل بدون نت</li><li>صورة النقطة من القمر</li></ul>'
+      +'<div class="pr"><div class="b" role="button" tabindex="0" data-id="dalil.plus.yearly"><b class="p1">39.99 ر.س</b><br>بالسنة</div><div role="button" tabindex="0" data-id="dalil.plus.monthly"><b class="p2">12.99 ر.س</b><br>بالشهر</div></div>'
+      +'<div class="tr" style="font-size:13px;color:#6B5E4A">أول أسبوعين مجاناً · تقدر تلغي بأي وقت</div><div class="ms" style="font-size:14px;font-weight:700;margin-top:6px;min-height:0"></div>'
+      +'<button type="button" class="go"'+(nat?'':' disabled')+'>'+(nat?'ابدأ أسبوعين مجاناً':'متوفر مع تحديث التطبيق الجاي')+'</button>'
+      +(nat?'<button type="button" class="rs" style="background:none;min-height:40px;font-size:14px;color:#2F5D3A;text-decoration:underline">استرجاع المشتريات</button>':'')
+      +'<button type="button" class="x">إغلاق</button>'
+      +'<div style="font-size:11.5px;color:#7A6D58;line-height:1.6;margin-top:8px">الاشتراك يتجدد تلقائياً بنفس السعر إلا إذا ألغيته قبل نهاية المدة بـ24 ساعة على الأقل، من إعدادات حسابك في App Store. بعد الأسبوعين المجانية يبدأ الخصم إلا إذا ألغيت قبلها. <a href="https://dalilbarr.com/privacy.html" target="_blank" rel="noopener">الخصوصية</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">شروط الاستخدام</a></div>';
+    document.body.appendChild(sheet);const ms=sheet.querySelector('.ms'),go=sheet.querySelector('.go'),tr=sheet.querySelector('.tr');let P={};
+    const close=()=>{if(sheet){sheet.remove();sheet=null}};sheet.querySelector('.x').onclick=close;
+    const pick=id=>{sel=id;sheet.querySelectorAll('.pr [data-id]').forEach(e=>e.className=e.dataset.id===id?'b':'');const p=P[id];if(nat)go.textContent=p&&p.trial===false?'اشترك الحين':'ابدأ أسبوعين مجاناً'};
+    sheet.querySelectorAll('.pr [data-id]').forEach(e=>e.onclick=()=>pick(e.dataset.id));
+    if(nat){d.products().then(r=>{if(!sheet||!r||!r.ok)return;(r.products||[]).forEach(p=>{P[p.id]=p});
+        if(P['dalil.plus.yearly'])sheet.querySelector('.p1').textContent=P['dalil.plus.yearly'].price;if(P['dalil.plus.monthly'])sheet.querySelector('.p2').textContent=P['dalil.plus.monthly'].price;
+        const t=Object.values(P).some(p=>p.trial);tr.textContent=t?'أول أسبوعين مجاناً · تقدر تلغي بأي وقت':'تقدر تلغي بأي وقت';pick(sel)});
+      go.onclick=async()=>{if(busy)return;busy=true;go.disabled=true;ms.textContent='⏳ جاري فتح الدفع من أبل…';
+        const r=await d.buy(sel);busy=false;if(!sheet)return;go.disabled=false;
+        if(r.ok&&r.state==='done'){ms.textContent=r.plus?'✅ أهلاً بك في دليل+ — الربيع صار مفتوح بكل المملكة':'⏳ تم الدفع — نتأكد منه، افتح الخريطة بعد شوي';if(r.plus)setTimeout(close,1800)}
+        else if(r.ok&&r.state==='pending')ms.textContent='⏳ الطلب ينتظر موافقة (مثل موافقة الأهل) — يتفعّل لحاله أول ما ينقبل';
+        else if(r.ok&&r.state==='cancel')ms.textContent='';
+        else ms.textContent='ما اكتمل الدفع — جرّب مرة ثانية'};
+      const rs=sheet.querySelector('.rs');rs.onclick=async()=>{if(busy)return;busy=true;ms.textContent='⏳ نسترجع اشتراكك من أبل…';const r=await d.restore();busy=false;if(!sheet)return;
+        ms.textContent=r.ok?(r.plus?'✅ رجع اشتراكك — الربيع مفتوح بكل المملكة':'ما لقينا اشتراك فعّال على حساب أبل هذا'):'ما قدرنا نتصل بأبل — جرّب بعد شوي';if(r.plus)setTimeout(close,1800)}}}
+  window.addEventListener('dalilplus',()=>{try{if(isPlus()){unapply();if(sheet){}}}catch(e){}});
+  setInterval(()=>{try{if(typeof gl==='undefined'||!glReady)return;wrap();wrapSA();if(isPlus()){unapply();return}
     if(gps&&(!C||Math.hypot(gps.lat-C.lat,gps.lng-C.lng)>.05)){C={lat:gps.lat,lng:gps.lng};ring=mkRing();for(const k in OF)delete OF[k];apply()}
     else if(ring&&FL.some(id=>gl.getLayer(id)&&!(id in OF)))apply();
     place();ui()}catch(e){}},1000)})();
