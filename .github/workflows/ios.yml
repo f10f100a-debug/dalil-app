@@ -19,6 +19,10 @@ on:
         description: "رقم الإصدار الظاهر للمستخدم"
         type: string
         default: "1.0"
+      ipad:
+        description: "آيفون + آيباد (1,2) بدل آيفون بس"
+        type: boolean
+        default: false
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -32,6 +36,7 @@ jobs:
       MARKETING_VERSION: ${{ inputs.version || '1.0' }}
       BUILD_NUMBER: ${{ github.run_number }}
       DO_UPLOAD: ${{ github.event_name == 'workflow_dispatch' && inputs.upload }}
+      DEVICES: ${{ inputs.ipad && '1,2' || '1' }}
     defaults:
       run:
         shell: bash
@@ -863,13 +868,19 @@ jobs:
           # 1.11: دليل يفتح ملفات المسار (GPX) + نافذة التقييم من آبل
           if [ -f patch_111.py ]; then python3 patch_111.py; plutil -lint ios/App/App/Info.plist; fi
 
+      - name: iPhone 1.13 (Dalil+ in-app subscription)
+        run: |
+          # 1.13: اشتراك دليل+ (StoreKit 2) — الصفحة تشتري والسيرفر يتحقق من توقيع أبل
+          python3 patch_113.py
+          grep -q "class DalilPay" ios/App/App/AppDelegate.swift || { echo "::error::DalilPay missing"; exit 1; }
+
       - name: Build check (unsigned)
         if: env.DO_UPLOAD != 'true'
         run: |
           xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
             -destination 'generic/platform=iOS' \
             MARKETING_VERSION="$MARKETING_VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" OTHER_LDFLAGS='$(inherited) -weak_framework PushToTalk' \
-            TARGETED_DEVICE_FAMILY=1 CODE_SIGNING_ALLOWED=NO \
+            TARGETED_DEVICE_FAMILY="$DEVICES" CODE_SIGNING_ALLOWED=NO \
             build > "$RUNNER_TEMP/build.log" 2>&1 || { grep -E "error:|warning: .*fail" "$RUNNER_TEMP/build.log" | head -20; echo "::error::$(grep -E 'error:' "$RUNNER_TEMP/build.log" | head -12 | paste -sd '|' -)"; tail -60 "$RUNNER_TEMP/build.log"; exit 1; }
           tail -5 "$RUNNER_TEMP/build.log"
 
@@ -946,7 +957,7 @@ jobs:
             -archivePath "$RUNNER_TEMP/Dalil.xcarchive" \
             DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CODE_SIGNING_ALLOWED=NO \
             MARKETING_VERSION="$MARKETING_VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" OTHER_LDFLAGS='$(inherited) -weak_framework PushToTalk' \
-            TARGETED_DEVICE_FAMILY=1 \
+            TARGETED_DEVICE_FAMILY="$DEVICES" \
             archive > "$RUNNER_TEMP/archive.log" 2>&1 || { echo "::error::$(grep -E 'error:' "$RUNNER_TEMP/archive.log" | head -12 | paste -sd '|' -)"; tail -60 "$RUNNER_TEMP/archive.log"; exit 1; }
           tail -5 "$RUNNER_TEMP/archive.log"
           # الأرشيف غير موقّع؛ نوقّعه توقيعًا مؤقتًا مع الصلاحيات حتى يحتفظ بها التوقيع السحابي عند التصدير
