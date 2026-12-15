@@ -41,10 +41,10 @@ async function imgRoute(req, url, env, ctx) {
     const to = new Date(), from = new Date(Date.now() - 30 * 864e5);
     const body = { collections: [C.col], intersects: { type: "Point", coordinates: [lo, la] }, datetime: from.toISOString() + "/" + to.toISOString(), limit: 12, sortby: [{ field: "datetime", direction: "desc" }], query: { [C.cc]: { lt: 40 } } };
     const r = await fetch(C.stac, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
-    if (!r || !r.ok) return new Response(JSON.stringify({ imgs: [], err: 1 }), { status: 502, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    if (!r || !r.ok) return new Response(JSON.stringify({ imgs: [], err: 1 }), { status: 502, headers: { "content-type": "application/json", "cache-control": "no-store", "access-control-allow-origin": "*" } });
     const j = await r.json(), seen = new Set(), imgs = [];
     for (const f of j.features || []) { const d = String((f.properties || {}).datetime || "").slice(0, 10); if (!d || seen.has(d)) continue; seen.add(d); imgs.push({ id: f.id, d, cc: Math.round((f.properties || {})[C.cc] || 0) }); if (imgs.length >= 4) break; }
-    res = new Response(JSON.stringify({ imgs }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=10800" } });
+    res = new Response(JSON.stringify({ imgs }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=10800", "access-control-allow-origin": "*" } });
   } else if (url.pathname === "/img/p") {
     const id = url.searchParams.get("id") || ""; if (!/^[A-Za-z0-9_.-]{10,80}$/.test(id)) return new Response("", { status: 404 });
     const dy = 0.0135, dx = dy / Math.cos(la * Math.PI / 180), b = [lo - dx, la - dy, lo + dx, la + dy].map((v) => v.toFixed(5)).join(",");
@@ -54,7 +54,7 @@ async function imgRoute(req, url, env, ctx) {
     let r = null;
     for (const u of [C.data + "/item/bbox/" + b + "/400x400.png?" + q, C.data + "/item/crop/" + b + ".png?" + q + "&width=400&height=400"]) { r = await fetch(u).catch(() => null); if (r && r.ok && /image/.test(r.headers.get("content-type") || "")) break; r = null; }
     if (!r) return new Response("", { status: 502, headers: { "cache-control": "no-store" } });
-    res = new Response(r.body, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable" } });
+    res = new Response(r.body, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable", "access-control-allow-origin": "*" } });
   } else return new Response("", { status: 404 });
   ctx && ctx.waitUntil && ctx.waitUntil(cache.put(ck, res.clone()));
   return res;
