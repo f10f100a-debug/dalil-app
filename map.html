@@ -801,7 +801,7 @@ async function barRouteCompute(MODE){MODE=MODE||brMode;const brCost=k=>MODE==='s
   const adj=new Map(),add=(n,ei)=>{let l=adj.get(n);if(!l)adj.set(n,l=[]);l.push(ei)};E.forEach((e,i)=>{add(e.a,i);add(e.b,i)});
   // 28 نوفمبر (أبو مالك: «طلبت الإسفلت وجابني بالبداية مع غير معبد»): شوارع الحواري مو بالملفات، فأقرب طريق لبيتك ممكن يكون درب —
   // نجرب نقطتين للبداية والنهاية: أقرب طريق من أي نوع، وأقرب طريق مسفلت (لين 2 كم)، والمشي بالحارة له وقت (20 كم/س)
-  const offC=m=>MODE==='short'?m:m/(20/3.6),paved=e=>e.k!==1;
+  const offC=m=>MODE==='short'?m:m/((BRPRE?8:20)/3.6),paved=e=>e.k!==1;   // 15 ديسمبر (تجربة brpre، أبو مالك: «ليش نقاط مع ان فيه درب»): القطع بدون درب ينحسب 8 كم/س للاختيار بس — يفضّل الدرب؛ الوقت المعروض ما تغيّر
   const drv=(()=>{try{return isDriving()&&gpsCourse!=null&&S&&S.off<=60}catch(e){return false}})();   // تسوق على طريق: نبدأ منه نفسه، ما نقطع البر لطريق ثاني
   const SN=[S],Sp=brSnap(E,gps,paved);if(!drv&&Sp&&Sp.ei!==S.ei&&Sp.off<=Math.max(2000,S.off+1500))SN.push(Sp);
   const TN=[T],Tp=brSnap(E,targetPoint,paved);if(Tp&&Tp.ei!==T.ei&&Tp.off<=Math.max(2000,T.off+1500))TN.push(Tp);
