@@ -402,10 +402,10 @@ readMapPrefs();
 let screenLock=null;
 let nativeAwakeOn=null;function nativeAwake(on){on=!!on;if(on===nativeAwakeOn)return;nativeAwakeOn=on;try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.dalil;if(h)h.postMessage({cmd:'awake',src:'map',on:!!on});if(window.DalilAndroid&&DalilAndroid.keepAwake)DalilAndroid.keepAwake('map',!!on)}catch(e){}}
 // 15 ديسمبر (تجربة dalil_lab_mapawake، أبو مالك: «الشاشة على الخريطة اذا مافيه جهة تطفي»): الخريطة المفتوحة تبقي الشاشة شغالة لين 10 دقايق بدون لمس
-let MAW=false,mawAt=Date.now();try{MAW=localStorage.getItem('dalil_lab_mapawake')==='1'}catch(e){}
+let MAW=false,mawAt=Date.now();const mawRd=()=>{try{MAW=localStorage.getItem('dalil_lab_mapawake')==='1'}catch(e){}return MAW};mawRd();
 function mapShown(){try{const f=window.frameElement;return !f||(f.offsetParent!==null&&f.getBoundingClientRect().height>0)}catch(e){return true}}
 function awakeWanted(){return navigationActive||(MAW&&Date.now()-mawAt<600000&&mapShown())}
-if(MAW){const poke=()=>{mawAt=Date.now();if(!screenLock||screenLock.released)keepScreenOn()};['pointerdown','wheel','keydown'].forEach(t=>addEventListener(t,poke,{passive:true,capture:true}));setInterval(()=>{if(awakeWanted())keepScreenOn();else releaseScreen()},30000);setTimeout(keepScreenOn,1500)}
+{const poke=()=>{mawAt=Date.now();if(mawRd()&&(nativeAwakeOn!==true||!screenLock||screenLock.released))keepScreenOn()};['pointerdown','wheel','keydown'].forEach(t=>addEventListener(t,poke,{passive:true,capture:true}));setInterval(()=>{if(!mawRd()&&!navigationActive){if(nativeAwakeOn||screenLock)releaseScreen();return}if(awakeWanted())keepScreenOn();else releaseScreen()},30000);setTimeout(()=>{if(mawRd())keepScreenOn()},1500)}
 async function keepScreenOn(){const W=awakeWanted();nativeAwake(W&&document.visibilityState==='visible');if(!W||!('wakeLock' in navigator)||document.visibilityState!=='visible'||(screenLock&&!screenLock.released))return;try{screenLock=await navigator.wakeLock.request('screen');screenLock.addEventListener('release',()=>{screenLock=null})}catch(e){screenLock=null}}
 function releaseScreen(){nativeAwake(false);if(screenLock){screenLock.release().catch(()=>{});screenLock=null}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepScreenOn()});
