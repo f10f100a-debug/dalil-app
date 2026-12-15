@@ -25,4 +25,6 @@ jobs:
           npx -y wrangler@3 deploy
           # 13 ديسمبر: سر رابط الصورة من المستودع الخاص (يبقى حتى لو انتشر الكود من مكان ثاني)
           tr -d '\n' < ../.core/links/sat.txt | npx -y wrangler@3 secret put SAT_BASE
+          # 15 ديسمبر: إعدادات «صورة النقطة داخل دليل» (/img) — سر من المستودع الخاص
+          tr -d '\n' < ../.core/links/img.json | npx -y wrangler@3 secret put IMG_CFG
           rm -rf ../.core

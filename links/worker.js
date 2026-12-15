@@ -27,6 +27,36 @@ function satGo(url, env) {
     + '</body></html>';
   return new Response(html, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" } });
 }
+// 15 ديسمبر (تجربة dalil_lab_satimg): صورة النقطة داخل دليل — من سيرفرنا، بدون رابط أو اسم مصدر
+//   /img/l?lat=&lng=      → آخر صور صافية للنقطة (تواريخ)
+//   /img/p?id=&lat=&lng=  → الصورة نفسها (مربع ~2.2 كم حول النقطة)
+//   الإعدادات (العناوين) سر بالسيرفر IMG_CFG من المستودع الخاص — ما هي بالكود العام
+const ll = (url) => { const la = parseFloat(url.searchParams.get("lat")), lo = parseFloat(url.searchParams.get("lng")); return la > 10 && la < 35 && lo > 30 && lo < 60 ? [la, lo] : null; };
+async function imgRoute(req, url, env, ctx) {
+  let C = null; try { C = JSON.parse((env && env.IMG_CFG) || ""); } catch (e) {}
+  const P = ll(url); if (!C || !P) return new Response("", { status: 404 });
+  const cache = caches.default, ck = new Request(url.toString(), req); const hit = await cache.match(ck); if (hit) return hit;
+  const [la, lo] = P; let res;
+  if (url.pathname === "/img/l") {
+    const to = new Date(), from = new Date(Date.now() - 30 * 864e5);
+    const body = { collections: [C.col], intersects: { type: "Point", coordinates: [lo, la] }, datetime: from.toISOString() + "/" + to.toISOString(), limit: 12, sortby: [{ field: "datetime", direction: "desc" }], query: { [C.cc]: { lt: 40 } } };
+    const r = await fetch(C.stac, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+    if (!r || !r.ok) return new Response(JSON.stringify({ imgs: [], err: 1 }), { status: 502, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    const j = await r.json(), seen = new Set(), imgs = [];
+    for (const f of j.features || []) { const d = String((f.properties || {}).datetime || "").slice(0, 10); if (!d || seen.has(d)) continue; seen.add(d); imgs.push({ id: f.id, d, cc: Math.round((f.properties || {})[C.cc] || 0) }); if (imgs.length >= 4) break; }
+    res = new Response(JSON.stringify({ imgs }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=10800" } });
+  } else if (url.pathname === "/img/p") {
+    const id = url.searchParams.get("id") || ""; if (!/^[A-Za-z0-9_.-]{10,80}$/.test(id)) return new Response("", { status: 404 });
+    const dy = 0.01, dx = 0.01 / Math.cos(la * Math.PI / 180), b = [lo - dx, la - dy, lo + dx, la + dy].map((v) => v.toFixed(5)).join(",");
+    const q = "collection=" + encodeURIComponent(C.col) + "&item=" + encodeURIComponent(id) + "&assets=" + encodeURIComponent(C.assets) + "&asset_bidx=" + encodeURIComponent(C.bidx) + "&nodata=0";
+    let r = null;
+    for (const u of [C.data + "/item/bbox/" + b + "/512x512.png?" + q, C.data + "/item/crop/" + b + ".png?" + q + "&width=512&height=512"]) { r = await fetch(u).catch(() => null); if (r && r.ok && /image/.test(r.headers.get("content-type") || "")) break; r = null; }
+    if (!r) return new Response("", { status: 502, headers: { "cache-control": "no-store" } });
+    res = new Response(r.body, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable" } });
+  } else return new Response("", { status: 404 });
+  ctx && ctx.waitUntil && ctx.waitUntil(cache.put(ck, res.clone()));
+  return res;
+}
 // 4 ديسمبر: Android App Links — بصمة شهادة توقيع التطبيق في Google Play (Play Console ← توقيع التطبيق)
 const ASSETLINKS = [{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "com.alluhaybi.dalil",
   sha256_cert_fingerprints: ["9B:8C:2F:99:D6:27:97:79:14:41:21:D4:08:FC:76:19:BE:BD:AB:62:1F:11:E3:5F:DF:08:03:1D:F9:EB:5E:08"] } }];
@@ -37,13 +67,14 @@ const AASA = {
 };
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.hostname.startsWith("www.")) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
     const p = url.pathname;
     if (p === "/.well-known/apple-app-site-association" || p === "/apple-app-site-association")
       return new Response(JSON.stringify(AASA), { headers: { "content-type": "application/json", "cache-control": "max-age=3600" } });
     if (p === "/s") return satGo(url, env);
+    if (p === "/img/l" || p === "/img/p") return imgRoute(req, url, env, ctx);
     if (p === "/gm") return gmResolve(url);   // 4 ديسمبر: رابط قوقل ماب المختصر → إحداثيات
     if (p === "/.well-known/assetlinks.json")
       return new Response(JSON.stringify(ASSETLINKS), { headers: { "content-type": "application/json", "cache-control": "max-age=3600" } });
