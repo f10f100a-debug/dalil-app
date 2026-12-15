@@ -47,10 +47,12 @@ async function imgRoute(req, url, env, ctx) {
     res = new Response(JSON.stringify({ imgs }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=10800" } });
   } else if (url.pathname === "/img/p") {
     const id = url.searchParams.get("id") || ""; if (!/^[A-Za-z0-9_.-]{10,80}$/.test(id)) return new Response("", { status: 404 });
-    const dy = 0.01, dx = 0.01 / Math.cos(la * Math.PI / 180), b = [lo - dx, la - dy, lo + dx, la + dy].map((v) => v.toFixed(5)).join(",");
-    const q = "collection=" + encodeURIComponent(C.col) + "&item=" + encodeURIComponent(id) + "&assets=" + encodeURIComponent(C.assets) + "&asset_bidx=" + encodeURIComponent(C.bidx) + "&nodata=0";
+    const dy = 0.0135, dx = dy / Math.cos(la * Math.PI / 180), b = [lo - dx, la - dy, lo + dx, la + dy].map((v) => v.toFixed(5)).join(",");
+    // m=g «الخضرة»: مؤشر النبات ملوّن (أخضر = عشب) · غيره: ألوان طبيعية مع تباين أوضح للبر
+    const G = url.searchParams.get("m") === "g", E = encodeURIComponent;
+    const q = "collection=" + E(C.col) + "&item=" + E(id) + (G ? C.green : "&assets=" + E(C.assets) + "&asset_bidx=" + E(C.bidx) + "&color_formula=" + E(C.cf || "")) + "&nodata=0";
     let r = null;
-    for (const u of [C.data + "/item/bbox/" + b + "/512x512.png?" + q, C.data + "/item/crop/" + b + ".png?" + q + "&width=512&height=512"]) { r = await fetch(u).catch(() => null); if (r && r.ok && /image/.test(r.headers.get("content-type") || "")) break; r = null; }
+    for (const u of [C.data + "/item/bbox/" + b + "/400x400.png?" + q, C.data + "/item/crop/" + b + ".png?" + q + "&width=400&height=400"]) { r = await fetch(u).catch(() => null); if (r && r.ok && /image/.test(r.headers.get("content-type") || "")) break; r = null; }
     if (!r) return new Response("", { status: 502, headers: { "cache-control": "no-store" } });
     res = new Response(r.body, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable" } });
   } else return new Response("", { status: 404 });
