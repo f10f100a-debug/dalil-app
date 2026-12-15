@@ -42,11 +42,11 @@ async function imgRoute(req, url, env, ctx) {
   const [la, lo] = P; let res;
   if (url.pathname === "/img/l") {
     const to = new Date(), from = new Date(Date.now() - 30 * 864e5);
-    const body = { collections: [C.col], intersects: { type: "Point", coordinates: [lo, la] }, datetime: from.toISOString() + "/" + to.toISOString(), limit: 12, sortby: [{ field: "datetime", direction: "desc" }], query: { [C.cc]: { lt: 40 } } };
+    const body = { collections: [C.col], intersects: { type: "Point", coordinates: [lo, la] }, datetime: from.toISOString() + "/" + to.toISOString(), limit: 24, sortby: [{ field: "datetime", direction: "desc" }], query: { [C.cc]: { lt: 60 } } };
     const r = await fetch(C.stac, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
     if (!r || !r.ok) return new Response(JSON.stringify({ imgs: [], err: 1 }), { status: 502, headers: { "content-type": "application/json", "cache-control": "no-store", "access-control-allow-origin": "*" } });
     const j = await r.json(), seen = new Set(), imgs = [];
-    for (const f of j.features || []) { const d = String((f.properties || {}).datetime || "").slice(0, 10); if (!d || seen.has(d)) continue; seen.add(d); imgs.push({ id: f.id, d, cc: Math.round((f.properties || {})[C.cc] || 0) }); if (imgs.length >= 4) break; }
+    for (const f of j.features || []) { const d = String((f.properties || {}).datetime || "").slice(0, 10); if (!d || seen.has(d)) continue; seen.add(d); imgs.push({ id: f.id, d, cc: Math.round((f.properties || {})[C.cc] || 0) }); if (imgs.length >= 6) break; }
     res = new Response(JSON.stringify({ imgs }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=10800", "access-control-allow-origin": "*" } });
   } else if (url.pathname === "/img/p") {
     const id = url.searchParams.get("id") || ""; if (!/^[A-Za-z0-9_.-]{10,80}$/.test(id)) return new Response("", { status: 404 });

@@ -2823,13 +2823,13 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     if(!navigator.onLine){im.querySelector('.msg').textContent='صورة النقطة تحتاج نت';return}
     const q='lat='+p.lat.toFixed(4)+'&lng='+p.lng.toFixed(4);let L=null;
     try{const r=await fetch('https://dalilbarr.com/img/l?'+q);L=(await r.json()).imgs||[]}catch(e){L=null}
-    if(!sh)return;if(!L||!L.length){im.querySelector('.msg').textContent=L?'ما فيه صورة صافية لهذي النقطة آخر شهر':'تعذّر جلب الصورة — جرّب بعد شوي';return}
-    let cur=0,mode='g';
+    if(!sh)return;if(!L||!L.length){im.querySelector('.msg').textContent=L?'ما فيه صورة لهذي النقطة آخر شهر (غيوم)':'تعذّر جلب الصورة — جرّب بعد شوي';return}
+    let cur=Math.max(0,L.findIndex(x=>(x.cc||0)<40)),mode='g';
     const show=()=>{im.innerHTML='<div class="msg">⏳</div>';const g=document.createElement('img');g.alt='صورة النقطة '+fmt(L[cur].d);g.onload=()=>{const m=im.querySelector('.msg');if(m)m.remove()};g.onerror=()=>{im.querySelector('.msg').textContent='تعذّر تحميل الصورة'};
       g.src='https://dalilbarr.com/img/p?v='+V+(mode==='g'?'&m=g':'')+'&id='+encodeURIComponent(L[cur].id)+'&'+q;im.prepend(g);im.insertAdjacentHTML('beforeend','<div class="x0" aria-hidden="true"></div><div class="sc">≈ 3 كم</div>');
       md.innerHTML='';[['g','🌱 الخضرة'],['n','👁️ طبيعي']].forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=k===mode?'on':'';b.onclick=()=>{mode=k;show()};md.appendChild(b)});
-      dt.innerHTML='';L.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.textContent=fmt(x.d);b.className=i===cur?'on':'';b.onclick=()=>{cur=i;show()};dt.appendChild(b)});
-      lg.textContent=mode==='g'?'الأخضر الغامق = عشب أو شجر · الفاتح = أرض جرداء · الدائرة الحمرا = النقطة':'ألوان طبيعية مثل ما تشوفها من فوق · الدائرة الحمرا = النقطة'};
+      dt.innerHTML='';L.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.textContent=((x.cc||0)>=40?'☁️ ':'')+fmt(x.d);if((x.cc||0)>=40)b.title='غيوم بالمنطقة — ممكن نقطتك صافية';b.className=i===cur?'on':'';b.onclick=()=>{cur=i;show()};dt.appendChild(b)});
+      lg.textContent=mode==='g'?'الأخضر الغامق = عشب أو شجر · البيج = أرض جرداء · الدائرة الحمرا = النقطة'+(L.some(x=>(x.cc||0)>=40)?' · ☁️ = غيوم بالمنطقة، شوف إذا نقطتك صافية':''):'ألوان طبيعية مثل ما تشوفها من فوق · الدائرة الحمرا = النقطة'};
     show()}
   setInterval(()=>{try{const nb=document.getElementById('brNav')||document.getElementById('satNav');if(!nb)return;if(!bt){bt=document.createElement('button');bt.type='button';bt.className='sat-nav';bt.id='satImgBtn';bt.textContent='🛰️ صورة النقطة (أحدث صورة من القمر)';bt.onclick=e=>{e.stopPropagation();open()};(document.getElementById('satNav')||nb).before(bt)}
     const v=!!targetPoint&&!navigationActive;if(bt.hidden===v){bt.hidden=!v;try{syncNavCardSpace()}catch(e){}}}catch(e){}},700)})();
