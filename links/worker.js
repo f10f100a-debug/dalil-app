@@ -33,7 +33,7 @@ function satGo(url, env) {
 //   الإعدادات (العناوين) سر بالسيرفر IMG_CFG من المستودع الخاص — ما هي بالكود العام
 // ألوان «الخضرة»: الجرداء بيج رملي، والأخضر يبدأ مع العشب (0–255 بعد التدريج)
 const GSTOPS = [[0, 236, 224, 196], [45, 230, 216, 178], [62, 214, 226, 160], [110, 150, 200, 110], [170, 70, 150, 75], [215, 30, 110, 55], [255, 10, 70, 35]];
-const GCM = (() => { const m = {}; for (let i = 0; i < 256; i++) { for (let k = 0; k < GSTOPS.length - 1; k++) { const a = GSTOPS[k], b = GSTOPS[k + 1]; if (i >= a[0] && i <= b[0]) { const t = (i - a[0]) / (b[0] - a[0]); m[i] = [1, 2, 3].map((j) => Math.round(a[j] + (b[j] - a[j]) * t)).concat(255); break; } } } return "&colormap=" + encodeURIComponent(JSON.stringify(m)); })();
+const GCM = (() => { const iv = []; for (let i = 0; i < 256; i += 8) { const c = (v) => { for (let k = 0; k < GSTOPS.length - 1; k++) { const a = GSTOPS[k], b = GSTOPS[k + 1]; if (v >= a[0] && v <= b[0]) { const t = (v - a[0]) / (b[0] - a[0]); return [1, 2, 3].map((j) => Math.round(a[j] + (b[j] - a[j]) * t)).concat(255); } } return [10, 70, 35, 255]; }; iv.push([[i, i + 8], c(i + 4)]); } return "&colormap=" + encodeURIComponent(JSON.stringify(iv)); })();
 const ll = (url) => { const la = parseFloat(url.searchParams.get("lat")), lo = parseFloat(url.searchParams.get("lng")); return la > 10 && la < 35 && lo > 30 && lo < 60 ? [la, lo] : null; };
 async function imgRoute(req, url, env, ctx) {
   let C = null; try { C = JSON.parse((env && env.IMG_CFG) || ""); } catch (e) {}
@@ -53,9 +53,10 @@ async function imgRoute(req, url, env, ctx) {
     const dy = 0.0135, dx = dy / Math.cos(la * Math.PI / 180), b = [lo - dx, la - dy, lo + dx, la + dy].map((v) => v.toFixed(5)).join(",");
     // m=g «الخضرة»: مؤشر النبات ملوّن (أخضر = عشب) · غيره: ألوان طبيعية مع تباين أوضح للبر
     const G = url.searchParams.get("m") === "g", E = encodeURIComponent;
-    const q = "collection=" + E(C.col) + "&item=" + E(id) + (G ? C.green + GCM : "&assets=" + E(C.assets) + "&asset_bidx=" + E(C.bidx) + "&color_formula=" + E(C.cf || "")) + "&nodata=0";
+    const base = "collection=" + E(C.col) + "&item=" + E(id), tail = "&nodata=0";
+    const qs = G ? [base + C.green + GCM + tail, base + C.green + "&colormap_name=ylgn" + tail] : [base + "&assets=" + E(C.assets) + "&asset_bidx=" + E(C.bidx) + "&color_formula=" + E(C.cf || "") + tail];
     let r = null;
-    for (const u of [C.data + "/item/bbox/" + b + "/400x400.png?" + q, C.data + "/item/crop/" + b + ".png?" + q + "&width=400&height=400"]) { r = await fetch(u).catch(() => null); if (r && r.ok && /image/.test(r.headers.get("content-type") || "")) break; r = null; }
+    outer: for (const q of qs) for (const u of [C.data + "/item/bbox/" + b + "/400x400.png?" + q, C.data + "/item/crop/" + b + ".png?" + q + "&width=400&height=400"]) { r = await fetch(u).catch(() => null); if (r && r.ok && /image/.test(r.headers.get("content-type") || "")) break outer; r = null; }
     if (!r) return new Response("", { status: 502, headers: { "cache-control": "no-store" } });
     res = new Response(r.body, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable", "access-control-allow-origin": "*" } });
   } else return new Response("", { status: 404 });
