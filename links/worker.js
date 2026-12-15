@@ -56,8 +56,9 @@ async function imgRoute(req, url, env, ctx) {
     const base = "collection=" + E(C.col) + "&item=" + E(id), tail = "&nodata=0";
     const qs = G ? [base + C.green + GCM + tail, base + C.green + "&colormap_name=ylgn" + tail] : [base + "&assets=" + E(C.assets) + "&asset_bidx=" + E(C.bidx) + "&color_formula=" + E(C.cf || "") + tail];
     let r = null;
-    outer: for (const q of qs) for (const u of [C.data + "/item/bbox/" + b + "/400x400.png?" + q, C.data + "/item/crop/" + b + ".png?" + q + "&width=400&height=400"]) { r = await fetch(u).catch(() => null); if (r && r.ok && /image/.test(r.headers.get("content-type") || "")) break outer; r = null; }
-    if (!r) return new Response("", { status: 502, headers: { "cache-control": "no-store" } });
+    const why = [];
+    outer: for (const q of qs) for (const u of [C.data + "/item/bbox/" + b + "/400x400.png?" + q, C.data + "/item/crop/" + b + ".png?" + q + "&width=400&height=400"]) { r = await fetch(u).catch((e) => (why.push("x:" + String(e).slice(0, 80)), null)); if (r && r.ok && /image/.test(r.headers.get("content-type") || "")) break outer; if (r) why.push(r.status + ":" + (await r.text().catch(() => "")).slice(0, 120)); r = null; }
+    if (!r) return new Response(url.searchParams.get("dbg") ? JSON.stringify(why) : "", { status: 502, headers: { "cache-control": "no-store" } });
     res = new Response(r.body, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable", "access-control-allow-origin": "*" } });
   } else return new Response("", { status: 404 });
   ctx && ctx.waitUntil && ctx.waitUntil(cache.put(ck, res.clone()));
