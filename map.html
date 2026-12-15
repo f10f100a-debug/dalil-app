@@ -2801,5 +2801,33 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     b.querySelector('small').textContent=f.approach?'امشِ مع الخط المتقطع لين توصل الخط الأحمر':'امشِ على الخط الأحمر — اللي مشيته يصير رمادي';
     const sf=document.getElementById('shrFab');if(sf)sf.remove()};
 })();
+</script><script>
+// 15 ديسمبر (تجربة dalil_lab_paywall، أبو مالك: «الربيع يصير منطقه وحده مجانا للي هو فيها»): معاينة وضع غير مشترك — الربيع والفياض بدائرة 50 كم حول موقعك، والباقي مقفل
+(function(){let on=false;try{on=localStorage.getItem('dalil_lab_paywall')==='1'}catch(e){}if(!on)return;
+  const R=50,KM=111.32;let C=null,ring=null,bar=null,sheet=null,wrapped=false;const OF={};
+  const inC=p=>{if(!C||!p)return false;const k=Math.cos(C.lat*Math.PI/180);return Math.hypot((p.lat-C.lat)*KM,(p.lng-C.lng)*KM*k)<=R};
+  const mkRing=()=>{const k=Math.cos(C.lat*Math.PI/180),r=[];for(let i=0;i<=64;i++){const a=i/64*2*Math.PI;r.push([C.lng+R/(KM*k)*Math.cos(a),C.lat+R/KM*Math.sin(a)])}return r};
+  const dark=()=>/dark|red/.test(document.documentElement.getAttribute('data-theme')||'');
+  const FL=['fayd-halo','fayd-pts','fayd-lbl','fayd-new','fayd-new-lbl','fy-lbl-g','fy-lbl-o','fayd-field'];
+  function apply(){if(!glReady||!gl||!ring)return;const poly={type:'Polygon',coordinates:[ring]};
+    const world={type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]],ring.slice().reverse()]}};
+    try{if(gl.getSource('pw-mask'))gl.getSource('pw-mask').setData(world);else{gl.addSource('pw-mask',{type:'geojson',data:world});gl.addLayer({id:'pw-mask',type:'fill',source:'pw-mask',paint:{'fill-color':dark()?'#2A251E':'#EFE6D3','fill-opacity':.82}});gl.addLayer({id:'pw-edge',type:'line',source:'pw-mask',paint:{'line-color':'#2F6B3A','line-width':2,'line-dasharray':[2,2],'line-opacity':.7}})}}catch(e){}
+    for(const id of FL){if(!gl.getLayer(id))continue;if(!(id in OF))OF[id]=gl.getFilter(id)||null;const w=['within',poly];try{gl.setFilter(id,OF[id]?['all',OF[id],w]:w)}catch(e){}}}
+  function place(){try{if(!gl.getLayer('pw-mask'))return;const vis=LP.ndvi?'visible':'none';gl.setLayoutProperty('pw-mask','visibility',vis);gl.setLayoutProperty('pw-edge','visibility',vis);
+      const L=gl.getStyle().layers;let top=-1;L.forEach((l,i)=>{if(/^(spr-|sps-|sprt-)/.test(l.id))top=i});const b=sprBefore();if(b)gl.moveLayer('pw-mask',b);gl.moveLayer('pw-edge',b||undefined);
+      if(gl.getLayer('ndvi'))gl.setLayoutProperty('ndvi','visibility','none')}catch(e){}}
+  function wrap(){if(wrapped)return;wrapped=true;const fa=faydAt,na=newAt,fi=fieldAt;
+    faydAt=(x,y)=>{const h=fa(x,y);return h&&inC(h)?h:null};newAt=(x,y)=>{const h=na(x,y);return h&&inC(h)?h:null};fieldAt=(x,y)=>{const h=fi(x,y);return h&&inC(h)?h:null}}
+  function wrapSA(){const f=window.__springAt;if(!f||f.__pw)return;const g=async p=>inC(p)?f(p):(LP.ndvi?'🔒 الربيع هنا لمشتركي دليل+ — مجاني بدائرة 50 كم حولك':null);g.__pw=1;window.__springAt=g}
+  function ui(){if(!bar){const st=document.createElement('style');st.textContent='#pwBar[hidden]{display:none!important}#pwBar{position:fixed;left:50%;right:auto;bottom:auto;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 262px);z-index:900;width:auto!important;height:auto!important;min-width:0;white-space:nowrap;display:block;line-height:1.3;border:0;background:#2F5D3A;color:#fff;font:800 13.5px system-ui;padding:9px 14px;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,.25);max-width:90vw}#pwSheet{position:fixed;inset:auto 0 0 0;z-index:2147483000;background:#FBF7EE;color:#2A241B;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.25);font:500 15px system-ui;direction:rtl}#pwSheet h3{margin:0 0 4px;font-size:22px}#pwSheet ul{margin:10px 0;padding:0 18px 0 0;line-height:1.9}#pwSheet .pr{display:flex;gap:10px;margin:12px 0}#pwSheet .pr div{flex:1;border:2px solid #D9CCB2;border-radius:14px;padding:10px;text-align:center}#pwSheet .pr div.b{border-color:#2F6B3A;background:#EEF5EC}#pwSheet button{width:100%;min-height:48px;border-radius:14px;border:0;font:800 16px system-ui;margin-top:8px}#pwSheet .go{background:#C9964F;color:#2b1a05}#pwSheet .x{background:#EDE5D6;color:#5C5040}';document.head.appendChild(st);
+      bar=document.createElement('button');bar.id='pwBar';bar.type='button';bar.textContent='🔒 الربيع بكل المملكة — دليل+ (أسبوعين مجاناً)';bar.hidden=true;document.body.appendChild(bar);bar.onclick=e=>{e.stopPropagation();openSheet()}}
+    let show=false;try{const g=gl.getCenter(),c={lat:g.lat,lng:g.lng};show=!!LP.ndvi&&!!C&&!inC(c)}catch(e){}bar.hidden=!show||!!sheet}
+  function openSheet(){if(sheet)return;sheet=document.createElement('div');sheet.id='pwSheet';sheet.setAttribute('role','dialog');
+    sheet.innerHTML='<h3>🌱 دليل+</h3><div>الربيع مجاني بدائرة 50 كم حولك. مع دليل+ تشوفه بكل المملكة قبل لا تطلع.</div><ul><li>الربيع والفياض بكل المملكة</li><li>مسار البر يشتغل بدون نت</li><li>صورة القمر لأي نقطة</li><li>تنبيهات السيول والمطر</li></ul><div class="pr"><div class="b"><b>39.99 ر.س</b><br>بالسنة</div><div><b>9.99 ر.س</b><br>بالشهر</div></div><div style="font-size:13px;color:#6B5E4A">أول أسبوعين مجاناً · تقدر تلغي بأي وقت</div><button type="button" class="go" disabled>ابدأ أسبوعين مجاناً (قريباً — معاينة)</button><button type="button" class="x">إغلاق</button>';
+    document.body.appendChild(sheet);sheet.querySelector('.x').onclick=()=>{sheet.remove();sheet=null}}
+  setInterval(()=>{try{if(typeof gl==='undefined'||!glReady)return;wrap();wrapSA();
+    if(gps&&(!C||Math.hypot(gps.lat-C.lat,gps.lng-C.lng)>.05)){C={lat:gps.lat,lng:gps.lng};ring=mkRing();for(const k in OF)delete OF[k];apply()}
+    else if(ring&&FL.some(id=>gl.getLayer(id)&&!(id in OF)))apply();
+    place();ui()}catch(e){}},1000)})();
 </script><script>addEventListener('resize',()=>{if(renderSkipped&&!mapHidden())try{render()}catch(e){}});</script>
 </body></html>
