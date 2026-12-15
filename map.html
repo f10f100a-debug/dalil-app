@@ -401,7 +401,12 @@ readMapPrefs();
 // إبقاء الشاشة مضاءة أثناء التوجيه على الخريطة (خارج التطبيق المضمّن).
 let screenLock=null;
 let nativeAwakeOn=null;function nativeAwake(on){on=!!on;if(on===nativeAwakeOn)return;nativeAwakeOn=on;try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.dalil;if(h)h.postMessage({cmd:'awake',src:'map',on:!!on});if(window.DalilAndroid&&DalilAndroid.keepAwake)DalilAndroid.keepAwake('map',!!on)}catch(e){}}
-async function keepScreenOn(){nativeAwake(navigationActive&&document.visibilityState==='visible');if(!navigationActive||!('wakeLock' in navigator)||document.visibilityState!=='visible'||(screenLock&&!screenLock.released))return;try{screenLock=await navigator.wakeLock.request('screen');screenLock.addEventListener('release',()=>{screenLock=null})}catch(e){screenLock=null}}
+// 15 ديسمبر (تجربة dalil_lab_mapawake، أبو مالك: «الشاشة على الخريطة اذا مافيه جهة تطفي»): الخريطة المفتوحة تبقي الشاشة شغالة لين 10 دقايق بدون لمس
+let MAW=false,mawAt=Date.now();try{MAW=localStorage.getItem('dalil_lab_mapawake')==='1'}catch(e){}
+function mapShown(){try{const f=window.frameElement;return !f||(f.offsetParent!==null&&f.getBoundingClientRect().height>0)}catch(e){return true}}
+function awakeWanted(){return navigationActive||(MAW&&Date.now()-mawAt<600000&&mapShown())}
+if(MAW){const poke=()=>{mawAt=Date.now();if(!screenLock||screenLock.released)keepScreenOn()};['pointerdown','wheel','keydown'].forEach(t=>addEventListener(t,poke,{passive:true,capture:true}));setInterval(()=>{if(awakeWanted())keepScreenOn();else releaseScreen()},30000);setTimeout(keepScreenOn,1500)}
+async function keepScreenOn(){const W=awakeWanted();nativeAwake(W&&document.visibilityState==='visible');if(!W||!('wakeLock' in navigator)||document.visibilityState!=='visible'||(screenLock&&!screenLock.released))return;try{screenLock=await navigator.wakeLock.request('screen');screenLock.addEventListener('release',()=>{screenLock=null})}catch(e){screenLock=null}}
 function releaseScreen(){nativeAwake(false);if(screenLock){screenLock.release().catch(()=>{});screenLock=null}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepScreenOn()});
 function setView(v){view=v;updateOrigin();updateGpsBtn()}
@@ -1135,7 +1140,7 @@ navCard.addEventListener('click',e=>{if(navCard.classList.contains('mini')&&!e.t
 function navCloseGlyph(){const nc=$('#navClose');const g=navCard.classList.contains('mini')?'⌃':navigationActive?'⌄':'✕';if(nc.textContent!==g){nc.textContent=g;nc.setAttribute('aria-label',g==='⌄'?'تصغير البطاقة':g==='⌃'?'إظهار البطاقة':'إغلاق')}}
 $('#navClose').onclick=e=>{e.stopPropagation();if(navCard.classList.contains('mini')){navCard.classList.remove('mini');navCloseGlyph();syncNavCardSpace();render();return}if(navigationActive){navCard.classList.add('mini');navCloseGlyph();syncNavCardSpace();render();return}
   navCard.classList.remove('mini');if(navigationActive)stopNav.onclick();targetPoint=null;navCard.classList.remove('show');document.body.classList.remove('has-target');syncNavCardSpace();status.textContent='أُغلقت الوجهة';render()};
-stopNav.onclick=()=>{navigationActive=false;navCard.classList.remove('mini');try{navCloseGlyph()}catch(e){}releaseScreen();if(view==='fit')setView('free');startNav.style.display='block';compassNav.style.display='block';stopNav.style.display='none';status.textContent='تم إلغاء التوجيه';updateNavigation();render()};
+stopNav.onclick=()=>{navigationActive=false;navCard.classList.remove('mini');try{navCloseGlyph()}catch(e){}releaseScreen();if(MAW)setTimeout(keepScreenOn,300);if(view==='fit')setView('free');startNav.style.display='block';compassNav.style.display='block';stopNav.style.display='none';status.textContent='تم إلغاء التوجيه';updateNavigation();render()};
 
 // ---------- embedded in the app (track tab) ----------
 let lastEmbMode='view';
