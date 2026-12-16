@@ -788,10 +788,10 @@ function brSnap(E,p,flt){const cl=Math.cos(p.lat*Math.PI/180);let best={d:Infini
   // المسافة على الوصلة من بدايتها لنقطة الالتقاء (نسبة من الطول الكامل)
   let acc=0,tot=0;for(let i=0;i+3<g.length;i+=2){const s=distanceMeters({lat:g[i],lng:g[i+1]},{lat:g[i+2],lng:g[i+3]});if(i<best.i)acc+=s;else if(i===best.i)acc+=s*best.t;tot+=s}
   const f=tot?acc/tot:0;return{ei:best.ei,i:best.i,lat:la,lng:lo,off:distanceMeters(p,{lat:la,lng:lo}),fa:f*e.len,fb:(1-f)*e.len}}
-const brSpeed=k=>(k===1?25:k===2?40:k===3?20:80)/3.6;let brShort=false,brMode='fast',brKeep=false,brAll=null,brECache=null;   // fast · paved (الإسفلت أولًا) · short (أقصر)
+const brSpeed=k=>k>=100&&k<200?(k-100)*1.1/3.6:(k===1?25:k===2?40:k===3?20:80)/3.6,brDirt=k=>k===1||(k>=100&&k<200);   // 16 ديسمبر: k من 100 لين 199 = «دروبي» (سرعتك المسجلة = k−100 كم/س، ويتفضّل ×1.1 بالاختيار بس)let brShort=false,brMode='fast',brKeep=false,brAll=null,brECache=null;   // fast · paved (الإسفلت أولًا) · short (أقصر)
    // 28 نوفمبر (أبو مالك): الرئيسي 80، الطرق الصغيرة بين المزارع 40، الدرب 25 (رمل وطعوس)
-const brCost=k=>brMode==='short'?1:brMode==='paved'&&k===1?brSpeed(1)/8:brSpeed(k);   // «الإسفلت أولًا»: الكيلو الترابي = 8 كيلو   // «أقصر طريق»: بالمسافة بس (دروب أكثر)
-async function barRouteCompute(MODE){MODE=MODE||brMode;const brCost=k=>MODE==='short'?1:MODE==='paved'&&k===1?brSpeed(1)/8:brSpeed(k);   // نسخة محلية: الحساب بالخلفية ما يغيّر brMode العام
+const brCost=k=>brMode==='short'?1:brMode==='paved'&&brDirt(k)?brSpeed(1)/8:brSpeed(k);   // «الإسفلت أولًا»: الكيلو الترابي = 8 كيلو   // «أقصر طريق»: بالمسافة بس (دروب أكثر)
+async function barRouteCompute(MODE){MODE=MODE||brMode;const brCost=k=>MODE==='short'?1:MODE==='paved'&&brDirt(k)?brSpeed(1)/8:brSpeed(k);   // نسخة محلية: الحساب بالخلفية ما يغيّر brMode العام
   if(!gps||!targetPoint)return{err:'ننتظر موقعك…'};
   const straight=distanceMeters(gps,targetPoint);if(straight>300e3)return{err:'مسار البر للرحلات لين 300 كم — المكان يبعد '+fmtDistance(straight)};
   brIndex=brIndex||await brGet('index.json');if(!brIndex)return{err:navigator.onLine?'تعذّر تحميل الدروب — حاول بعد شوي':'الدروب ما انحفظت بجوالك لهذي المنطقة — افتحها مرة وعندك نت'};
@@ -803,11 +803,12 @@ async function barRouteCompute(MODE){MODE=MODE||brMode;const brCost=k=>MODE==='s
     for(const t of sn){if(!brIndex.streets[t])continue;const j=await brTry('s/'+t+'.json?v='+(brIndex.built||''));if(!j){miss.push('s'+t);continue}for(const r of j.e){const g=new Float64Array(r.length-4);let la=r[4],lo=r[5];g[0]=la/1e5;g[1]=lo/1e5;for(let i=6;i<r.length;i+=2){la+=r[i];lo+=r[i+1];g[i-4]=la/1e5;g[i-3]=lo/1e5}E.push({a:r[0],b:r[1],len:r[2],k:r[3],g})}}}
   if(!miss.length)brECache={k:ek,E}}
   if(!E.length)return{err:miss.length?'الدروب ما انحفظت بجوالك لهذي المنطقة — افتحها مرة وعندك نت':'ما فيه دروب مرسومة بهذي المنطقة'};
+  try{if(window.__mtMerge)E=window.__mtMerge(E,gps,targetPoint)}catch(e){}   // 16 ديسمبر: «دروبي» (تجربة mytracks) — نسخة جديدة من E، الأصل والكاش ما يتغيّرون
   const S=brSnap(E,gps),T=brSnap(E,targetPoint);const weak=miss.length?(navigator.onLine?'📶 الشبكة ضعيفة وما اكتمل تحميل الدروب ('+miss.length+' من '+(names.length+miss.filter(x=>x[0]==='s').length)+' ملفات) — اضغط مسار البر مرة ثانية بعد شوي':'الدروب ما انحفظت بجوالك لهذي المنطقة — افتحها مرة وعندك نت'):'';if(weak&&(!S||S.off>1500||!T||T.off>5000))return{err:weak};if(!S||S.off>(BRPRE?25000:5000))return{err:'أقرب درب لك يبعد '+(S?fmtDistance(S.off):'أكثر من '+(BRPRE?25:5)+' كم')+' — امشِ بالبوصلة'};
   const adj=new Map(),add=(n,ei)=>{let l=adj.get(n);if(!l)adj.set(n,l=[]);l.push(ei)};E.forEach((e,i)=>{add(e.a,i);add(e.b,i)});
   // 28 نوفمبر (أبو مالك: «طلبت الإسفلت وجابني بالبداية مع غير معبد»): شوارع الحواري مو بالملفات، فأقرب طريق لبيتك ممكن يكون درب —
   // نجرب نقطتين للبداية والنهاية: أقرب طريق من أي نوع، وأقرب طريق مسفلت (لين 2 كم)، والمشي بالحارة له وقت (20 كم/س)
-  const offC=m=>MODE==='short'?m:m/((BRPRE?8:20)/3.6),paved=e=>e.k!==1;   // 15 ديسمبر (تجربة brpre، أبو مالك: «ليش نقاط مع ان فيه درب»): القطع بدون درب ينحسب 8 كم/س للاختيار بس — يفضّل الدرب؛ الوقت المعروض ما تغيّر
+  const offC=m=>MODE==='short'?m:m/((BRPRE?8:20)/3.6),paved=e=>!brDirt(e.k);   // 15 ديسمبر (تجربة brpre، أبو مالك: «ليش نقاط مع ان فيه درب»): القطع بدون درب ينحسب 8 كم/س للاختيار بس — يفضّل الدرب؛ الوقت المعروض ما تغيّر
   const drv=(()=>{try{return isDriving()&&gpsCourse!=null&&S&&S.off<=60}catch(e){return false}})();   // تسوق على طريق: نبدأ منه نفسه، ما نقطع البر لطريق ثاني
   const SN=[S],Sp=brSnap(E,gps,paved);if(!drv&&Sp&&Sp.ei!==S.ei&&Sp.off<=Math.max(2000,S.off+1500))SN.push(Sp);
   const TN=[T],Tp=brSnap(E,targetPoint,paved);if(Tp&&Tp.ei!==T.ei&&Tp.off<=Math.max(2000,T.off+1500))TN.push(Tp);
@@ -833,12 +834,12 @@ async function barRouteCompute(MODE){MODE=MODE||brMode;const brCost=k=>MODE==='s
     if(endNode==null||bd>straight-500)return{err:'ما فيه درب مرسوم يقرّبك من المكان — امشِ بالبوصلة'};tailFrom=brNode(E,adj,endNode)}
   // نرسم المسار: من نقطة الالتقاء → الوصلات → نقطة الهدف
   const segs=[],kl=[],sk=[];let n=endNode,pv=0,dirt=0,ts=0;
-  while(true){const v=prev.get(n);if(!v||v.start)break;const e=E[v.ei];const pts=brPts(e.g);segs.push(e.a===v.from?pts:pts.reverse());sk.push(e.k);kl.push([e.k,e.len]);(e.k===1?(dirt+=e.len):(pv+=e.len));ts+=e.len/brSpeed(e.k);n=v.from}
-  segs.reverse();kl.reverse();sk.reverse();const v0=prev.get(n),S0=v0.snap,se=E[S0.ei],first=brPart(se,S0,v0&&v0.start);kl.unshift([se.k,v0.start==='a'?S0.fa:S0.fb]);(se.k===1?(dirt+=v0.start==='a'?S0.fa:S0.fb):(pv+=v0.start==='a'?S0.fa:S0.fb));ts+=(v0.start==='a'?S0.fa:S0.fb)/brSpeed(se.k);
+  while(true){const v=prev.get(n);if(!v||v.start)break;const e=E[v.ei];const pts=brPts(e.g);segs.push(e.a===v.from?pts:pts.reverse());sk.push(e.k);kl.push([e.k,e.len]);(brDirt(e.k)?(dirt+=e.len):(pv+=e.len));ts+=e.len/brSpeed(e.k);n=v.from}
+  segs.reverse();kl.reverse();sk.reverse();const v0=prev.get(n),S0=v0.snap,se=E[S0.ei],first=brPart(se,S0,v0&&v0.start);kl.unshift([se.k,v0.start==='a'?S0.fa:S0.fb]);(brDirt(se.k)?(dirt+=v0.start==='a'?S0.fa:S0.fb):(pv+=v0.start==='a'?S0.fa:S0.fb));ts+=(v0.start==='a'?S0.fa:S0.fb)/brSpeed(se.k);
   let path=first.concat(...segs);const pk=first.map(()=>se.k);segs.forEach((g,j)=>{for(let q=0;q<g.length;q++)pk.push(sk[j])});   // نوع الطريق لكل نقطة (للوقت الباقي)
-  if(found){const T0=found.T,te=E[T0.ei],sd=found.sd,last=brPart(te,T0,sd).reverse();path=path.concat(last);for(let q=0;q<last.length;q++)pk.push(te.k);kl.push([te.k,sd==='a'?T0.fa:T0.fb]);(te.k===1?(dirt+=sd==='a'?T0.fa:T0.fb):(pv+=sd==='a'?T0.fa:T0.fb));ts+=(sd==='a'?T0.fa:T0.fb)/brSpeed(te.k)}
+  if(found){const T0=found.T,te=E[T0.ei],sd=found.sd,last=brPart(te,T0,sd).reverse();path=path.concat(last);for(let q=0;q<last.length;q++)pk.push(te.k);kl.push([te.k,sd==='a'?T0.fa:T0.fb]);(brDirt(te.k)?(dirt+=sd==='a'?T0.fa:T0.fb):(pv+=sd==='a'?T0.fa:T0.fb));ts+=(sd==='a'?T0.fa:T0.fb)/brSpeed(te.k)}
   const head=S0.off,tail=found?found.T.off:distanceMeters(tailFrom,targetPoint),sec=ts+(head+tail)/(15/3.6);
-  let run=0,dRun=0;for(const[k,l]of kl){if(k===1){run+=l;if(run>dRun)dRun=run}else run=0}
+  let run=0,dRun=0;for(const[k,l]of kl){if(brDirt(k)){run+=l;if(run>dRun)dRun=run}else run=0}
   return{path,pk,head,tail,paved:pv,dirt,dRun,sec,from:{lat:gps.lat,lng:gps.lng},partial:!found,tgt:{lat:targetPoint.lat,lng:targetPoint.lng}}}
 // 28 نوفمبر (أبو مالك: «يتعرج بين المزارع»): كل لفّة حادة (> 45°) عند تقاطع = نص دقيقة — يفضّل الطريق المستقيم
 // اتجاه الوصلة عند العقدة n: out=true طالع منها، false داخل لها
@@ -853,7 +854,7 @@ function brNode(E,adj,n){const l=adj.get(n);if(!l||!l.length)return null;const e
 //   وبعد 2 كم ودقيقتين على المسار نصححه بسرعتك الفعلية مقابل المتوقع (بين ×0.75 و×1.35)
 const BR_ETA=(()=>{try{return localStorage.getItem('dalil_lab_eta')==='1'}catch(e){return false}})();
 // 16 ديسمبر (أبو مالك «نعم»): وقت الوصول بس — الإسفلت 100 بدل 80 (على الخط 110–120 كان يطلع 2:17 والحقيقة ~1:40). اختيار المسار ما تغيّر (brSpeed)
-const brEtaSp=k=>k===0||k==null?100/3.6:k===1?35/3.6:brSpeed(k);   // والدرب الترابي 35 بدل 25 (أبو مالك: «بين 20 و60»)
+const brEtaSp=k=>k===0||k==null?100/3.6:k===1?35/3.6:k>=100&&k<200?(k-100)/3.6:brSpeed(k);   // والدرب الترابي 35 بدل 25 (أبو مالك: «بين 20 و60»)
 function brEta(r,lf){try{if(!BR_ETA||!r||!r.tc||!lf)return null;const tc=r.tc,end=tc[tc.length-1],walk=15/3.6;
   if(lf.bi==null){const hl=Math.max(0,lf.left-r.cum[r.cum.length-1]-r.tail);return end+(hl+r.tail)/walk}
   const i=Math.min(lf.bi,tc.length-1),at=tc[i]+(i+1<tc.length?(tc[i+1]-tc[i])*lf.bt:0),al=r.cum[i]+(i+1<r.cum.length?(r.cum[i+1]-r.cum[i])*lf.bt:0),now=Date.now();
@@ -1011,6 +1012,91 @@ if(BR_ON)(function(){let on=false;try{on=localStorage.getItem('dalil_lab_brkeep'
     try{if(!pT||!moving||!targetPoint||$('#brSwitch')||distanceMeters(pT,targetPoint)<=20)return;
       const nT=Object.assign({},targetPoint),nN=navName.textContent;
       targetPoint=pT;navName.textContent=pN;try{barRoute=R;brAll=A;brMode=M}catch(_){}updateNavigation();render();ask(pT,pN,nT,nN)}catch(_){}};
+})();
+// ── 16 ديسمبر (أبو مالك: «مشيت وسط الشعيب والمسار ما يعرفه» ← «حلو… بس بدون أخطاء»): تجربة «دروبي» ──
+//   رحلاتك المسجّلة (dalil_tracks) ← نشيل قفزات الـGPS ← نخفّف لنقطة كل ~20 م ← نترك بس الأجزاء اللي بعيدة عن الدروب المسجّلة (>35 م)
+//   ← كل جزء ياخذ سرعتك الفعلية (الوسيط، 10–70 كم/س) ← مسار البر يحسبها مع الدروب (k=100+السرعة). كله بجوالك، ولا شي يطلع.
+//   أي خطأ هنا ← نرجع للدروب العادية بدون «دروبي» (ما يأثر على المسار ولا على شي ثاني)
+(function(){let on=false;try{on=BR_ON&&localStorage.getItem('dalil_lab_mytracks')==='1'}catch(e){}if(!on)return;
+  const KEY='dalil_mt_v1',OFF='dalil_mt_off',SHOW='dalil_mt_show',ONR=35,MINRUN=300,GAP=300,STEP=20;
+  const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+  const D=(a,b)=>distanceMeters(a,b);
+  let MT=rd(KEY);   // {sig,built,segs:[{id,tid,name,k,len,g:[lat,lng,…]}],miss}
+  const offSet=()=>new Set(rd(OFF)||[]);
+  const tracks=()=>{const t=rd('dalil_tracks');return Array.isArray(t)?t.filter(x=>x&&Array.isArray(x.points)&&x.points.length>=5):[]};
+  const sigOf=T=>T.map(t=>t.id+':'+t.points.length).join('|')+'#'+((brIndex&&brIndex.built)||'');
+  // قص الرحلة لقطع متصلة: قفزة >300 م أو سرعة >180 كم/س بين نقطتين = انقطاع GPS، ما نرسم خط مستقيم مكانه
+  function pieces(P){const out=[];let cur=[];for(let i=0;i<P.length;i++){const p=P[i];if(!p||!isFinite(p.lat)||!isFinite(p.lng))continue;
+      const q=cur[cur.length-1];if(q){const d=D(q,p),dt=(p.t&&q.t)?(p.t-q.t)/1000:null;if(d>GAP||(dt&&dt>0&&d/dt>50)){if(cur.length>=3)out.push(cur);cur=[]}}cur.push(p)}
+    if(cur.length>=3)out.push(cur);return out}
+  function thin(P){const o=[P[0]];let acc=0;for(let i=1;i<P.length;i++){acc+=D(P[i-1],P[i]);if(acc>=STEP||i===P.length-1){o.push(P[i]);acc=0}}return o}
+  // شبكة للدروب المسجّلة (خلية 0.002°) عشان نعرف بسرعة هل النقطة على درب
+  function grid(E){const G=new Map(),C=.002,key=(a,b)=>a+'_'+b;for(const e of E){const g=e.g;for(let i=0;i+3<g.length;i+=2){
+      const a0=Math.floor(Math.min(g[i],g[i+2])/C),a1=Math.floor(Math.max(g[i],g[i+2])/C),b0=Math.floor(Math.min(g[i+1],g[i+3])/C),b1=Math.floor(Math.max(g[i+1],g[i+3])/C);
+      if((a1-a0+1)*(b1-b0+1)>400)continue;for(let a=a0;a<=a1;a++)for(let b=b0;b<=b1;b++){const k=key(a,b);let l=G.get(k);if(!l)G.set(k,l=[]);l.push(g[i],g[i+1],g[i+2],g[i+3])}}}
+    return p=>{const a=Math.floor(p.lat/C),b=Math.floor(p.lng/C),cl=Math.cos(p.lat*Math.PI/180);let best=Infinity;
+      for(let da=-1;da<=1;da++)for(let db=-1;db<=1;db++){const l=G.get(key(a+da,b+db));if(!l)continue;for(let j=0;j<l.length;j+=4){
+        const ax=(l[j+1]-p.lng)*cl,ay=l[j]-p.lat,bx=(l[j+3]-p.lng)*cl,by=l[j+2]-p.lat,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=t<0?0:t>1?1:t;const x=ax+dx*t,y=ay+dy*t,d=x*x+y*y;if(d<best)best=d}}
+      return Math.sqrt(best)*111320}}
+  async function roadsFor(bb){brIndex=brIndex||await brGet('index.json');if(!brIndex)return null;const names=brTiles({lat:bb[0],lng:bb[1]},{lat:bb[2],lng:bb[3]},.02).filter(t=>brIndex.tiles[t]);
+    const E=[];let miss=0;for(const t of names){let j=null;try{j=await brGet('r/'+t+'.json?v='+(brIndex.built||''))}catch(e){}if(!j){miss++;continue}
+      for(const r of j.e){const g=[];let la=r[4],lo=r[5];g.push(la/1e5,lo/1e5);for(let i=6;i<r.length;i+=2){la+=r[i];lo+=r[i+1];g.push(la/1e5,lo/1e5)}E.push({g})}}
+    return{E,miss}}
+  let building=false;
+  async function build(force){if(building)return;const T=tracks(),sig=sigOf(T);if(!force&&MT&&MT.sig===sig&&!MT.miss)return;if(!T.length){MT={sig,segs:[],built:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(MT))}catch(e){}draw();return}
+    building=true;try{const segs=[];let miss=0,n=0,pts=0;
+      for(const tr of T.slice(0,60)){   // أحدث 60 رحلة بس
+        for(const P0 of pieces(tr.points)){const P=thin(P0);if(P.length<3)continue;let bb=[90,180,-90,-180];for(const p of P){bb[0]=Math.min(bb[0],p.lat);bb[1]=Math.min(bb[1],p.lng);bb[2]=Math.max(bb[2],p.lat);bb[3]=Math.max(bb[3],p.lng)}
+          const R=await roadsFor(bb);if(!R){miss++;continue}if(R.miss)miss++;const near=grid(R.E);
+          const offr=P.map(p=>near(p)>ONR);let i=0;
+          while(i<P.length){if(!offr[i]){i++;continue}let j=i;while(j+1<P.length&&offr[j+1])j++;
+            const a=Math.max(0,i-1),b=Math.min(P.length-1,j+1),run=P.slice(a,b+1);let len=0;for(let q=1;q<run.length;q++)len+=D(run[q-1],run[q]);
+            if(len>=MINRUN){const sp=[];for(let q=1;q<run.length;q++){const dt=(run[q].t&&run[q-1].t)?(run[q].t-run[q-1].t)/1000:0;if(dt>0){const v=D(run[q-1],run[q])/dt*3.6;if(v>=3&&v<=150)sp.push(v)}}
+              sp.sort((x,y)=>x-y);let v=sp.length>=3?sp[Math.floor(sp.length/2)]:30;v=Math.max(10,Math.min(70,Math.round(v)));
+              const g=[];for(const p of run)g.push(+p.lat.toFixed(6),+p.lng.toFixed(6));segs.push({id:'m'+(++n),tid:tr.id,name:tr.name||'',k:100+v,len:Math.round(len),g});pts+=run.length}
+            i=j+1}
+          if(pts>20000)break}
+        if(pts>20000)break}
+      MT={sig,segs,built:Date.now(),miss};try{localStorage.setItem(KEY,JSON.stringify(MT))}catch(e){MT.segs=segs.slice(0,200)}
+    }catch(e){try{window.__dalilReport&&window.__dalilReport('mytracks build: '+(e&&e.message))}catch(_){}}finally{building=false}draw()}
+  // الدمج وقت حساب المسار: نسخة جديدة من E؛ طرف كل جزء يتصل بأقرب درب (لين 150 م) بتقسيم الوصلة عند نقطة الالتقاء
+  let vid=0;
+  function split(E,s,node){const e=E[s.ei],g=e.g,i=s.i;const g1=new Float64Array(i+4),g2=new Float64Array(g.length-i);
+    for(let q=0;q<=i+1;q++)g1[q]=g[q];g1[i+2]=s.lat;g1[i+3]=s.lng;g2[0]=s.lat;g2[1]=s.lng;for(let q=i+2;q<g.length;q++)g2[q-i]=g[q];
+    E[s.ei]={a:e.a,b:node,len:Math.max(1,s.fa),k:e.k,g:g1};E.push({a:node,b:e.b,len:Math.max(1,s.fb),k:e.k,g:g2})}
+  window.__mtMerge=function(E0,A,B){try{if(!MT||!MT.segs||!MT.segs.length)return E0;const off=offSet();
+      const lo=Math.min(A.lat,B.lat)-.6,hi=Math.max(A.lat,B.lat)+.6,wl=Math.min(A.lng,B.lng)-.6,wh=Math.max(A.lng,B.lng)+.6;
+      const S=MT.segs.filter(x=>!off.has(x.tid)&&x.g.some((v,q)=>q%2===0&&v>=lo&&v<=hi&&x.g[q+1]>=wl&&x.g[q+1]<=wh));if(!S.length)return E0;
+      const E=E0.slice(),t0=performance.now();
+      for(const x of S.slice(0,150)){const g=Float64Array.from(x.g),na='mt'+(++vid),nb='mt'+(++vid);
+        const ends=[[na,{lat:g[0],lng:g[1]}],[nb,{lat:g[g.length-2],lng:g[g.length-1]}]];
+        for(const[nd,p]of ends){const s=brSnap(E,p,e=>!(e.k>=100&&e.k<200));if(s&&s.off<=150){if(s.fa<5){E.push({a:E[s.ei].a,b:nd,len:Math.max(1,s.off),k:1,g:Float64Array.from([g0(E[s.ei]),g1(E[s.ei]),p.lat,p.lng])})}else if(s.fb<5){E.push({a:E[s.ei].b,b:nd,len:Math.max(1,s.off),k:1,g:Float64Array.from([gl0(E[s.ei]),gl1(E[s.ei]),p.lat,p.lng])})}else{const v='mv'+(++vid);split(E,s,v);if(s.off>2)E.push({a:v,b:nd,len:s.off,k:1,g:Float64Array.from([s.lat,s.lng,p.lat,p.lng])});else E.push({a:v,b:nd,len:1,k:1,g:Float64Array.from([s.lat,s.lng,p.lat,p.lng])})}}}
+        E.push({a:na,b:nb,len:Math.max(1,x.len),k:x.k,g});if(performance.now()-t0>400)break}   // سقف وقت: ما نأخر المسار
+      return E}catch(e){try{window.__dalilReport&&window.__dalilReport('mytracks merge: '+(e&&e.message))}catch(_){}return E0}};
+  const g0=e=>e.g[0],g1=e=>e.g[1],gl0=e=>e.g[e.g.length-2],gl1=e=>e.g[e.g.length-1];
+  // الرسم: خط بني متقطع «دروبي» + سطر بقائمة الطبقات (تشغيل/إطفاء + عدد + إدارة)
+  const shown=()=>{try{return localStorage.getItem(SHOW)!=='0'}catch(e){return true}};
+  function fc(){const off=offSet();return{type:'FeatureCollection',features:(MT&&MT.segs||[]).filter(x=>!off.has(x.tid)).map(x=>{const c=[];for(let q=0;q<x.g.length;q+=2)c.push([x.g[q+1],x.g[q]]);return{type:'Feature',properties:{v:x.k-100},geometry:{type:'LineString',coordinates:c}}})}}
+  function draw(){try{if(typeof gl==='undefined'||!glReady)return;const vis=shown()?'visible':'none';
+      if(!gl.getSource('mytr')){gl.addSource('mytr',{type:'geojson',data:fc()});gl.addLayer({id:'mytr',type:'line',source:'mytr',minzoom:7,layout:{'line-cap':'round','line-join':'round',visibility:vis},paint:{'line-color':'#8A5A2B','line-width':['interpolate',['linear'],['zoom'],8,1.6,14,3.4],'line-dasharray':[2,1.4],'line-opacity':.9}})}
+      else{gl.getSource('mytr').setData(fc());gl.setLayoutProperty('mytr','visibility',vis)}row()}catch(e){}}
+  function row(){try{const lp=document.getElementById('layersPanel'),wadi=document.getElementById('lpWadi');if(!lp||!wadi)return;let r=document.getElementById('lpMyTrRow');
+      if(!r){r=document.createElement('label');r.className='lp-row';r.id='lpMyTrRow';r.innerHTML='<span>دروبي <small class="lp-tag">من رحلاتك</small></span><input type="checkbox" id="lpMyTr">';
+        const sub=document.createElement('div');sub.className='lp-sub';sub.id='lpMyTrSub';const host=wadi.closest('.lp-row');host.after(r);r.after(sub);
+        r.querySelector('input').addEventListener('change',e=>{try{localStorage.setItem(SHOW,e.target.checked?'1':'0')}catch(_){}draw()});sub.addEventListener('click',e=>{if(e.target.closest('[data-mt]'))manage()})}
+      r.querySelector('input').checked=shown();const off=offSet(),ids=new Set((MT&&MT.segs||[]).map(x=>x.tid)),n=(MT&&MT.segs||[]).filter(x=>!off.has(x.tid)).length;
+      document.getElementById('lpMyTrSub').innerHTML=building?'⏳ نجهّز دروبك…':(n?n+' جزء من '+[...ids].filter(t=>!off.has(t)).length+' رحلة — مسار البر يستخدمها · <a href="#" data-mt="1">إدارة</a>':'سجّل رحلة بـ«ابدأ التسجيل» على درب مو مرسوم، ويطلع هنا ويستخدمه مسار البر'+(ids.size?' · <a href="#" data-mt="1">إدارة</a>':''))}catch(e){}}
+  function manage(){try{const old=document.getElementById('mtSheet');if(old)old.remove();try{document.getElementById('layersPanel').classList.remove('show')}catch(_){}   // نسكّر الطبقات أول: لمسة برّاها (وهي مفتوحة بملء الشاشة) تنبلع 700ms
+    const by=new Map();for(const x of (MT&&MT.segs||[])){const o=by.get(x.tid)||{name:x.name,n:0,len:0};o.n++;o.len+=x.len;by.set(x.tid,o)}
+      const off=offSet(),el=document.createElement('div');el.id='mtSheet';el.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;z-index:10000;background:#FBF8F2;color:#2B231A;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.3);font:600 15px system-ui;direction:rtl';
+      el.innerHTML='<b style="font-size:17px">دروبي</b><div style="font-size:13px;opacity:.75;margin:4px 0 10px">الأجزاء اللي مشيتها برّا الدروب المرسومة. اللي تطفيه ما يستخدمه مسار البر.</div>'+([...by].map(([id,o])=>'<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #EDE5D6"><span>'+String(o.name||'رحلة').replace(/[<>&]/g,'')+'<br><small style="opacity:.7">'+o.n+' جزء · '+(o.len>=1000?(o.len/1000).toFixed(1)+' كم':o.len+' م')+'</small></span><input type="checkbox" data-id="'+String(id).replace(/"/g,'')+'"'+(off.has(id)?'':' checked')+' style="width:22px;height:22px"></label>').join('')||'<div style="opacity:.7">ما فيه دروب للحين.</div>')+'<button type="button" id="mtClose" style="margin-top:12px;width:100%;border:0;border-radius:12px;padding:12px;background:#EFE9DD;font:800 15px system-ui">تم</button>';
+      el.addEventListener('change',e=>{const id=e.target&&e.target.dataset&&e.target.dataset.id;if(!id)return;const s=offSet();e.target.checked?s.delete(id):s.add(id);try{localStorage.setItem(OFF,JSON.stringify([...s]))}catch(_){}try{brECache=null;barRoute&&(barRoute.stale=1)}catch(_){}draw()});
+      el.querySelector('#mtClose').onclick=()=>el.remove();document.body.appendChild(el)}catch(e){}}
+  // التشغيل: بعد ما تجهز الخريطة، وكل ما تغيّرت الرحلات (رحلة جديدة انحفظت)، وبعد ما يرجع النت لو كان ناقص
+  let lastLen=-1;const tick=()=>{try{if(typeof gl!=='undefined'&&glReady&&!gl.getSource('mytr'))draw();const raw=localStorage.getItem('dalil_tracks')||'';   // نقرا طول النص بس كل 20 ث — الفك (JSON) لما يتغيّر
+    if(raw.length===lastLen&&MT&&!(MT.miss&&navigator.onLine))return;lastLen=raw.length;const T=tracks();if(!MT||MT.sig!==sigOf(T)||(MT.miss&&navigator.onLine))build()}catch(e){}};
+  setTimeout(tick,6000);setInterval(tick,20000);addEventListener('storage',e=>{if(e.key==='dalil_tracks')setTimeout(()=>build(true),1500)});
+  window.__mtDebug={build,get:()=>MT,tracks};
 })();
 if(BR_ON){$('#brNav').onclick=e=>{e.stopPropagation();barRouteToggle()};$('#brGo').onclick=async e=>{e.stopPropagation();await startNav.onclick();navCard.classList.add('mini');try{navCloseGlyph()}catch(e){}syncNavCardSpace();brMiniSet();render()};setTimeout(brPrefetch,8000);addEventListener('online',()=>setTimeout(brPrefetch,3000))}
 function drawTrack(){trackOverlay.setAttribute('viewBox',`0 0 ${innerWidth} ${innerHeight}`);let shapes='';
