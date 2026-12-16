@@ -12,6 +12,7 @@ const CHECKS = [
   { file: "data/ui-qa.md", title: "⚠️ الفحص الآلي للشاشات لقى خطأ" },
   { file: "data/data-qa.md", title: "⚠️ فحص البيانات اليومي لقى شي غريب" },
   { file: "data/room-qa.md", title: "⚠️ فحص غرفة الرحلة فشل" },
+  { file: "data/spring-gate.md", title: "🌱 مسح الربيع الأسبوعي جاهز للمراجعة" },   // 16 ديسمبر: بوابة الربيع الآلية (spring-gate.yml)
 ];
 Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
