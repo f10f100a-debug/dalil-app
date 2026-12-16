@@ -21,7 +21,7 @@ jobs:
       - run: rm -rf tools && mv .core/tools tools && rm -rf .core
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: npm i --no-save --silent playwright@1.48.2 acorn acorn-walk && npx playwright install --with-deps chromium >/dev/null   # كلها بأمر واحد: npm i ثاني بـ--no-save يمسح playwright
+      - run: npm i --no-save --silent playwright@1.48.2 acorn acorn-walk && npx playwright install --with-deps chromium webkit >/dev/null   # كلها بأمر واحد: npm i ثاني بـ--no-save يمسح playwright
       - name: Screens
         id: ui
         continue-on-error: true
@@ -38,6 +38,17 @@ jobs:
         run: |
           mkdir -p qa-out; node tools/check-old-android.cjs index.html room.js events.js map.html > qa-out/oldand-qa.md 2>&1 || { cat qa-out/oldand-qa.md; exit 1; }
       # 4 ديسمبر: بطاقة «حالة الربيع حولك» مع شبكة مقطوعة — ما تقول «جرداء» عن مكان ما قرأته، وما تناقض القائمة
+      # 16 ديسمبر (أبو مالك: «سجّل فحص بعد كل تحديث حتى ما نقع في أخطاء مثل اليوم»): التجارب مطفية ومفعّلة، chromium + webkit (محرك الآيفون)،
+      #   اختيار نقطة + مسار البر، والمتغيرات المفقودة مقارنة بآخر نسخة سليمة (فرع good). ينجح ← good يتحرك لهالنسخة (زر الرجوع دايماً لآخر نسخة مفحوصة)
+      - name: Labs (on/off, chromium+webkit)
+        id: labs
+        continue-on-error: true
+        run: |
+          (python3 -m http.server 8806 >/dev/null 2>&1 &)
+          rm -rf /tmp/prev && mkdir -p /tmp/prev && cp -r . /tmp/prev/ 2>/dev/null || true
+          if git fetch -q --depth 1 origin good 2>/dev/null; then git show FETCH_HEAD:map.html > /tmp/prev/map.html; git show FETCH_HEAD:index.html > /tmp/prev/index.html; echo "prev = good $(git rev-parse --short FETCH_HEAD)"; fi
+          (cd /tmp/prev && python3 -m http.server 8807 >/dev/null 2>&1 &) ; sleep 2
+          BASE=http://localhost:8806 PREV=http://localhost:8807 OUT=qa-out node tools/qa/labs_check.js
       - name: Spring card (weak network)
         id: sprcard
         continue-on-error: true
@@ -65,6 +76,7 @@ jobs:
           if [ "${{ steps.ui.outcome }}" = failure ]; then cat qa-out/ui-qa.md >> data/ui-qa.md; fi
           if [ "${{ steps.perf.outcome }}" = failure ]; then { echo; cat qa-out/perf-qa.md; } >> data/ui-qa.md; fi
           if [ "${{ steps.oldand.outcome }}" = failure ]; then { echo; echo "صيغة أندرويد القديم:"; tail -20 qa-out/oldand-qa.md; } >> data/ui-qa.md; fi
+          if [ "${{ steps.labs.outcome }}" = failure ]; then { echo; cat qa-out/labs-qa.md; } >> data/ui-qa.md; fi
           if [ "${{ steps.sprcard.outcome }}" = failure ]; then { echo; cat qa-out/spring-qa.md; } >> data/ui-qa.md; fi
           if [ "${{ steps.live.outcome }}" = failure ]; then { echo; echo "(بيانات حية)"; cat qa-live/ui-qa.md; } >> data/ui-qa.md; fi
           git config user.email ci@dalil && git config user.name "dalil-bot"
@@ -72,3 +84,7 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -qm "فحص آلي: نتيجة $(date -u +%F)"
           for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && break; sleep 5; done
+      # 16 ديسمبر: الفحص نجح (الشاشات + التجارب + صيغة الأندرويد) بعد رفع للتطبيق ← فرع good = هالنسخة (يستخدمه «↩️ رجوع لآخر نسخة سليمة»)
+      - name: Advance good
+        if: github.event_name == 'push' && steps.ui.outcome == 'success' && steps.labs.outcome == 'success' && steps.oldand.outcome == 'success'
+        run: git push -q -f origin ${{ github.sha }}:refs/heads/good && echo "good → ${{ github.sha }}"
