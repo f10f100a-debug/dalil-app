@@ -852,7 +852,7 @@ function brNode(E,adj,n){const l=adj.get(n);if(!l||!l.length)return null;const e
 //   وبعد 2 كم ودقيقتين على المسار نصححه بسرعتك الفعلية مقابل المتوقع (بين ×0.75 و×1.35)
 const BR_ETA=(()=>{try{return localStorage.getItem('dalil_lab_eta')==='1'}catch(e){return false}})();
 // 16 ديسمبر (أبو مالك «نعم»): وقت الوصول بس — الإسفلت 100 بدل 80 (على الخط 110–120 كان يطلع 2:17 والحقيقة ~1:40). اختيار المسار ما تغيّر (brSpeed)
-const brEtaSp=k=>k===0||k==null?100/3.6:brSpeed(k);
+const brEtaSp=k=>k===0||k==null?100/3.6:k===1?35/3.6:brSpeed(k);   // والدرب الترابي 35 بدل 25 (أبو مالك: «بين 20 و60»)
 function brEta(r,lf){try{if(!BR_ETA||!r||!r.tc||!lf)return null;const tc=r.tc,end=tc[tc.length-1],walk=15/3.6;
   if(lf.bi==null){const hl=Math.max(0,lf.left-r.cum[r.cum.length-1]-r.tail);return end+(hl+r.tail)/walk}
   const i=Math.min(lf.bi,tc.length-1),at=tc[i]+(i+1<tc.length?(tc[i+1]-tc[i])*lf.bt:0),al=r.cum[i]+(i+1<r.cum.length?(r.cum[i+1]-r.cum[i])*lf.bt:0),now=Date.now();
