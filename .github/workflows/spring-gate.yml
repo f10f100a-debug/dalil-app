@@ -1,0 +1,40 @@
+# بوابة الربيع الآلية (16 ديسمبر — أبو مالك: مسح أسبوعي مساء الثلاثاء + «كاشف بس»):
+# بعد كل مسح ناجح على spring-lab: نقاط الحقيقة على الأرض، أكثر 16 قطعة تغيّرت («الحين | الجديد»)، كاشف الخطوط المستقيمة،
+# والقطع اللي انخفت. ما يغيّر أي بيانات ولا ينشر. يكتب data/spring-gate.md (dalil-devalert يرسل إشعار لجوال أبو مالك)
+# والصور بفرع gate-out — Claude يشوفها بعينه (قاعدة 8) قبل أي «عمم».
+name: Spring gate
+on:
+  workflow_run:
+    workflows: ["Spring layer"]
+    types: [completed]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: spring-gate, cancel-in-progress: false }
+jobs:
+  gate:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && contains(github.event.workflow_run.display_title, '(lab)'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Core tools (private)
+        uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
+      - run: rm -rf tools && mv .core/tools tools && rm -rf .core
+      - run: pip install --quiet numpy pillow
+      - name: Gate
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p /tmp/g && cd /tmp/g && python3 $GITHUB_WORKSPACE/tools/qa/spring_gate/run_gate.py out
+      - name: Images → gate-out
+        run: |
+          cd /tmp/g/out && mkdir -p pub && cp -f *.jpg *.md *.json pub/ 2>/dev/null || true
+          cd pub && git init -q && git checkout -q -b gate-out && git add . && git -c user.name=dalil-bot -c user.email=ci@dalil commit -qm "بوابة الربيع $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gate-out:gate-out
+      - name: Report → data/spring-gate.md
+        run: |
+          cp /tmp/g/out/spring-gate.md data/spring-gate.md
+          git config user.email ci@dalil && git config user.name "dalil-bot"
+          git add data/spring-gate.md && git diff --cached --quiet && exit 0
+          git commit -qm "بوابة الربيع: تقرير $(date -u +%F)"
+          for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && break; sleep 5; done

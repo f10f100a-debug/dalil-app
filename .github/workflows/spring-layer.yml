@@ -2,11 +2,13 @@
 # مرتين بالأسبوع (الثلاثاء والسبت) — أجزاء 2°×2° مع بعض، وبعدها دمج ورفع لفرع spring-data (بدون تاريخ عشان المستودع ما يكبر)
 name: Spring layer
 # 11 ديسمبر: تشغيل التجربة باسم مختلف — عشان حارس «تشغيل قريب» ما يوقف المسح المجدول حق الكل بسببه
-run-name: ${{ inputs.target == 'spring-lab' && 'Spring layer (lab)' || 'Spring layer' }}
+run-name: ${{ (inputs.target == 'spring-lab' || github.event_name == 'schedule') && 'Spring layer (lab)' || 'Spring layer' }}
 on:
   # 13 ديسمبر: المسح المجدول موقوف لين يعتمد أبو مالك تصحيح صور ديسمبر (مبالغة الصمّان 12 ديسمبر) — يرجع بعد «عمم»
   # 15 ديسمبر: الإعدادات المعتمدة صارت افتراضية (seam/shift 0.5/dense 0.14/slope 12/persist/hollow — «0» يطفي أي وحدة). التحديث يدوي أسبوعين (قرار أبو مالك) ثم بوابة قاعدة 8
-  # schedule: [{ cron: "23 19 * * 1,5" }]   # 24 نوفمبر: 10:23 مساء الاثنين والجمعة بتوقيت الرياض (كان 4 الفجر — GitHub يتأخر لين 10 ساعات)
+  # 16 ديسمبر (أبو مالك: «ليلة الأربعاء»): مسح أسبوعي مساء الثلاثاء 10:17 بالرياض ← spring-lab بس (ما ينشر) ← spring-gate.yml يكتب التقرير والصور ← إشعار ← Claude يشوف بعينه ← «عمم»
+  schedule: [{ cron: "17 19 * * 2" }]
+  # (قديم) schedule: [{ cron: "23 19 * * 1,5" }]   # 24 نوفمبر: 10:23 مساء الاثنين والجمعة بتوقيت الرياض (كان 4 الفجر — GitHub يتأخر لين 10 ساعات)
   workflow_dispatch:
     inputs:
       bbox: { description: "جزء واحد للتجربة: غرب,جنوب,شرق,شمال (فاضي = كل المناطق)", type: string, default: "" }
@@ -88,7 +90,7 @@ jobs:
           if git fetch -q origin spring-data 2>/dev/null; then git archive FETCH_HEAD | tar -x -C prev; fi
       - uses: actions/download-artifact@v4
         with: { path: parts, pattern: "spring-*", run-id: "${{ inputs.from_run || github.run_id }}", github-token: "${{ github.token }}" }
-      - env: { SPRING_NOBACK: "${{ (inputs.target || 'spring-data') == 'spring-data' && '1' || '' }}" }   # 12 ديسمبر: حارس «لا ترجع للوراء» للإنتاج بس
+      - env: { SPRING_NOBACK: "${{ (inputs.target || (github.event_name == 'schedule' && 'spring-lab') || 'spring-data') == 'spring-data' && '1' || '' }}" }   # 12 ديسمبر: حارس «لا ترجع للوراء» للإنتاج بس
         run: pip install --quiet numpy pillow && python3 tools/fayd/spring_merge.py prev parts outd   # 6 ديسمبر: unc.png يحتاج numpy
       # 5 ديسمبر: spring_shrubs.py (خطوط الكثبان = شجيرات) انلغى نفس اليوم — بالنفود العشب يطلع بنفس ممرات الشجيرات وبنفس الشكل،
       # فقلب ربيع حقيقي (مكان ربيع 1448، 28.030,42.379) بنفسجي. البديل: البلاغ الميداني يتقدّم بالبطاقة، والتفريق بالوقت (دراسة لاحقة)
@@ -104,15 +106,15 @@ jobs:
       - name: Push spring-data (single commit)
         run: |
           cd outd && git init -q && git checkout -q -b spring-data && git add . && git -c user.name=dalil-bot -c user.email=ci@dalil commit -qm "طبقة الربيع $(date -u +%F)"
-          T="${{ inputs.target || 'spring-data' }}"; [ "$T" = none ] && { echo "::notice::تجربة بدون نشر"; exit 0; }
+          T="${{ inputs.target || (github.event_name == 'schedule' && 'spring-lab') || 'spring-data' }}"; [ "$T" = none ] && { echo "::notice::تجربة بدون نشر"; exit 0; }
           case "$T" in spring-data|spring-lab) ;; *) echo "bad target"; exit 1;; esac
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "spring-data:$T"
       - name: Fayd update (uses the new layer levels)
-        if: ${{ !inputs.bbox && (inputs.target || 'spring-data') == 'spring-data' }}
+        if: ${{ !inputs.bbox && (inputs.target || (github.event_name == 'schedule' && 'spring-lab') || 'spring-data') == 'spring-data' }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: gh workflow run fayd.yml -R "${{ github.repository }}" -r main
       - name: Alert developer (big change)
-        if: always() && (inputs.target || 'spring-data') == 'spring-data'
+        if: always() && (inputs.target || (github.event_name == 'schedule' && 'spring-lab') || 'spring-data') == 'spring-data'
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           [ -f spring-qa.md ] || exit 0
