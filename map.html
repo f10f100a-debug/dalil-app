@@ -788,7 +788,9 @@ function brSnap(E,p,flt){const cl=Math.cos(p.lat*Math.PI/180);let best={d:Infini
   // المسافة على الوصلة من بدايتها لنقطة الالتقاء (نسبة من الطول الكامل)
   let acc=0,tot=0;for(let i=0;i+3<g.length;i+=2){const s=distanceMeters({lat:g[i],lng:g[i+1]},{lat:g[i+2],lng:g[i+3]});if(i<best.i)acc+=s;else if(i===best.i)acc+=s*best.t;tot+=s}
   const f=tot?acc/tot:0;return{ei:best.ei,i:best.i,lat:la,lng:lo,off:distanceMeters(p,{lat:la,lng:lo}),fa:f*e.len,fb:(1-f)*e.len}}
-const brSpeed=k=>k>=100&&k<200?(k-100)*1.1/3.6:(k===1?25:k===2?40:k===3?20:80)/3.6,brDirt=k=>k===1||(k>=100&&k<200);   // 16 ديسمبر: k من 100 لين 199 = «دروبي» (سرعتك المسجلة = k−100 كم/س، ويتفضّل ×1.1 بالاختيار بس)let brShort=false,brMode='fast',brKeep=false,brAll=null,brECache=null;   // fast · paved (الإسفلت أولًا) · short (أقصر)
+const brSpeed=k=>k>=100&&k<200?(k-100)*1.1/3.6:(k===1?25:k===2?40:k===3?20:80)/3.6,brDirt=k=>k===1||(k>=100&&k<200);;
+// 16 ديسمبر: k من 100 لين 199 = «دروبي» (سرعتك المسجلة = k−100 كم/س، ويتفضّل ×1.1 بالاختيار بس). تنبيه: التعليق كان على نفس السطر وأخفى تعريف brMode/brAll/brECache — صار بسطر لحاله
+let brShort=false,brMode='fast',brKeep=false,brAll=null,brECache=null;   // fast · paved (الإسفلت أولًا) · short (أقصر)
    // 28 نوفمبر (أبو مالك): الرئيسي 80، الطرق الصغيرة بين المزارع 40، الدرب 25 (رمل وطعوس)
 const brCost=k=>brMode==='short'?1:brMode==='paved'&&brDirt(k)?brSpeed(1)/8:brSpeed(k);   // «الإسفلت أولًا»: الكيلو الترابي = 8 كيلو   // «أقصر طريق»: بالمسافة بس (دروب أكثر)
 async function barRouteCompute(MODE){MODE=MODE||brMode;const brCost=k=>MODE==='short'?1:MODE==='paved'&&brDirt(k)?brSpeed(1)/8:brSpeed(k);   // نسخة محلية: الحساب بالخلفية ما يغيّر brMode العام
