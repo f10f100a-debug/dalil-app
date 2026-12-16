@@ -1,0 +1,38 @@
+# ↩️ رجوع لآخر نسخة سليمة — أبو مالك يشغّله من جواله (GitHub ← Actions ← هذا ← Run workflow) لو انهار التطبيق.
+# يرجّع ملفات التطبيق بس (html/js/css) لعلامة `good`، والبيانات (المطر، الفياض، الربيع) ما يلمسها.
+# بعدها يرفع SHELL_CACHE عشان الجوالات تاخذ النسخة الراجعة (تسكير التطبيق وفتحه مرتين).
+# Claude يحرّك علامة `good` بعد ما يفحص أي تعديل ويتأكد إنه سليم.
+name: "↩️ رجوع لآخر نسخة سليمة"
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "اكتب نعم للتأكيد"
+        required: true
+        default: "نعم"
+permissions: { contents: write }
+concurrency: { group: rollback, cancel-in-progress: false }
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.inputs.confirm == 'نعم' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - name: Restore app files from tag good
+        run: |
+          set -e
+          git config user.name dalil-bot && git config user.email bot@users.noreply.github.com
+          git rev-parse --verify good >/dev/null
+          echo "good = $(git rev-parse --short good) · main = $(git rev-parse --short HEAD)"
+          FILES=$(git diff --name-only good HEAD -- '*.html' '*.js' '*.css' ':(exclude)sw.js' ':(exclude)data/**' ':(exclude).github/**' || true)
+          echo "files: $FILES"
+          if [ -z "$FILES" ]; then echo "::notice::ملفات التطبيق نفس النسخة السليمة — ما فيه شي يرجع"; exit 0; fi
+          git checkout good -- $FILES
+          cur=$(grep -o "dalil-shell-v[0-9]*" sw.js | head -1 | grep -o "[0-9]*$")
+          new=$((cur+1))
+          sed -i "s/dalil-shell-v${cur}/dalil-shell-v${new}/" sw.js
+          git add -A $FILES sw.js
+          git commit -q -m "↩️ رجوع لآخر نسخة سليمة ($(git rev-parse --short good)) + SHELL_CACHE v${new}"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done
+          echo "::notice::رجعت ملفات التطبيق للنسخة السليمة $(git rev-parse --short good) — سكّر دليل وافتحه مرتين"
