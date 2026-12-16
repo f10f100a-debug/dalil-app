@@ -2876,12 +2876,14 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
       const ln=['ua '+ua,'DalilPlus '+(d?'yes':'NO'),'bridge top '+hp(parent)+' / frame '+hp(window),'native '+nat,'loc '+(gps?'gps':(C?'last':(C0?'none-locked':'none')))];dg.textContent=ln.join(' · ');
       if(nat)d.products().then(r=>{if(sheet&&dg)dg.textContent+=' · products '+(r&&r.ok?(r.products||[]).length:('err '+(r&&r.err||'?')))})}
     const close=()=>{if(sheet){sheet.remove();sheet=null}};sheet.querySelector('.x').onclick=close;
-    const pick=id=>{sel=id;sheet.querySelectorAll('.pr [data-id]').forEach(e=>e.className=e.dataset.id===id?'b':'');const p=P[id];if(nat)go.textContent=p&&p.trial===false?'اشترك الحين':'ابدأ أسبوعين مجاناً'};
+    let NA=false;const pick=id=>{sel=id;sheet.querySelectorAll('.pr [data-id]').forEach(e=>e.className=e.dataset.id===id?'b':'');const p=P[id];if(nat&&!NA)go.textContent=p&&p.trial===false?'اشترك الحين':'ابدأ أسبوعين مجاناً'};
     sheet.querySelectorAll('.pr [data-id]').forEach(e=>e.onclick=()=>pick(e.dataset.id));
-    if(nat){d.products().then(r=>{if(!sheet||!r||!r.ok)return;(r.products||[]).forEach(p=>{P[p.id]=p});
+    // 16 ديسمبر: أبل ما رجّعت منتجات (اتفاقية الدفع/الشبكة) ← الزر يتعطّل بدل زر شراء ما يشتغل
+    const na=()=>{if(!sheet)return;NA=true;go.disabled=true;go.style.opacity='.55';go.textContent='الاشتراك مو متاح الحين — جرّب بعد شوي';tr.textContent='أول أسبوعين مجاناً · تقدر تلغي بأي وقت'};
+    if(nat){d.products().then(r=>{if(!sheet)return;if(!r||!r.ok||!(r.products||[]).length){na();return}NA=false;go.disabled=false;go.style.opacity='';(r.products||[]).forEach(p=>{P[p.id]=p});
         if(P['dalil.plus.yearly'])sheet.querySelector('.p1').textContent=P['dalil.plus.yearly'].price;if(P['dalil.plus.monthly'])sheet.querySelector('.p2').textContent=P['dalil.plus.monthly'].price;
         const t=Object.values(P).some(p=>p.trial);tr.textContent=t?'أول أسبوعين مجاناً · تقدر تلغي بأي وقت':'تقدر تلغي بأي وقت';pick(sel)});
-      go.onclick=async()=>{if(busy)return;busy=true;go.disabled=true;ms.textContent='⏳ جاري فتح الدفع من أبل…';
+      go.onclick=async()=>{if(busy||NA)return;busy=true;go.disabled=true;ms.textContent='⏳ جاري فتح الدفع من أبل…';
         const r=await d.buy(sel);busy=false;if(!sheet)return;go.disabled=false;
         if(r.ok&&r.state==='done'){ms.textContent=r.plus?'✅ أهلاً بك في دليل+ — الربيع صار مفتوح بكل المملكة':'⏳ تم الدفع — نتأكد منه، افتح الخريطة بعد شوي';if(r.plus)setTimeout(close,1800)}
         else if(r.ok&&r.state==='pending')ms.textContent='⏳ الطلب ينتظر موافقة (مثل موافقة الأهل) — يتفعّل لحاله أول ما ينقبل';
