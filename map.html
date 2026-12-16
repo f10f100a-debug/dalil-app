@@ -1571,7 +1571,8 @@ const ANDROID_UA=/Android/i.test(navigator.userAgent||''),ANDLITE=(()=>{try{cons
 /* 15 ديسمبر (تجربة dalil_lab_mapmem، أبو مالك «جرب على جوالي اول»): الخريطة تطيح لما تفيض ذاكرة كرت الشاشة (سامسونج A36: «context loss and was blocked»، والآيفون يعيد تشغيل الصفحة ويرجع للبوصلة)
    ← دقة الرسم 2 كحد أقصى (بدل 3)، ولو طاحت تنعاد بدقة أقل، وإعادة التشغيل ترجعك لنفس الخريطة */
 const MM=(()=>{try{return localStorage.getItem('dalil_lab_mapmem')==='1'}catch(e){return false}})(),MMPR=MM?(()=>{let v=0;try{v=Number(sessionStorage.getItem('dalil_mm_pr'))||0}catch(e){}return v||Math.min(devicePixelRatio||1,2)})():0;
-window.__mapOk=1;const gl=new maplibregl.Map({container:layer,interactive:false,attributionControl:false,fadeDuration:0,...(ANDPR?{pixelRatio:ANDPR}:MMPR?{pixelRatio:MMPR}:{}),minZoom:2,maxZoom:19,center:[45,24],zoom:6,
+function mmOn(){try{return MM}catch(e){return false}}function mmCap(n,m){return mmOn()?m:n}   // 16 ديسمبر: حدود ذاكرة الخريطة بتجربة mapmem بس
+window.__mapOk=1;const gl=new maplibregl.Map({container:layer,interactive:false,attributionControl:false,fadeDuration:0,...(ANDPR?{pixelRatio:ANDPR}:MMPR?{pixelRatio:MMPR}:{}),...(MM?{maxTileCacheSize:30}:{}),minZoom:2,maxZoom:19,center:[45,24],zoom:6,
   style:{version:8,glyphs:abs('vendor/glyphs/')+'{fontstack}/{range}.pbf',
     sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19},
       sat:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:15},
@@ -2575,7 +2576,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     [['sprt-c','c','png',IX,!sat],['sprt-s','s','webp',SX,sat]].forEach(([id,k,ext,X,on])=>{if(!X||!IX.tiles[k])return;const zr=IX.tiles[k];
       if(!gl.getSource(id)){try{gl.addSource(id,{type:'raster',tiles:[BASE+'t/'+k+'/{z}/{x}/{y}.'+ext+'?v='+encodeURIComponent(IX.gen||IX.asof)+OQ],tileSize:256,minzoom:zr[0],maxzoom:zr[1],bounds:[w,so,e,n]});
         gl.addLayer({id,type:'raster',source:id,minzoom:zr[0],maxzoom:offNow()||UNDER||SNET?24:12.5,layout:{visibility:'none'},paint:{'raster-opacity':k==='s'?.92:.95,'raster-fade-duration':0,'raster-resampling':k==='c'?'nearest':'linear'}},before)}catch(err){return}}
-      try{const mx=offNow()||UNDER||SNET?24:12.5;if(gl.getLayer(id)&&gl.getLayer(id).maxzoom!==mx)gl.setLayerZoomRange(id,zr[0],mx)}catch(err){}   // 24 نوفمبر (أبو مالك: «تختفي عند 500 م» بوضع الطيران): الحد كان ينحسب مرة وحدة وقت فتح الخريطة
+      try{const mx=offNow()||UNDER?24:SNET?(k==='c'&&mmOn()&&chReady()?13.2:24):12.5;if(gl.getLayer(id)&&gl.getLayer(id).maxzoom!==mx)gl.setLayerZoomRange(id,zr[0],mx)}catch(err){}   // 16 ديسمبر (mapmem): القطع الأصلية جاهزة ← البلاطات تحتها (شفافة أصلاً فوق 13) ما تنحمّل   // 24 نوفمبر (أبو مالك: «تختفي عند 500 م» بوضع الطيران): الحد كان ينحسب مرة وحدة وقت فتح الخريطة
       // 5 ديسمبر 23:08 (أبو مالك: «تحرى الدقة»): البلاطات (~35 م) تحت القطع الأصلية (20 م) كانت تطل أخضر حول خطوط النفود وتوسّع الحواف بالتقريب القريب —
       //   مع النت تختفي البلاطات من z12.6 لـz13 (6 ديسمبر: كانت 13.5–14 وتطل حواف خضرا حول خطوط النفود عند z13) وتبقى القطع الأصلية بالضبط. بدون نت ما تتغير (هي اللي عندنا)
       if(k==='c')try{const op=offNow()||(SNET&&!chReady())?.95:['interpolate',['linear'],['zoom'],12.6,.95,13,0],js=JSON.stringify(op);if(gl.getLayer(id)&&JSON.stringify(gl.getPaintProperty(id,'raster-opacity'))!==js)gl.setPaintProperty(id,'raster-opacity',op)}catch(err){}
@@ -2590,8 +2591,8 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
       if(gl.getPaintProperty(id,'background-color')!==col)gl.setPaintProperty(id,'background-color',col);
       const v=on?'visible':'none';if(gl.getLayoutProperty(id,'visibility')!==v)gl.setLayoutProperty(id,'visibility',v)}catch(e){}}
   function sync(quiet){if(!hasGL()||!glOk()||!IX)return;if(mapHidden()){syncLater=true;return}syncLater=false;legend();fade();const show=!!LP.ndvi;lg.style.display=show&&(!OFF||cardOn)?'flex':'none';hint();place();
-    const sat=mode==='sat'&&!!SX;tileSet(show,sat);satGap(show&&sat);if(gl.isMoving&&gl.isMoving())return;const TZ=IX.tiles?(offNow()&&!SNET?99:12.5):0;/* 7 ديسمبر (تجربة sprnet): بدون نت نجرب القطع الدقيقة المحفوظة بعد — والبلاطات تحتها */layerSet(IX.chunks,'spr-',url,Math.max(MINZ.cls,TZ),show&&!sat,6);if(SX)layerSet(SX.chunks,'sps-',surl,Math.max(MINZ.sat,TZ),show&&sat,4);if(NRL&&IX.nr){layerSet(nrC(),'nrm-',rurl,7,show&&!sat,30);if(IX.unc)layerSet(ucC(),'ucm-',uurl,7,show&&!sat,12);const bf2=sprBefore()||['fayd-halo','fayd-new','fayd-field','spring-reports'].find(id=>gl.getLayer(id));for(const id in ADDED)if((id.startsWith('nrm-')||id.startsWith('ucm-'))&&gl.getLayer(id))try{gl.setPaintProperty(id,'raster-opacity',.9);gl.moveLayer(id,bf2)}catch(e){}}
-    if(NFL&&IX.nf&&NFOK()){layerSet(IX.chunks.filter(hasNf),'nfm-',nurl,9,show&&!sat,6);const bf=sprBefore()||['fayd-halo','fayd-new','fayd-field','spring-reports'].find(id=>gl.getLayer(id));for(const id in ADDED)if(id.startsWith('nfm-')&&gl.getLayer(id))try{gl.setPaintProperty(id,'raster-opacity',NFB?.8:.92);if(NFB){gl.setPaintProperty(id,'raster-hue-rotate',235);gl.setPaintProperty(id,'raster-saturation',-.35)}gl.moveLayer(id,bf)}catch(e){}}if(quiet!==1)try{render()}catch(e){}}
+    const sat=mode==='sat'&&!!SX;tileSet(show,sat);satGap(show&&sat);if(gl.isMoving&&gl.isMoving())return;const TZ=IX.tiles?(offNow()&&!SNET?99:12.5):0;/* 7 ديسمبر (تجربة sprnet): بدون نت نجرب القطع الدقيقة المحفوظة بعد — والبلاطات تحتها */layerSet(IX.chunks,'spr-',url,Math.max(MINZ.cls,TZ),show&&!sat,mmCap(6,4));if(SX)layerSet(SX.chunks,'sps-',surl,Math.max(MINZ.sat,TZ),show&&sat,mmCap(4,3));if(NRL&&IX.nr){layerSet(nrC(),'nrm-',rurl,7,show&&!sat,mmCap(30,12));if(IX.unc)layerSet(ucC(),'ucm-',uurl,7,show&&!sat,mmCap(12,6));const bf2=sprBefore()||['fayd-halo','fayd-new','fayd-field','spring-reports'].find(id=>gl.getLayer(id));for(const id in ADDED)if((id.startsWith('nrm-')||id.startsWith('ucm-'))&&gl.getLayer(id))try{gl.setPaintProperty(id,'raster-opacity',.9);gl.moveLayer(id,bf2)}catch(e){}}
+    if(NFL&&IX.nf&&NFOK()){layerSet(IX.chunks.filter(hasNf),'nfm-',nurl,9,show&&!sat,mmCap(6,4));const bf=sprBefore()||['fayd-halo','fayd-new','fayd-field','spring-reports'].find(id=>gl.getLayer(id));for(const id in ADDED)if(id.startsWith('nfm-')&&gl.getLayer(id))try{gl.setPaintProperty(id,'raster-opacity',NFB?.8:.92);if(NFB){gl.setPaintProperty(id,'raster-hue-rotate',235);gl.setPaintProperty(id,'raster-saturation',-.35)}gl.moveLayer(id,bf)}catch(e){}}if(quiet!==1)try{render()}catch(e){}}
   function px(c){const k=nm(c);if(C[k])return C[k];{const ks=Object.keys(C);if(ks.length>=2)delete C[ks[0]]}
     return C[k]=new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);ok({d:x.getImageData(0,0,im.width,im.height).data,w:im.width})};im.onerror=()=>{delete C[k];no()};im.src=url(c)})}
   // 6 ديسمبر (تجربة): نقطة بدون ربيع وأغلب ما حولها ما له قراءة صافية → نقول «ما نقدر نحكم» بدل «ما فيه ربيع»
@@ -2906,7 +2907,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     place();ui()}catch(e){}},1000)})();
 </script><script>
 // 15 ديسمبر (تجربة dalil_lab_mapmem): نبضة كل 3 ث وأنت على الخريطة (المكان والتكبير والوجهة) — لو انقفلت الصفحة فجأة ورجعت، index يرجّعك هنا
-(function(){if(typeof MM==='undefined'||!MM)return;
+(function(){let mm=false;try{mm=MM}catch(e){}if(!mm)return;   // 16 ديسمبر: كان typeof MM ← «Cannot access uninitialized variable» على جهاز nogl
   const snap=()=>{try{const c=stageToLatLng(innerWidth/2,innerHeight/2);return{t:Date.now(),lat:+c.lat.toFixed(5),lng:+c.lng.toFixed(5),z:Math.round(z*10)/10,tp:targetPoint?{lat:targetPoint.lat,lng:targetPoint.lng}:null,tn:targetPoint?(navName.textContent||''):''}}catch(e){return null}};
   const beat=()=>{try{if(document.visibilityState==='visible'&&(typeof mapShown!=='function'||mapShown())){const s=snap();if(s)localStorage.setItem('dalil_mm_hb',JSON.stringify(s))}else localStorage.removeItem('dalil_mm_hb')}catch(e){}};
   setInterval(beat,3000);
@@ -2917,5 +2918,23 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     try{parent!==window&&parent.__dalilReport&&parent.__dalilReport('mapmem lost pr'+pr+(next?' → '+next:' (آخر محاولة)'),'map.html')}catch(_){}
     if(!next)return;try{sessionStorage.setItem('dalil_mm_pr',String(next));const s=snap();if(s)localStorage.setItem('dalil_mm_restore',JSON.stringify(s))}catch(_){}
     setTimeout(()=>location.reload(),400)},false)}catch(e){}})();
+</script><script>
+// 16 ديسمبر (تجربة mapmem — أبو مالك: «كبرت طلعني ورجعني ممسوح المسار»): قياس الذاكرة بدل التخمين.
+//   كل 10 ث وأنت على الخريطة نحفظ وش محمّل (القطع، البلاطات، التكبير). خروج طبيعي ← ينمسح. لو انقفلت فجأة ← أول فتح يرسل آخر قياس (src=mmsnap)
+(function(){let mm=false;try{mm=MM}catch(e){}if(!mm)return;const K='dalil_mm_snap';
+  const send=m=>{try{const b=JSON.stringify({msg:String(m).slice(0,200),src:'mmsnap',ver:'boot-diag',page:'map'});navigator.sendBeacon&&navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err',new Blob([b],{type:'text/plain'}))}catch(e){}};
+  try{const o=JSON.parse(localStorage.getItem(K)||'null');localStorage.removeItem(K);if(o&&Date.now()-o.t<600000){const ua=(navigator.userAgent.match(/DalilApp\/[0-9.]+|DalilAndroid\/[0-9.]+/)||['web'])[0];const im=Object.entries(o.img||{}).map(([k,v])=>k+v).join('/');const tl=Object.entries(o.tl||{}).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([k,v])=>k+':'+v).join(',');
+    send('z'+o.z+' pr'+o.pr+' px'+o.px+' ti'+o.tiles+' ca'+o.cache+' vi'+o.vis+' im'+(im||'-')+' tl'+(tl||'-')+' nav'+(o.nav?1:0)+' br'+(o.br?1:0)+' age'+Math.round((Date.now()-o.t)/1000)+' '+ua)}}catch(e){}
+  const snap=()=>{try{if(typeof gl==='undefined'||!glReady)return null;const o={t:Date.now(),z:Math.round(gl.getZoom()*10)/10,pr:MMPR||0,img:{},px:0,tl:{},nav:!!navigationActive,br:typeof barRoute!=='undefined'&&!!barRoute};
+      const L=gl.getStyle().layers;let vis=0;for(const l of L){if(l.layout&&l.layout.visibility==='none')continue;vis++;const sid=l.source;if(!sid)continue;const sr=gl.getSource(sid);if(!sr)continue;
+        if(sr.type==='image'){const p=sid.slice(0,4);o.img[p]=(o.img[p]||0)+1;try{const im=sr.image;if(im&&im.width)o.px+=im.width*im.height}catch(e){}}}
+      o.vis=vis;o.px=Math.round(o.px/1e6*10)/10;   // ميجا بكسل (×4 = ميجابايت تقريباً بكرت الشاشة)
+      try{const T=gl.style.tileManagers||gl.style.sourceCaches||{};let all=0,cache=0;for(const id in T){const tm=T[id];const tt=tm&&(tm._inViewTiles&&tm._inViewTiles._tiles||tm._tiles);const n=tt?Object.keys(tt).length:0;all+=n;try{const oc=tm._outOfViewCache||tm._cache;cache+=oc&&oc.order?oc.order.length:0}catch(e){}if(n>=8)o.tl[id.slice(0,10)]=n}o.tiles=all;o.cache=cache}catch(e){}
+      return o}catch(e){return null}};
+  const beat=()=>{try{if(document.visibilityState!=='visible')return;const o=snap();if(o)localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+  setInterval(beat,10000);setTimeout(beat,3000);
+  try{gl.on('zoomend',()=>{try{if(gl.getZoom()>=12)beat()}catch(e){}})}catch(e){}   // التكبير الكبير هو المتهم: نقيس بعده مباشرة
+  const clean=()=>{try{localStorage.removeItem(K)}catch(e){}};addEventListener('pagehide',clean);document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')clean()});
+  window.__mmSnap=snap})();
 </script><script>addEventListener('resize',()=>{if(renderSkipped&&!mapHidden())try{render()}catch(e){}});</script>
 </body></html>
