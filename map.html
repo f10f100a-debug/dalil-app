@@ -2894,6 +2894,9 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
       const rs=sheet.querySelector('.rs');rs.onclick=async()=>{if(busy)return;busy=true;ms.textContent='⏳ نسترجع اشتراكك من أبل…';const r=await d.restore();busy=false;if(!sheet)return;
         ms.textContent=r.ok?(r.plus?'✅ رجع اشتراكك — الربيع مفتوح بكل المملكة':'ما لقينا اشتراك فعّال على حساب أبل هذا'):'ما قدرنا نتصل بأبل — جرّب بعد شوي';if(r.plus)setTimeout(close,1800)}}}
   window.addEventListener('dalilplus',()=>{try{if(isPlus()){unapply();if(sheet){}}}catch(e){}});
+  // 16 ديسمبر: زر «اشترك» من بطاقة دليل+ بالإعدادات يفتح نفس الشاشة هنا (رسالة، أو علامة لو الخريطة توها تنفتح)
+  if(PL){const want=()=>{try{const t=+localStorage.getItem('dalil_plus_open')||0;if(t&&Date.now()-t<30000){localStorage.removeItem('dalil_plus_open');if(!isPlus())openSheet()}}catch(e){}};
+    window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.type==='DALIL_PLUS_OPEN')want()});setInterval(want,700)}
   setInterval(()=>{try{if(typeof gl==='undefined'||!glReady)return;wrap();wrapSA();if(isPlus()){unapply();return}
     // 16 ديسمبر (أبو مالك «سوهم»): بدون موقع = آخر موقع محفوظ، ولو ما فيه أبد يقفل كل شي (قبل كان ينفتح كامل)
     let src=gps||null;if(PL){if(gps){try{if(!LAST||Math.hypot(gps.lat-LAST.lat,gps.lng-LAST.lng)>.02){LAST={lat:+gps.lat.toFixed(4),lng:+gps.lng.toFixed(4)};localStorage.setItem('dalil_pw_last',JSON.stringify(LAST))}}catch(e){}}else src=LAST}

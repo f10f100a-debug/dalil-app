@@ -9607,6 +9607,27 @@ window.__openGuide=function(){try{location.href='guide/';return false}catch(e){r
     refresh};
   setTimeout(refresh,4000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!st||Date.now()-st.at>3600e3))refresh()});
+  // 16 ديسمبر (أبو مالك: «ليش ما نضع بالإعدادات الاشتراك» ← «نعم»): بطاقة دليل+ بأعلى الإعدادات — الحالة، اشترك/إدارة، استرجاع
+  function plusCard(){const sc=document.getElementById('screen-settings');if(!sc||document.getElementById('plusCard'))return;
+    const c=document.createElement('div');c.id='plusCard';c.className='ev-push';c.style.cssText='display:block;padding:14px;border:1.5px solid #2F5D3A;background:#F1F5EE';
+    c.innerHTML='<b style="display:block;font-size:17px;margin-bottom:4px">⭐ دليل+</b><div class="pc-st" style="font-size:14px;color:#4A4234;margin-bottom:10px"></div><div class="pc-bt" style="display:flex;flex-direction:column;gap:8px"></div><div class="pc-ms" style="font-size:13.5px;font-weight:700;margin-top:8px;color:#2F5D3A"></div>';
+    sc.insertBefore(c,sc.firstChild);paintCard();}
+  const fmt=d=>{try{return new Date(d).toLocaleDateString('ar-u-nu-latn-ca-gregory',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
+  function paintCard(){const c=document.getElementById('plusCard');if(!c)return;const P=window.DalilPlus,nat=P.native(),on=P.isPlus(),s=P.state()||{};
+    const stEl=c.querySelector('.pc-st'),bt=c.querySelector('.pc-bt'),ms=c.querySelector('.pc-ms');
+    const plan=s.product==='dalil.plus.monthly'?'الشهري':s.product==='dalil.plus.yearly'?'السنوي':'';
+    stEl.textContent=on?(s.trial?'🎁 فترة مجانية':'✅ مشترك')+(plan?' — '+plan:'')+(s.exp?' · لين '+fmt(s.exp):''):'الربيع والفياض مجاناً بدائرة 50 كم حولك. مع دليل+ تشوفها بكل المملكة، ومسار البر بدون نت، وصورة النقطة.';
+    const b=(t,cls,fn)=>{const x=document.createElement('button');x.type='button';x.className='cp-btn '+cls;x.textContent=t;x.onclick=fn;return x};
+    bt.innerHTML='';
+    if(!nat){bt.appendChild(Object.assign(document.createElement('div'),{textContent:'الاشتراك من تطبيق دليل على الآيفون (الإصدار 1.13 أو أحدث).',style:'font-size:13px;color:#6B5E4A'}));return}
+    if(!on)bt.appendChild(b('اشترك — أسبوعين مجاناً','cp-btn-gold',()=>{try{localStorage.setItem('dalil_plus_open',String(Date.now()))}catch(e){}
+      const t=document.querySelector('.tab[data-screen="track"]');if(t)t.click();
+      const ping=()=>{try{const f=document.getElementById('trackMapFrame');if(f&&f.contentWindow)f.contentWindow.postMessage({type:'DALIL_PLUS_OPEN'},location.origin)}catch(e){}};setTimeout(ping,400);setTimeout(ping,1500)}));
+    else bt.appendChild(b('إدارة الاشتراك (أبل)','cp-btn-white',async()=>{const r=await P.manage();if(!(r&&r.ok))ms.textContent='ما قدرنا نفتح صفحة أبل — جرّب من إعدادات الجوال ← اسمك ← الاشتراكات'}));
+    bt.appendChild(b('استرجاع المشتريات','cp-btn-white',async e=>{const x=e.currentTarget;if(x.disabled)return;x.disabled=true;ms.textContent='⏳ نسترجع اشتراكك من أبل…';
+      const r=await P.restore();x.disabled=false;ms.textContent=r&&r.ok?(r.plus?'✅ رجع اشتراكك':'ما لقينا اشتراك فعّال على حساب أبل هذا'):'ما قدرنا نتصل بأبل — جرّب بعد شوي';paintCard()}));}
+  window.addEventListener('dalilplus',paintCard);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',plusCard);else plusCard();
 })();
 </script>
 <script>
