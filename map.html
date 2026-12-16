@@ -851,12 +851,14 @@ function brNode(E,adj,n){const l=adj.get(n);if(!l||!l.length)return null;const e
 //   (على الخط السريع 110 → يحسب الدروب والمدينة بنفس السرعة)، ويتقلب للحساب الثاني لما تقل القراءات. مع التجربة: وقت كل قطعة باقية حسب نوع طريقها،
 //   وبعد 2 كم ودقيقتين على المسار نصححه بسرعتك الفعلية مقابل المتوقع (بين ×0.75 و×1.35)
 const BR_ETA=(()=>{try{return localStorage.getItem('dalil_lab_eta')==='1'}catch(e){return false}})();
+// 16 ديسمبر (أبو مالك «نعم»): وقت الوصول بس — الإسفلت 100 بدل 80 (على الخط 110–120 كان يطلع 2:17 والحقيقة ~1:40). اختيار المسار ما تغيّر (brSpeed)
+const brEtaSp=k=>k===0||k==null?100/3.6:brSpeed(k);
 function brEta(r,lf){try{if(!BR_ETA||!r||!r.tc||!lf)return null;const tc=r.tc,end=tc[tc.length-1],walk=15/3.6;
   if(lf.bi==null){const hl=Math.max(0,lf.left-r.cum[r.cum.length-1]-r.tail);return end+(hl+r.tail)/walk}
   const i=Math.min(lf.bi,tc.length-1),at=tc[i]+(i+1<tc.length?(tc[i+1]-tc[i])*lf.bt:0),al=r.cum[i]+(i+1<r.cum.length?(r.cum[i+1]-r.cum[i])*lf.bt:0),now=Date.now();
   let f=1;if(!r.eta0||al<r.eta0.al-500)r.eta0={t:now,at,al};else{const dm=at-r.eta0.at,dt=(now-r.eta0.t)/1000;if(al-r.eta0.al>=2000&&dm>=60&&dt>=120)f=Math.max(.75,Math.min(1.35,dt/dm))}
   return Math.max(0,end-at)*f+r.tail/walk}catch(e){return null}}
-function brCum(r){const c=[0];for(let i=1;i<r.path.length;i++)c.push(c[i-1]+distanceMeters({lat:r.path[i-1][0],lng:r.path[i-1][1]},{lat:r.path[i][0],lng:r.path[i][1]}));r.cum=c;try{if(r.pk&&r.pk.length===r.path.length){const t=[0];for(let i=1;i<r.path.length;i++)t.push(t[i-1]+(c[i]-c[i-1])/brSpeed(r.pk[i-1]));r.tc=t}}catch(e){}r.eta0=null}
+function brCum(r){const c=[0];for(let i=1;i<r.path.length;i++)c.push(c[i-1]+distanceMeters({lat:r.path[i-1][0],lng:r.path[i-1][1]},{lat:r.path[i][0],lng:r.path[i][1]}));r.cum=c;try{if(r.pk&&r.pk.length===r.path.length){const t=[0];for(let i=1;i<r.path.length;i++)t.push(t[i-1]+(c[i]-c[i-1])/brEtaSp(r.pk[i-1]));r.tc=t}}catch(e){}r.eta0=null}
 // الباقي على المسار من أقرب نقطة لك (وإذا بعدت عنه أكثر من 300 م نقول لك)
 let brLeftC=null;function brLeft(){const r=barRoute;if(!r||!r.cum||!gps)return null;if(brLeftC&&brLeftC.g===gps&&brLeftC.r===r)return brLeftC.v;const v=brLeft0(r);brLeftC={g:gps,r,v};return v}
 /* 30 نوفمبر (أبو مالك: «طلعت عنه 915 م» وهو على الخط): كنا نقيس البعد لأقرب نقطة رسم (بقفزات) — على الطرق المستقيمة النقاط متباعدة كيلو وأكثر.
