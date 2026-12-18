@@ -2933,19 +2933,24 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   // 18 ديسمبر (أبو مالك «ابدأ»): القفل بس على آيفون فيه الشراء (DalilApp 1.13+) — الأندرويد والمتصفح والآيفون القديم مفتوحين (ما عندهم طريق يشتركون)
   if(!(()=>{try{if(localStorage.getItem('dalil_pw_force')==='1')return true}catch(e){}const ua=navigator.userAgent,m=ua.match(/DalilApp\/(\d+)\.(\d+)/);return !!m&&!/Android/i.test(ua)&&(+m[1]>1||+m[2]>=13)})())return;
   // تجربة dalil_lab_plus: المشترك (من parent.DalilPlus بعد تحقق السيرفر) ما يشوف أي قفل
-  const DP=()=>{try{return parent.DalilPlus||null}catch(e){return null}},isPlus=()=>{const d=DP();try{return !!(d&&d.isPlus())}catch(e){return false}};let ndviPrev;
+  // 18 ديسمبر (مراجعة): الخريطة لو انفتحت صفحة لحالها (parent=window) تقرأ حالة الاشتراك المحفوظة — ما نقفل على مشترك
+  const DPL={isPlus:()=>{try{const s=JSON.parse(localStorage.getItem('dalil_plus_state')||'null');return !!(s&&s.plus&&(!s.exp||new Date(s.exp).getTime()>Date.now()))}catch(e){return false}},native:()=>false,products:async()=>({ok:false})};
+  const DP=()=>{try{return parent.DalilPlus||DPL}catch(e){return DPL}},isPlus=()=>{const d=DP();try{return !!(d&&d.isPlus())}catch(e){return false}};let ndviPrev;
   const R=50,KM=111.32;let C=null,ring=null,bar=null,sheet=null,wrapped=false,C0=false,LAST=null;const OF={};try{const l=JSON.parse(localStorage.getItem('dalil_pw_last')||'null');if(l&&isFinite(l.lat)&&isFinite(l.lng))LAST=l}catch(e){}
   // 18 ديسمبر (أبو مالك «نعم»): «اختر منطقتك» — الدائرة المجانية ثابتة وين ما يختار، وتتغيّر مرة كل 30 يوم (dalil_pw_home)
   const HDAYS=30;let HOME=null;try{const h=JSON.parse(localStorage.getItem('dalil_pw_home')||'null');if(h&&isFinite(h.lat)&&isFinite(h.lng)&&isFinite(h.t))HOME=h}catch(e){}
-  const hLeft=()=>HOME?Math.max(0,Math.ceil((HOME.t+HDAYS*864e5-Date.now())/864e5)):0;
+  const hLeft=()=>HOME?Math.min(HDAYS,Math.max(0,Math.ceil((HOME.t+HDAYS*864e5-Date.now())/864e5))):0;
   const inC=p=>{if(!C||!p)return false;const k=Math.cos(C.lat*Math.PI/180);return Math.hypot((p.lat-C.lat)*KM,(p.lng-C.lng)*KM*k)<=R};
   const mkRing=()=>{const k=Math.cos(C.lat*Math.PI/180),r=[];for(let i=0;i<=64;i++){const a=i/64*2*Math.PI;r.push([C.lng+R/(KM*k)*Math.cos(a),C.lat+R/KM*Math.sin(a)])}return r};
   const dark=()=>/dark|red/.test(document.documentElement.getAttribute('data-theme')||'');
   const FL=['fayd-halo','fayd-pts','fayd-lbl','fayd-new','fayd-new-lbl','fy-lbl-g','fy-lbl-o','fayd-field'];
-  function apply(){if(!glReady||!gl||(!ring&&!(PL&&C0)))return;const poly=ring?{type:'Polygon',coordinates:[ring]}:{type:'Polygon',coordinates:[[[0,0],[0,0.0001],[0.0001,0],[0,0]]]};
+  // 18 ديسمبر (مراجعة): الفلتر الأصلي ينحفظ مرة وحدة وبدون أي «within» — قبل كان يتراكم (دائرة قديمة ∩ جديدة = ولا فيضة) ويبقى على المشترك
+  const hasW=f=>JSON.stringify(f||null).indexOf('"within"')>=0;
+  const strip=f=>{if(!f||!hasW(f))return f||null;if(f[0]==='within')return null;if(f[0]==='all'){const r=f.slice(1).map(strip).filter(Boolean);return r.length?(r.length===1?r[0]:['all',...r]):null}return f};
+  function apply(){if(!glReady||!gl||(!ring&&!C0))return;const poly=ring?{type:'Polygon',coordinates:[ring]}:{type:'Polygon',coordinates:[[[0,0],[0,0.0001],[0.0001,0],[0,0]]]};
     const OUT=[[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]],world={type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:ring?[OUT,ring.slice().reverse()]:[OUT]}};
     try{if(gl.getSource('pw-mask'))gl.getSource('pw-mask').setData(world);else{gl.addSource('pw-mask',{type:'geojson',data:world});gl.addLayer({id:'pw-mask',type:'fill',source:'pw-mask',paint:{'fill-color':dark()?'#2A251E':'#EFE6D3','fill-opacity':.82}});gl.addLayer({id:'pw-edge',type:'line',source:'pw-mask',paint:{'line-color':'#2F6B3A','line-width':2,'line-dasharray':[2,2],'line-opacity':.7}})}}catch(e){}
-    for(const id of FL){if(!gl.getLayer(id))continue;if(!(id in OF))OF[id]=gl.getFilter(id)||null;const w=['within',poly];try{gl.setFilter(id,OF[id]?['all',OF[id],w]:w)}catch(e){}}}
+    for(const id of FL){if(!gl.getLayer(id))continue;if(!(id in OF))OF[id]=strip(gl.getFilter(id));const w=['within',poly];try{gl.setFilter(id,OF[id]?['all',OF[id],w]:w)}catch(e){}}}
   function place(){try{if(!gl.getLayer('pw-mask'))return;const vis=LP.ndvi?'visible':'none';gl.setLayoutProperty('pw-mask','visibility',vis);gl.setLayoutProperty('pw-edge','visibility',vis);
       const L=gl.getStyle().layers;let top=-1;L.forEach((l,i)=>{if(/^(spr-|sps-|sprt-)/.test(l.id))top=i});const b=sprBefore();if(b)gl.moveLayer('pw-mask',b);gl.moveLayer('pw-edge',b||undefined);
       if(gl.getLayer('ndvi')){if(ndviPrev===undefined)ndviPrev=gl.getLayoutProperty('ndvi','visibility')||'visible';gl.setLayoutProperty('ndvi','visibility','none')}}catch(e){}}
@@ -2956,18 +2961,21 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     faydAt=(x,y)=>{const h=fa(x,y);return h&&(isPlus()||inC(h))?h:null};newAt=(x,y)=>{const h=na(x,y);return h&&(isPlus()||inC(h))?h:null};fieldAt=(x,y)=>{const h=fi(x,y);return h&&(isPlus()||inC(h))?h:null}}
   function wrapSA(){const f=window.__springAt;if(!f||f.__pw)return;const g=async p=>(isPlus()||inC(p))?f(p):(LP.ndvi?'🔒 الربيع هنا لمشتركي دليل بلس — مجاني بدائرة 50 كم بمنطقتك':null);g.__pw=1;window.__springAt=g}
   function ui(){if(!bar){const st=document.createElement('style');st.textContent='#pwBar[hidden]{display:none!important}#pwBar{position:fixed;left:50%;right:auto;bottom:auto;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 128px);z-index:900;width:auto!important;height:auto!important;min-width:0;white-space:nowrap;display:block;line-height:1.3;border:0;background:#2F5D3A;color:#fff;font:800 13.5px system-ui;padding:9px 14px;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,.25);max-width:90vw}#pwSheet{position:fixed;inset:auto 0 0 0;z-index:2147483000;background:#FBF7EE;color:#2A241B;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.25);font:500 15px system-ui;direction:rtl}#pwSheet h3{margin:0 0 4px;font-size:22px}#pwSheet ul{margin:10px 0;padding:0 18px 0 0;line-height:1.9}#pwSheet .pr{display:flex;gap:10px;margin:12px 0}#pwSheet .pr div{flex:1;border:2px solid #D9CCB2;border-radius:14px;padding:10px;text-align:center}#pwSheet .pr div.b{border-color:#2F6B3A;background:#EEF5EC}#pwSheet button{width:100%;min-height:48px;border-radius:14px;border:0;font:800 16px system-ui;margin-top:8px}#pwSheet .go{background:#C9964F;color:#2b1a05}#pwSheet .x{background:#EDE5D6;color:#5C5040}';document.head.appendChild(st);
-      bar=document.createElement('button');bar.id='pwBar';bar.type='button';bar.textContent='🔒 الربيع بكل المملكة — دليل بلس (أسبوعين مجاناً)';bar.hidden=true;document.body.appendChild(bar);bar.onclick=e=>{e.stopPropagation();if(hLeft())openSheet();else openPick()}}
-    let show=false;try{const g=gl.getCenter(),c={lat:g.lat,lng:g.lng};show=!!LP.ndvi&&(!!C||C0)&&!inC(c)}catch(e){}bar.hidden=!show||!!sheet||!!pick;
-    const bt=hLeft()?'🔒 الربيع بكل المملكة — دليل بلس (أسبوعين مجاناً)':'🔒 هذي برّا منطقتك المجانية — اضغط';if(bar.textContent!==bt)bar.textContent=bt}
+      bar=document.createElement('button');bar.id='pwBar';bar.type='button';bar.textContent='🔒 الربيع بكل المملكة — دليل بلس';bar.hidden=true;document.body.appendChild(bar);bar.onclick=e=>{e.stopPropagation();if(hLeft())openSheet();else openPick()}}
+    let show=false;try{const g=gl.getCenter(),c={lat:g.lat,lng:g.lng};show=!!LP.ndvi&&(!!C||C0)&&!inC(c)}catch(e){}bar.hidden=!show||!!sheet||!!pkCard;
+    const bt=hLeft()?'🔒 الربيع بكل المملكة — دليل بلس':'🔒 هذي برّا منطقتك المجانية — اضغط';if(bar.textContent!==bt)bar.textContent=bt}
   // 18 ديسمبر (أبو مالك «نعم»): الشريط ← بطاقة بزرين: «خلّ هذي منطقتي المجانية» (ضغطة وحدة، وسط الخريطة) أو «دليل بلس»
-  let pick=null;function openPick(){if(pick||sheet)return;pick=document.createElement('div');pick.id='pwSheet';pick.setAttribute('role','dialog');pick.setAttribute('aria-label','منطقتك المجانية');
-    pick.innerHTML='<h3 style="font-size:19px">📍 منطقتك المجانية</h3><div>الربيع والفياض مجاناً بدائرة 50 كم حول منطقة تختارها.</div>'
+  let pkCard=null;function openPick(){if(pkCard||sheet)return;pkCard=document.createElement('div');pkCard.id='pwSheet';pkCard.setAttribute('role','dialog');pkCard.setAttribute('aria-label','منطقتك المجانية');
+    pkCard.innerHTML='<h3 style="font-size:19px">📍 منطقتك المجانية</h3><div>الربيع والفياض مجاناً بدائرة 50 كم حول منطقة تختارها.</div>'
       +'<button type="button" class="hp" style="background:#2F5D3A;color:#fff">📍 خلّ هذي منطقتي المجانية</button><div style="font-size:12.5px;color:#6B5E4A;text-align:center;margin-top:4px">وسط الخريطة · تقدر تغيّرها بعد '+HDAYS+' يوم</div>'
       +'<button type="button" class="pp" style="background:#C9964F;color:#2b1a05">⭐ دليل بلس — كل المملكة</button><button type="button" class="x">إغلاق</button>';
-    document.body.appendChild(pick);const pc=()=>{if(pick){pick.remove();pick=null}};pick.querySelector('.x').onclick=pc;
-    pick.querySelector('.pp').onclick=()=>{pc();openSheet()};
-    pick.querySelector('.hp').onclick=()=>{if(!hLeft()){try{const g=gl.getCenter();HOME={lat:+g.lat.toFixed(4),lng:+g.lng.toFixed(4),t:Date.now()};localStorage.setItem('dalil_pw_home',JSON.stringify(HOME))}catch(e){}}pc()}}
-  function openSheet(){if(sheet)return;const d=DP(),nat=!!(PL&&d&&d.native());let sel='dalil.plus.yearly',busy=false;
+    document.body.appendChild(pkCard);
+    // 18 ديسمبر (مراجعة): علامة وسط الخريطة = المكان اللي بيصير منطقتك
+    const xm=document.createElement('div');xm.id='pwX';xm.setAttribute('aria-hidden','true');xm.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-100%);z-index:2147482999;font-size:34px;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))';xm.textContent='📍';document.body.appendChild(xm);
+    const pc=()=>{if(pkCard){pkCard.remove();pkCard=null}xm.remove()};pkCard.querySelector('.x').onclick=pc;
+    pkCard.querySelector('.pp').onclick=()=>{pc();openSheet()};
+    pkCard.querySelector('.hp').onclick=()=>{if(!hLeft()){try{const g=gl.getCenter();HOME={lat:+g.lat.toFixed(4),lng:+g.lng.toFixed(4),t:Date.now()};localStorage.setItem('dalil_pw_home',JSON.stringify(HOME))}catch(e){}try{if(parent!==window&&parent.__fyRerender)parent.__fyRerender()}catch(e){}}pc()}}
+  function openSheet(){if(sheet)return;if(pkCard){pkCard.remove();pkCard=null;const x=document.getElementById('pwX');if(x)x.remove()}const d=DP(),nat=!!(PL&&d&&d.native());let sel='dalil.plus.yearly',busy=false;
     sheet=document.createElement('div');sheet.id='pwSheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','دليل بلس');
     sheet.innerHTML='<h3>🌱 دليل بلس</h3><div>الربيع والفياض مجاناً بدائرة 50 كم حول منطقة تختارها. مع دليل بلس تشوفها بكل المملكة قبل لا تطلع.</div><ul><li>الربيع والفياض بكل المملكة</li><li>حفظ دروب أي منطقة بالمملكة للاستخدام بدون نت</li><li>صورة النقطة من القمر</li></ul>'
       +'<div class="pr"><div class="b" role="button" tabindex="0" data-id="dalil.plus.yearly"><b class="p1">39.99 ر.س</b><br>بالسنة</div><div role="button" tabindex="0" data-id="dalil.plus.monthly"><b class="p2">12.99 ر.س</b><br>بالشهر</div></div>'
@@ -3002,16 +3010,16 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   // 18 ديسمبر: صورة النقطة وحفظ الدروب يسألون هنا — مقفلة لغير المشترك وتفتح شاشة دليل بلس
   window.__pwLocked=()=>!isPlus();window.__pwSheet=()=>openSheet();
   // 16 ديسمبر: زر «اشترك» من بطاقة دليل بلس بالإعدادات يفتح نفس الشاشة هنا (رسالة، أو علامة لو الخريطة توها تنفتح)
-  if(PL){const want=()=>{try{const t=+localStorage.getItem('dalil_plus_open')||0;if(t&&Date.now()-t<30000){localStorage.removeItem('dalil_plus_open');if(!isPlus())openSheet()}}catch(e){}};
+  {const want=()=>{try{const t=+localStorage.getItem('dalil_plus_open')||0;if(t&&Date.now()-t<30000){localStorage.removeItem('dalil_plus_open');if(!isPlus())openSheet()}}catch(e){}};
     window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.type==='DALIL_PLUS_OPEN')want()});setInterval(want,700)}
   setInterval(()=>{try{if(typeof gl==='undefined'||!glReady)return;wrap();wrapSA();if(isPlus()){unapply();return}
     // 16 ديسمبر (أبو مالك «سوهم»): بدون موقع = آخر موقع محفوظ، ولو ما فيه أبد يقفل كل شي (قبل كان ينفتح كامل)
-    let src=gps||null;if(PL){if(gps){try{if(!LAST||Math.hypot(gps.lat-LAST.lat,gps.lng-LAST.lng)>.02){LAST={lat:+gps.lat.toFixed(4),lng:+gps.lng.toFixed(4)};localStorage.setItem('dalil_pw_last',JSON.stringify(LAST))}}catch(e){}}else src=LAST}
+    let src=gps||null;{if(gps){try{if(!LAST||Math.hypot(gps.lat-LAST.lat,gps.lng-LAST.lng)>.02){LAST={lat:+gps.lat.toFixed(4),lng:+gps.lng.toFixed(4)};localStorage.setItem('dalil_pw_last',JSON.stringify(LAST))}}catch(e){}}else src=LAST}
     // 18 ديسمبر: لو اختار منطقته، الدائرة عليها مهما تحرك
     if(HOME)src=HOME;
-    if(src&&(!C||Math.hypot(src.lat-C.lat,src.lng-C.lng)>.05)){C={lat:src.lat,lng:src.lng};C0=false;ring=mkRing();for(const k in OF)delete OF[k];apply()}
-    else if(PL&&!src&&!C&&!C0){C0=true;for(const k in OF)delete OF[k];apply()}
-    else if((ring||C0)&&FL.some(id=>gl.getLayer(id)&&!(id in OF)))apply();
+    if(src&&(!C||Math.hypot(src.lat-C.lat,src.lng-C.lng)>.05)){C={lat:src.lat,lng:src.lng};C0=false;ring=mkRing();apply()}
+    else if(!src&&!C&&!C0){C0=true;apply()}
+    else if((ring||C0)&&FL.some(id=>gl.getLayer(id)&&!hasW(gl.getFilter(id))))apply();
     place();ui()}catch(e){}},1000)})();
 </script><script>
 // 15 ديسمبر (تجربة dalil_lab_mapmem): نبضة كل 3 ث وأنت على الخريطة (المكان والتكبير والوجهة) — لو انقفلت الصفحة فجأة ورجعت، index يرجّعك هنا
