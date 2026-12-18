@@ -476,5 +476,21 @@ map.on('click', e => {
 updateStatus();
 })();
 </script>
+<script>
+// 18 ديسمبر (أبو مالك «نعم» بعد مراجعة التطبيق كامل، تجربة dalil_lab_fixes): تصليحات نصوص وأسماء مصادر (قاعدة السرية) وبطاقات فاضية.
+// نفس القائمة تنطبق على الملفات نفسها لما يقول «عمم»
+(function(){let on=false;try{on=localStorage.getItem('dalil_lab_fixes')==='1'}catch(e){}if(!on)return;
+  const R=[['تتحدث الطبقة كل ثلاثاء وسبت.','تتحدث الطبقة مرة بالأسبوع بعد مراجعتها.'],['الأمطار من Open-Meteo مع','الأمطار من نماذج الطقس مع'],
+    ['بيانات الطقس من Open-Meteo. ',''],['توقعات Open-Meteo. ',''],['نماذج الطقس (Open-Meteo)','نماذج الطقس'],['تلخيص آلي لتوقعات Open-Meteo لـ','تلخيص آلي لتوقعات الطقس لـ'],
+    ['اتفقت 3 نماذج (الأوروبي والأمريكي والألماني)','اتفقت 3 نماذج طقس'],['تشغيل للنموذج الأوروبي','تشغيل لنموذج الطقس'],['من أقمار NASA (IMERG) · ','من الأقمار الصناعية · '],
+    ['OpenStreetMap و Copernicus','للاستخدام بدون نت'],['فهد محمد اللهيبي','فهد اللهيبي'],['أبو مالك اللهيبي','فهد اللهيبي'],
+    ['البوصلة تعمل تلقائيًا، ',''],['البوصلة تعمل تلقائيًا. ',''],['ميغابايت','ميجا'],['ميقا','ميجا'],['مجانًا','مجاناً'],['الصور من المشتركين','الصور من المستخدمين']];
+  const fx=t=>{let s=t;for(const [a,b] of R)if(s.indexOf(a)>=0)s=s.split(a).join(b);s=s.replace(/(\d)\s?MB\b/g,'$1 ميجا').replace(/كم\/س/g,'كم\u2060/\u2060س');return s};
+  const walk=n=>{try{if(n.nodeType===3){const v=n.nodeValue;if(v&&/[A-Za-z\u0600-\u06FF]/.test(v)){const w=fx(v);if(w!==v)n.nodeValue=w}return}
+    if(n.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.nodeName))return;for(let c=n.firstChild;c;c=c.nextSibling)walk(c)}catch(e){}};
+  const go=()=>{walk(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')walk(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
+  const st=document.createElement('style');st.textContent='.ev-push[hidden],.wd-obs[hidden],#windObs[hidden]{display:none!important}'+((()=>{try{return localStorage.getItem('dalil_lab_fontsz')!=='1'}catch(e){return true}})()?'#fsCard{display:none!important}':'');document.head.appendChild(st);
+  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
+</script>
 </body>
 </html>

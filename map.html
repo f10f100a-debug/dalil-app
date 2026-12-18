@@ -2995,7 +2995,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     pkCard.querySelector('.hp').onclick=()=>{if(!hLeft()){try{const g=gl.getCenter();HOME={lat:+g.lat.toFixed(4),lng:+g.lng.toFixed(4),t:Date.now()};localStorage.setItem('dalil_pw_home',JSON.stringify(HOME))}catch(e){}try{if(parent!==window&&parent.__fyRerender)parent.__fyRerender()}catch(e){}}pc()}}
   function openSheet(){if(sheet)return;if(pkCard){pkCard.remove();pkCard=null;const x=document.getElementById('pwX');if(x)x.remove()}const d=DP(),nat=!!(PL&&d&&d.native());let sel='dalil.plus.yearly',busy=false;
     sheet=document.createElement('div');sheet.id='pwSheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','دليل بلس');
-    sheet.innerHTML='<h3>🌱 دليل بلس</h3><div>الربيع والفياض مجاناً بدائرة 50 كم حول منطقة تختارها. مع دليل بلس تشوفها بكل المملكة قبل لا تطلع.</div><ul><li>الربيع والفياض بكل المملكة</li><li>حفظ دروب أي منطقة بالمملكة للاستخدام بدون نت</li><li>صورة النقطة من القمر</li></ul>'
+    sheet.innerHTML='<h3>🌱 دليل بلس</h3><div>الربيع والفياض مجاناً بدائرة 50 كم حول منطقة تختارها. مع دليل بلس تشوفها بكل المملكة قبل لا تطلع.</div><ul><li>الربيع والفياض بكل المملكة</li><li>حفظ دروب أي منطقة بالمملكة للاستخدام بدون نت</li><li>صورة النقطة من القمر</li><li>مستشار الطلعة و«وين أحسن طلعة هالويكند»</li><li>مؤشر الفقع بكل المملكة</li></ul>'
       +'<div class="pr"><div class="b" role="button" tabindex="0" data-id="dalil.plus.yearly"><b class="p1">39.99 ر.س</b><br>بالسنة</div><div role="button" tabindex="0" data-id="dalil.plus.monthly"><b class="p2">12.99 ر.س</b><br>بالشهر</div></div>'
       +'<div class="tr" style="font-size:13px;color:#6B5E4A">أول أسبوعين مجاناً · تقدر تلغي بأي وقت</div><div class="ms" style="font-size:14px;font-weight:700;margin-top:6px;min-height:0"></div>'
       +'<button type="button" class="go"'+(nat?'':' disabled')+'>'+(nat?'ابدأ أسبوعين مجاناً':'متوفر مع تحديث التطبيق الجاي')+'</button>'
@@ -3071,4 +3071,20 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   const clean=()=>{try{localStorage.removeItem(K)}catch(e){}};addEventListener('pagehide',clean);document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')clean()});
   window.__mmSnap=snap})();
 </script><script>addEventListener('resize',()=>{if(renderSkipped&&!mapHidden())try{render()}catch(e){}});</script>
+<script>
+// 18 ديسمبر (أبو مالك «نعم» بعد مراجعة التطبيق كامل، تجربة dalil_lab_fixes): تصليحات نصوص وأسماء مصادر (قاعدة السرية) وبطاقات فاضية.
+// نفس القائمة تنطبق على الملفات نفسها لما يقول «عمم»
+(function(){let on=false;try{on=localStorage.getItem('dalil_lab_fixes')==='1'}catch(e){}if(!on)return;
+  const R=[['تتحدث الطبقة كل ثلاثاء وسبت.','تتحدث الطبقة مرة بالأسبوع بعد مراجعتها.'],['الأمطار من Open-Meteo مع','الأمطار من نماذج الطقس مع'],
+    ['بيانات الطقس من Open-Meteo. ',''],['توقعات Open-Meteo. ',''],['نماذج الطقس (Open-Meteo)','نماذج الطقس'],['تلخيص آلي لتوقعات Open-Meteo لـ','تلخيص آلي لتوقعات الطقس لـ'],
+    ['اتفقت 3 نماذج (الأوروبي والأمريكي والألماني)','اتفقت 3 نماذج طقس'],['تشغيل للنموذج الأوروبي','تشغيل لنموذج الطقس'],['من أقمار NASA (IMERG) · ','من الأقمار الصناعية · '],
+    ['OpenStreetMap و Copernicus','للاستخدام بدون نت'],['فهد محمد اللهيبي','فهد اللهيبي'],['أبو مالك اللهيبي','فهد اللهيبي'],
+    ['البوصلة تعمل تلقائيًا، ',''],['البوصلة تعمل تلقائيًا. ',''],['ميغابايت','ميجا'],['ميقا','ميجا'],['مجانًا','مجاناً'],['الصور من المشتركين','الصور من المستخدمين']];
+  const fx=t=>{let s=t;for(const [a,b] of R)if(s.indexOf(a)>=0)s=s.split(a).join(b);s=s.replace(/(\d)\s?MB\b/g,'$1 ميجا').replace(/كم\/س/g,'كم\u2060/\u2060س');return s};
+  const walk=n=>{try{if(n.nodeType===3){const v=n.nodeValue;if(v&&/[A-Za-z\u0600-\u06FF]/.test(v)){const w=fx(v);if(w!==v)n.nodeValue=w}return}
+    if(n.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.nodeName))return;for(let c=n.firstChild;c;c=c.nextSibling)walk(c)}catch(e){}};
+  const go=()=>{walk(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')walk(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
+  const st=document.createElement('style');st.textContent='.ev-push[hidden],.wd-obs[hidden],#windObs[hidden]{display:none!important}'+((()=>{try{return localStorage.getItem('dalil_lab_fontsz')!=='1'}catch(e){return true}})()?'#fsCard{display:none!important}':'');document.head.appendChild(st);
+  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
+</script>
 </body></html>
