@@ -8946,7 +8946,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(pp >= 60 || pr >= 5){ sc -= 35; why.push('🌧️ مطر ' + Math.round(pp) + '٪'); } else if(pp >= 30 || pr >= 1){ sc -= 20; why.push('🌦️ احتمال مطر ' + Math.round(pp) + '٪'); }
       if(gu >= 55){ sc -= 35; why.push('💨 هبوب قوي (هبات ' + Math.round(gu) + ' كم/س)'); } else if(gu >= 40){ sc -= 15; why.push('💨 هبات ' + Math.round(gu) + ' كم/س'); } else if(wi >= 30){ sc -= 15; why.push('💨 ريح ' + Math.round(wi) + ' كم/س'); }
       if(tx >= 40){ sc -= 25; why.push('🔥 حر ' + Math.round(tx) + '°'); } else if(tx >= 35){ sc -= 10; }
-      if(tn <= 2){ sc -= 15; why.push('🥶 برد ' + Math.round(tn) + '°'); } else if(tn <= 6){ sc -= 5; }
+      if(tn <= 2){ sc -= 15; why.push('🥶 برودة ' + Math.round(tn) + '°'); } else if(tn <= 6){ sc -= 5; }
       if(!why.length) why.push(wi < 15 ? 'جو هادي' : 'ريح خفيفة ' + Math.round(wi) + ' كم/س');
       return {sc, txt:why.join(' · '), tx:Math.round(tx), tn:Math.round(tn)};
     }
@@ -8955,7 +8955,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(btn.disabled) return;
       out.hidden = false;
       if(navigator.onLine === false){ out.textContent = 'تحتاج إنترنت عشان نقرأ توقعات الويكند.'; return; }
-      const days = [0,1,2,3,4,5,6].filter(i=>['Thu', 'Fri', 'Sat'].includes(wd(i)));
+      // 18 ديسمبر (مراجعة): الويكند الجاي بس (خميس–سبت متتالية) — ما نخلط يوم الخميس الجاي مع جمعة وسبت هالأسبوع
+      const WK = ['Thu', 'Fri', 'Sat'], days = []; for(let i = 0; i < 7; i++){ if(WK.includes(wd(i))) days.push(i); else if(days.length) break; }
       const pos = state.pos;
       let C = windPlaces().filter(p=>p.key !== 'here' && validLatLng(p.lat, p.lng)).map(p=>({name:p.name, lat:p.lat, lng:p.lng, kind:'p'}));
       if(pos) C = C.map(p=>({...p, km:haversine(pos.lat, pos.lng, p.lat, p.lng) / 1000})).filter(p=>p.km <= 400).sort((a, b)=>a.km - b.km);
@@ -9722,8 +9723,14 @@ window.__openGuide=function(){try{location.href='guide/';return false}catch(e){r
     d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(20,16,10,.45);display:flex;align-items:flex-end;direction:rtl';
     d.innerHTML='<div style="width:100%;background:#FBF7EE;color:#2A241B;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));font:500 15px system-ui"><h3 style="margin:0 0 6px;font-size:21px">⭐ دليل بلس</h3><div>'+(what||'هذي الميزة')+' لمشتركي دليل بلس.</div><ul style="margin:10px 0;padding:0 18px 0 0;line-height:1.9"><li>الربيع والفياض بكل المملكة</li><li>مستشار الطلعة و«وين أحسن طلعة هالويكند»</li><li>مؤشر الفقع بكل المملكة</li><li>مسار البر بكل المملكة، وحفظ الدروب بدون نت</li><li>صورة النقطة من القمر</li></ul><button type="button" class="go" style="width:100%;min-height:48px;border-radius:14px;border:0;font:800 16px system-ui;background:#C9964F;color:#2b1a05">اشترك في دليل بلس</button><button type="button" class="x" style="width:100%;min-height:48px;border-radius:14px;border:0;font:800 16px system-ui;background:#EDE5D6;color:#5C5040;margin-top:8px">إغلاق</button></div>';
     document.body.appendChild(d);const c=()=>d.remove();d.querySelector('.x').onclick=c;d.addEventListener('click',e=>{if(e.target===d)c()});d.querySelector('.go').onclick=()=>{c();window.__pwOpen()}}catch(e){window.__pwOpen()}};
-  document.addEventListener('click',function(e){const b=e.target.closest&&e.target.closest('#advAsk,#wxoAsk,#advWk');if(!b||!pwLk())return;e.preventDefault();e.stopImmediatePropagation();window.__pwMini(b.id==='advWk'?'«وين أحسن طلعة هالويكند»':'مستشار الطلعة')},true);
-  setInterval(function(){try{const L=pwLk();document.querySelectorAll('#advAsk,#wxoAsk,#advWk').forEach(function(b){if(!b.dataset.t0)b.dataset.t0=b.textContent;const t=L?'🔒 '+b.dataset.t0.replace(/^[^\u0600-\u06FF]+/,'')+' — دليل بلس':b.dataset.t0;if(b.textContent!==t)b.textContent=t})}catch(e){}},1200);
+  // 18 ديسمبر (أبو مالك «نعم»): غير المشترك له 3 أسئلة مجانية بالأسبوع للمستشار (عشان اللي متعوّد عليه ما ينصدم) — «الويكند» لدليل بلس
+  const AQ=3,aqK=()=>{const d=new Date(),j=new Date(d.getFullYear(),0,1);return d.getFullYear()+'-'+Math.floor((d-j)/6048e5)};
+  const aqLeft=()=>{try{const o=JSON.parse(localStorage.getItem('dalil_adv_free')||'null');return o&&o.w===aqK()?Math.max(0,AQ-o.n):AQ}catch(e){return AQ}};
+  const aqUse=()=>{try{const n=AQ-aqLeft()+1;localStorage.setItem('dalil_adv_free',JSON.stringify({w:aqK(),n}))}catch(e){}};
+  document.addEventListener('click',function(e){const b=e.target.closest&&e.target.closest('#advAsk,#wxoAsk,#advWk');if(!b||!pwLk())return;
+    if(b.id!=='advWk'&&aqLeft()>0){aqUse();return}
+    e.preventDefault();e.stopImmediatePropagation();window.__pwMini(b.id==='advWk'?'«وين أحسن طلعة هالويكند»':'خلصت أسئلتك المجانية هالأسبوع ('+AQ+'). مستشار الطلعة بدون حد')},true);
+  setInterval(function(){try{const L=pwLk();document.querySelectorAll('#advAsk,#wxoAsk,#advWk').forEach(function(b){if(!b.dataset.t0)b.dataset.t0=b.textContent;const q=b.id!=='advWk'?aqLeft():0,t=!L?b.dataset.t0:q>0?b.dataset.t0+' (باقي '+q+' مجاناً هالأسبوع)':'🔒 '+b.dataset.t0.replace(/^[^\u0600-\u06FF]+/,'')+' — دليل بلس';if(b.textContent!==t)b.textContent=t})}catch(e){}},1200);
   window.__pwCenter=function(pos){let on=false;try{on=localStorage.getItem('dalil_lab_plus')==='1'||localStorage.getItem('dalil_lab_paywall')==='1'}catch(e){}
     if(!on||!buy())return null;try{if(window.DalilPlus&&window.DalilPlus.isPlus())return null}catch(e){}
     const rd=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&isFinite(v.lat)&&isFinite(v.lng)?v:null}catch(e){return null}};
@@ -9744,8 +9751,10 @@ window.__openGuide=function(){try{location.href='guide/';return false}catch(e){r
     ['بيانات الطقس من Open-Meteo. ',''],['توقعات Open-Meteo. ',''],['نماذج الطقس (Open-Meteo)','نماذج الطقس'],['تلخيص آلي لتوقعات Open-Meteo لـ','تلخيص آلي لتوقعات الطقس لـ'],
     ['اتفقت 3 نماذج (الأوروبي والأمريكي والألماني)','اتفقت 3 نماذج طقس'],['تشغيل للنموذج الأوروبي','تشغيل لنموذج الطقس'],['من أقمار NASA (IMERG) · ','من الأقمار الصناعية · '],
     ['OpenStreetMap و Copernicus','للاستخدام بدون نت'],['فهد محمد اللهيبي','فهد اللهيبي'],['أبو مالك اللهيبي','فهد اللهيبي'],
-    ['البوصلة تعمل تلقائيًا، ',''],['البوصلة تعمل تلقائيًا. ',''],['ميغابايت','ميجا'],['ميقا','ميجا'],['مجانًا','مجاناً'],['الصور من المشتركين','الصور من المستخدمين']];
-  const fx=t=>{let s=t;for(const [a,b] of R)if(s.indexOf(a)>=0)s=s.split(a).join(b);s=s.replace(/(\d)\s?MB\b/g,'$1 ميجا').replace(/كم\/س/g,'كم\u2060/\u2060س');return s};
+    ['البوصلة تعمل تلقائيًا، ',''],['البوصلة تعمل تلقائيًا. ',''],['ميغابايت','ميجا'],['ميقا','ميجا'],['مجانًا','مجاناً'],['الصور من المشتركين','الصور من المستخدمين'],[' (GBIF.org)',''],['المصادر المفتوحة (OSM + GeoNames)','المصادر المفتوحة'],['خرائط البر + OpenStreetMap','خرائط البر + المصادر المفتوحة'],
+    ['المصادر المفتوحة (OpenStreetMap وGeoNames)','المصادر المفتوحة'],['مواقع خرائط البر مع OpenStreetMap','مواقع خرائط البر مع المصادر المفتوحة'],
+    ['طبقة الربيع (الغطاء النباتي): NASA GIBS — منتجات MODIS/VIIRS NDVI، بيانات مفتوحة.','طبقة الربيع (الغطاء النباتي): تحتوي على بيانات Copernicus Sentinel-2 معدّلة، ومنتجات NASA GIBS (MODIS/VIIRS NDVI)، بيانات مفتوحة.']];
+  const fx=t=>{let s=t;for(const [a,b] of R)if(s.indexOf(a)>=0)s=s.split(a).join(b);s=s.replace(/ — [\d,٬]+ من \u2066OpenStreetMap\u2069 و[\d,٬]+ من \u2066GeoNames\u2069\./g,'.').replace(/(\d)\s?MB\b/g,'$1 ميجا').replace(/كم\/س/g,'كم\u2060/\u2060س');return s};
   const walk=n=>{try{if(n.nodeType===3){const v=n.nodeValue;if(v&&/[A-Za-z\u0600-\u06FF]/.test(v)){const w=fx(v);if(w!==v)n.nodeValue=w}return}
     if(n.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.nodeName))return;for(let c=n.firstChild;c;c=c.nextSibling)walk(c)}catch(e){}};
   const go=()=>{walk(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')walk(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
