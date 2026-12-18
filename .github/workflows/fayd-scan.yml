@@ -1,7 +1,7 @@
 # فياض بدون اسم: مسح أسبوعي (السبت) بصور Sentinel-2 للبقع اللي خضرت هالموسم → data/fayd-new.json
 name: Fayd scan
 on:
-  schedule: [{ cron: "41 4 * * 6" }]
+  # 18 ديسمبر (أبو مالك «نعم»): بدون جدول — يشتغل بس بعد «عمم» الربيع الأسبوعي (أو يدوي)
   workflow_dispatch:
     inputs:
       mode: { description: "publish = ينشر حتى لو تغيّر العدد كثير", type: string, default: "" }
