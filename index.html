@@ -7561,6 +7561,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     // 27 نوفمبر (تجربة dalil_lab_blobs، أبو مالك: «بقعة كبر الفيضة وربيعها قوي… مالها اسم»): بقع ربيع كبيرة برا الفياض المسجلة من طبقة الربيع
     if(blobsOn() && blobs && blobs.b && blobs.b.length){
       let L = blobs.b.map((b, i)=>({i, lat:b[0], lng:b[1], ha:b[2], f:b[3], d:b[4], name:b[5], region:(blobs.regions || [])[b[6]] || ''}));
+      // 18 ديسمبر (تجربة paywall/plus): غير المشترك يشوف بقع منطقته المجانية بس
+      { const pwB = window.__pwCenter ? window.__pwCenter(pos) : null; if(pwB) L = L.filter(r=>haversine(pwB.lat, pwB.lng, r.lat, r.lng) <= 50000); }
       if(pos) L.forEach(r=>{ r.km = haversine(pos.lat, pos.lng, r.lat, r.lng) / 1000; r.dir = window.__dirTo(pos.lat, pos.lng, r.lat, r.lng); });
       if(faydFilter === 'near') L = pos ? L.filter(r=>r.km <= 150).sort((a, b)=>a.km - b.km) : [];
       else{ if(FY_GROUPS[faydFilter]) L = L.filter(r=>FY_GROUPS[faydFilter].includes(r.region)); L.sort((a, b)=>b.ha - a.ha); }
@@ -7701,6 +7703,12 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     document.querySelectorAll('#faydChips [data-fy]').forEach(b=>b.classList.toggle('on', b.dataset.fy === faydFilter));
     const pos = state.pos;
     let rows = faydData.rows.map(r=>{ const s = faydSites[r[0]]; return s ? {i:r[0], name:s[0], lat:s[1], lng:s[2], region:s[3], g:r[1], st:r[2], st0:r[2], pct:r[3], s2:r[4], chk:r[5] === 5 || (FYFIX && r[5] === 13) ? 0 : (r[5] || 0), lay:FYFIX && r[5] === 13, field:r[5] === 5, d:r[6] || ''} : null; }).filter(Boolean);
+    // 18 ديسمبر (تجربة paywall/plus): غير المشترك يشوف فياض منطقته المجانية بس + شريط «دليل بلس»
+    const pwC = window.__pwCenter ? window.__pwCenter(pos) : null;
+    if(pwC) rows = rows.filter(r=>haversine(pwC.lat, pwC.lng, r.lat, r.lng) <= 50000);
+    { let lk = document.getElementById('fyLock'); const fl0 = document.getElementById('faydList');
+      if(!lk && fl0){ lk = document.createElement('button'); lk.type = 'button'; lk.id = 'fyLock'; lk.className = 'cp-btn cp-btn-gold'; lk.style.cssText = 'width:100%;margin:6px 0 8px'; lk.textContent = '🔒 تعرض فياض منطقتك المجانية بس — كل المملكة مع دليل بلس'; lk.onclick = ()=>{ if(window.__pwOpen) window.__pwOpen(); }; fl0.before(lk); }
+      if(lk) lk.hidden = !pwC; }
     // 16 نوفمبر — قاعدة الترتيب: (1) القمر هو الأساس (2) بلاغ الناس يأكد بس: خلال 1.5 كم ومتوسط+ وبشرط القمر شاف شي (3) القمر ما شاف شي → قسم «بلاغات الناس» لحاله
     // (4) صورة الفيضة أقدم من 10 أيام من آخر صورة → تنزل تحت الأحدث (5) المزارع مستبعدة
     const asofMs = faydData.asof ? Date.parse(faydData.asof + 'T12:00:00Z') : 0;
@@ -7762,7 +7770,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     if(fyNewOn() || fyShelfOn()){
       if(!faydNew){ loadFaydNew().then(()=>{ if(faydNew) renderFayd(); }); }
       else if(faydFilter === 'near' || faydFilter === 'all'){
-        let nr = faydNew.rows.map(r=>({...r, km: pos ? haversine(pos.lat, pos.lng, r.lat, r.lng) / 1000 : null, dir: pos ? window.__dirTo(pos.lat, pos.lng, r.lat, r.lng) : null}));
+        let nr = faydNew.rows.filter(r=>!pwC || haversine(pwC.lat, pwC.lng, r.lat, r.lng) <= 50000).map(r=>({...r, km: pos ? haversine(pos.lat, pos.lng, r.lat, r.lng) / 1000 : null, dir: pos ? window.__dirTo(pos.lat, pos.lng, r.lat, r.lng) : null}));
         if(faydFilter === 'near') nr = pos ? nr.filter(r=>r.km <= 150).sort((a, b)=>a.km - b.km) : [];
         else nr.sort((a, b)=>b.ha - a.ha);
         newAll = nr.slice(); const tot = nr.length; nr = nr.slice(0, faydMore ? 20 : 5);
@@ -9616,7 +9624,7 @@ window.__openGuide=function(){try{location.href='guide/';return false}catch(e){r
   function paintCard(){const c=document.getElementById('plusCard');if(!c)return;const P=window.DalilPlus,nat=P.native(),on=P.isPlus(),s=P.state()||{};
     const stEl=c.querySelector('.pc-st'),bt=c.querySelector('.pc-bt'),ms=c.querySelector('.pc-ms');
     const plan=s.product==='dalil.plus.monthly'?'الشهري':s.product==='dalil.plus.yearly'?'السنوي':'';
-    stEl.textContent=on?(s.trial?'🎁 فترة مجانية':'✅ مشترك')+(plan?' — '+plan:'')+(s.exp?' · لين '+fmt(s.exp):''):'الربيع والفياض مجاناً بدائرة 50 كم حولك. مع دليل بلس تشوفها بكل المملكة، ومسار البر بدون نت، وصورة النقطة.';
+    stEl.textContent=on?(s.trial?'🎁 فترة مجانية':'✅ مشترك')+(plan?' — '+plan:'')+(s.exp?' · لين '+fmt(s.exp):''):'الربيع والفياض مجاناً بدائرة 50 كم بمنطقة تختارها. مع دليل بلس تشوفها بكل المملكة، ومسار البر بدون نت، وصورة النقطة.';
     const b=(t,cls,fn)=>{const x=document.createElement('button');x.type='button';x.className='cp-btn '+cls;x.textContent=t;x.onclick=fn;return x};
     bt.innerHTML='';
     if(!nat){bt.appendChild(Object.assign(document.createElement('div'),{textContent:'الاشتراك من تطبيق دليل على الآيفون (الإصدار 1.13 أو أحدث).',style:'font-size:13px;color:#6B5E4A'}));return}
@@ -9628,6 +9636,20 @@ window.__openGuide=function(){try{location.href='guide/';return false}catch(e){r
       const r=await P.restore();x.disabled=false;ms.textContent=r&&r.ok?(r.plus?'✅ رجع اشتراكك':'ما لقينا اشتراك فعّال على حساب أبل هذا'):'ما قدرنا نتصل بأبل — جرّب بعد شوي';paintCard()}));}
   window.addEventListener('dalilplus',paintCard);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',plusCard);else plusCard();
+})();
+</script>
+<script>
+// 18 ديسمبر (أبو مالك «ابدأ»، تجربة paywall/plus): قائمة الفياض لغير المشترك = فياض منطقته المجانية (50 كم) بس.
+// القفل بس على آيفون فيه الشراء (DalilApp 1.13+) — الأندرويد والمتصفح والآيفون القديم مفتوحين
+(function(){
+  const buy=()=>(()=>{try{if(localStorage.getItem('dalil_pw_force')==='1')return true}catch(e){}const ua=navigator.userAgent,m=ua.match(/DalilApp\/(\d+)\.(\d+)/);return !!m&&!/Android/i.test(ua)&&(+m[1]>1||+m[2]>=13)})();
+  window.__pwOpen=function(){try{localStorage.setItem('dalil_plus_open',String(Date.now()))}catch(e){}
+    const t=document.querySelector('.tab[data-screen="track"]');if(t)t.click();
+    const ping=()=>{try{const f=document.getElementById('trackMapFrame');if(f&&f.contentWindow)f.contentWindow.postMessage({type:'DALIL_PLUS_OPEN'},location.origin)}catch(e){}};setTimeout(ping,400);setTimeout(ping,1500)};
+  window.__pwCenter=function(pos){let on=false;try{on=localStorage.getItem('dalil_lab_plus')==='1'||localStorage.getItem('dalil_lab_paywall')==='1'}catch(e){}
+    if(!on||!buy())return null;try{if(window.DalilPlus&&window.DalilPlus.isPlus())return null}catch(e){}
+    const rd=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&isFinite(v.lat)&&isFinite(v.lng)?v:null}catch(e){return null}};
+    return rd('dalil_pw_home')||(pos&&isFinite(pos.lat)?pos:null)||rd('dalil_pw_last')||{lat:0,lng:0}};
 })();
 </script>
 <script>
