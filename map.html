@@ -2932,6 +2932,9 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   // تجربة dalil_lab_plus: المشترك (من parent.DalilPlus بعد تحقق السيرفر) ما يشوف أي قفل
   const DP=()=>{try{return parent.DalilPlus||null}catch(e){return null}},isPlus=()=>{const d=DP();try{return !!(d&&d.isPlus())}catch(e){return false}};let ndviPrev;
   const R=50,KM=111.32;let C=null,ring=null,bar=null,sheet=null,wrapped=false,C0=false,LAST=null;const OF={};try{const l=JSON.parse(localStorage.getItem('dalil_pw_last')||'null');if(l&&isFinite(l.lat)&&isFinite(l.lng))LAST=l}catch(e){}
+  // 18 ديسمبر (أبو مالك «نعم»): «اختر منطقتك» — الدائرة المجانية ثابتة وين ما يختار، وتتغيّر مرة كل 30 يوم (dalil_pw_home)
+  const HDAYS=30;let HOME=null;try{const h=JSON.parse(localStorage.getItem('dalil_pw_home')||'null');if(h&&isFinite(h.lat)&&isFinite(h.lng)&&isFinite(h.t))HOME=h}catch(e){}
+  const hLeft=()=>HOME?Math.max(0,Math.ceil((HOME.t+HDAYS*864e5-Date.now())/864e5)):0;
   const inC=p=>{if(!C||!p)return false;const k=Math.cos(C.lat*Math.PI/180);return Math.hypot((p.lat-C.lat)*KM,(p.lng-C.lng)*KM*k)<=R};
   const mkRing=()=>{const k=Math.cos(C.lat*Math.PI/180),r=[];for(let i=0;i<=64;i++){const a=i/64*2*Math.PI;r.push([C.lng+R/(KM*k)*Math.cos(a),C.lat+R/KM*Math.sin(a)])}return r};
   const dark=()=>/dark|red/.test(document.documentElement.getAttribute('data-theme')||'');
@@ -2948,17 +2951,19 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
       if(ndviPrev!==undefined&&gl.getLayer('ndvi')){gl.setLayoutProperty('ndvi','visibility',ndviPrev);ndviPrev=undefined}C=null;ring=null;C0=false}catch(e){}if(bar)bar.hidden=true}
   function wrap(){if(wrapped)return;wrapped=true;const fa=faydAt,na=newAt,fi=fieldAt;
     faydAt=(x,y)=>{const h=fa(x,y);return h&&(isPlus()||inC(h))?h:null};newAt=(x,y)=>{const h=na(x,y);return h&&(isPlus()||inC(h))?h:null};fieldAt=(x,y)=>{const h=fi(x,y);return h&&(isPlus()||inC(h))?h:null}}
-  function wrapSA(){const f=window.__springAt;if(!f||f.__pw)return;const g=async p=>(isPlus()||inC(p))?f(p):(LP.ndvi?'🔒 الربيع هنا لمشتركي دليل بلس — مجاني بدائرة 50 كم حولك':null);g.__pw=1;window.__springAt=g}
+  function wrapSA(){const f=window.__springAt;if(!f||f.__pw)return;const g=async p=>(isPlus()||inC(p))?f(p):(LP.ndvi?'🔒 الربيع هنا لمشتركي دليل بلس — مجاني بدائرة 50 كم بمنطقتك':null);g.__pw=1;window.__springAt=g}
   function ui(){if(!bar){const st=document.createElement('style');st.textContent='#pwBar[hidden]{display:none!important}#pwBar{position:fixed;left:50%;right:auto;bottom:auto;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 128px);z-index:900;width:auto!important;height:auto!important;min-width:0;white-space:nowrap;display:block;line-height:1.3;border:0;background:#2F5D3A;color:#fff;font:800 13.5px system-ui;padding:9px 14px;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,.25);max-width:90vw}#pwSheet{position:fixed;inset:auto 0 0 0;z-index:2147483000;background:#FBF7EE;color:#2A241B;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.25);font:500 15px system-ui;direction:rtl}#pwSheet h3{margin:0 0 4px;font-size:22px}#pwSheet ul{margin:10px 0;padding:0 18px 0 0;line-height:1.9}#pwSheet .pr{display:flex;gap:10px;margin:12px 0}#pwSheet .pr div{flex:1;border:2px solid #D9CCB2;border-radius:14px;padding:10px;text-align:center}#pwSheet .pr div.b{border-color:#2F6B3A;background:#EEF5EC}#pwSheet button{width:100%;min-height:48px;border-radius:14px;border:0;font:800 16px system-ui;margin-top:8px}#pwSheet .go{background:#C9964F;color:#2b1a05}#pwSheet .x{background:#EDE5D6;color:#5C5040}';document.head.appendChild(st);
       bar=document.createElement('button');bar.id='pwBar';bar.type='button';bar.textContent='🔒 الربيع بكل المملكة — دليل بلس (أسبوعين مجاناً)';bar.hidden=true;document.body.appendChild(bar);bar.onclick=e=>{e.stopPropagation();openSheet()}}
-    let show=false;try{const g=gl.getCenter(),c={lat:g.lat,lng:g.lng};show=!!LP.ndvi&&(!!C||C0)&&!inC(c)}catch(e){}bar.hidden=!show||!!sheet}
+    let show=false;try{const g=gl.getCenter(),c={lat:g.lat,lng:g.lng};show=!!LP.ndvi&&(!!C||C0)&&!inC(c)}catch(e){}bar.hidden=!show||!!sheet;
+    const bt=hLeft()?'🔒 الربيع بكل المملكة — دليل بلس (أسبوعين مجاناً)':'📍 خلّ منطقتك المجانية هنا — أو دليل بلس';if(bar.textContent!==bt)bar.textContent=bt}
   function openSheet(){if(sheet)return;const d=DP(),nat=!!(PL&&d&&d.native());let sel='dalil.plus.yearly',busy=false;
     sheet=document.createElement('div');sheet.id='pwSheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','دليل بلس');
-    sheet.innerHTML='<h3>🌱 دليل بلس</h3><div>الربيع والفياض مجاناً بدائرة 50 كم حولك. مع دليل بلس تشوفها بكل المملكة قبل لا تطلع.</div><ul><li>الربيع والفياض بكل المملكة</li><li>مسار البر يشتغل بدون نت</li><li>صورة النقطة من القمر</li></ul>'
+    sheet.innerHTML='<h3>🌱 دليل بلس</h3><div>الربيع والفياض مجاناً بدائرة 50 كم بمنطقة تختارها. مع دليل بلس تشوفها بكل المملكة قبل لا تطلع.</div><ul><li>الربيع والفياض بكل المملكة</li><li>مسار البر يشتغل بدون نت</li><li>صورة النقطة من القمر</li></ul>'
       +'<div class="pr"><div class="b" role="button" tabindex="0" data-id="dalil.plus.yearly"><b class="p1">39.99 ر.س</b><br>بالسنة</div><div role="button" tabindex="0" data-id="dalil.plus.monthly"><b class="p2">12.99 ر.س</b><br>بالشهر</div></div>'
       +'<div class="tr" style="font-size:13px;color:#6B5E4A">أول أسبوعين مجاناً · تقدر تلغي بأي وقت</div><div class="ms" style="font-size:14px;font-weight:700;margin-top:6px;min-height:0"></div>'
       +'<button type="button" class="go"'+(nat?'':' disabled')+'>'+(nat?'ابدأ أسبوعين مجاناً':'متوفر مع تحديث التطبيق الجاي')+'</button>'
       +(nat?'<button type="button" class="rs" style="background:none;min-height:40px;font-size:14px;color:#2F5D3A;text-decoration:underline">استرجاع المشتريات</button>':'')
+      +'<button type="button" class="hm" style="background:#EEF5EC;color:#2F5D3A;font-size:15px"></button>'
       +'<button type="button" class="x">إغلاق</button>'
       +(PL?'<div class="dg" style="font:600 11px/1.5 ui-monospace,monospace;color:#8A7A60;direction:ltr;text-align:left;margin-top:6px"></div>':'')
       +'<div style="font-size:11.5px;color:#7A6D58;line-height:1.6;margin-top:8px">الاشتراك يتجدد تلقائياً بنفس السعر إلا إذا ألغيته قبل نهاية المدة بـ24 ساعة على الأقل، من إعدادات حسابك في App Store. بعد الأسبوعين المجانية يبدأ الخصم إلا إذا ألغيت قبلها. <a href="https://dalilbarr.com/privacy.html" target="_blank" rel="noopener">الخصوصية</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">شروط الاستخدام</a></div>';
@@ -2968,6 +2973,10 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
       const ln=['ua '+ua,'DalilPlus '+(d?'yes':'NO'),'bridge top '+hp(parent)+' / frame '+hp(window),'native '+nat,'loc '+(gps?'gps':(C?'last':(C0?'none-locked':'none')))];dg.textContent=ln.join(' · ');
       if(nat)d.products().then(r=>{if(sheet&&dg)dg.textContent+=' · products '+(r&&r.ok?(r.products||[]).length:('err '+(r&&r.err||'?')))})}
     const close=()=>{if(sheet){sheet.remove();sheet=null}};sheet.querySelector('.x').onclick=close;
+    // 18 ديسمبر: زر «خلّ منطقتي المجانية هنا» = وسط الخريطة؛ ضغطتين (تأكيد) لأنها تثبت 30 يوم
+    const hm=sheet.querySelector('.hm');let hmSure=false;const hmTxt=()=>{const n=hLeft();hm.disabled=!!n;hm.style.opacity=n?'.55':'';hm.textContent=n?'📍 تقدر تغيّر منطقتك المجانية بعد '+n+' يوم':'📍 خلّ منطقتي المجانية هنا (وسط الخريطة)'};hmTxt();
+    hm.onclick=()=>{if(hLeft())return;if(!hmSure){hmSure=true;hm.textContent='متأكد؟ ما تقدر تغيّرها '+HDAYS+' يوم — اضغط مرة ثانية';return}
+      try{const g=gl.getCenter();HOME={lat:+g.lat.toFixed(4),lng:+g.lng.toFixed(4),t:Date.now()};localStorage.setItem('dalil_pw_home',JSON.stringify(HOME))}catch(e){}close()};
     let NA=false;const pick=id=>{sel=id;sheet.querySelectorAll('.pr [data-id]').forEach(e=>e.className=e.dataset.id===id?'b':'');const p=P[id];if(nat&&!NA)go.textContent=p&&p.trial===false?'اشترك الحين':'ابدأ أسبوعين مجاناً'};
     sheet.querySelectorAll('.pr [data-id]').forEach(e=>e.onclick=()=>pick(e.dataset.id));
     // 16 ديسمبر: أبل ما رجّعت منتجات (اتفاقية الدفع/الشبكة) ← الزر يتعطّل بدل زر شراء ما يشتغل
@@ -2990,6 +2999,8 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   setInterval(()=>{try{if(typeof gl==='undefined'||!glReady)return;wrap();wrapSA();if(isPlus()){unapply();return}
     // 16 ديسمبر (أبو مالك «سوهم»): بدون موقع = آخر موقع محفوظ، ولو ما فيه أبد يقفل كل شي (قبل كان ينفتح كامل)
     let src=gps||null;if(PL){if(gps){try{if(!LAST||Math.hypot(gps.lat-LAST.lat,gps.lng-LAST.lng)>.02){LAST={lat:+gps.lat.toFixed(4),lng:+gps.lng.toFixed(4)};localStorage.setItem('dalil_pw_last',JSON.stringify(LAST))}}catch(e){}}else src=LAST}
+    // 18 ديسمبر: لو اختار منطقته، الدائرة عليها مهما تحرك
+    if(HOME)src=HOME;
     if(src&&(!C||Math.hypot(src.lat-C.lat,src.lng-C.lng)>.05)){C={lat:src.lat,lng:src.lng};C0=false;ring=mkRing();for(const k in OF)delete OF[k];apply()}
     else if(PL&&!src&&!C&&!C0){C0=true;for(const k in OF)delete OF[k];apply()}
     else if((ring||C0)&&FL.some(id=>gl.getLayer(id)&&!(id in OF)))apply();
