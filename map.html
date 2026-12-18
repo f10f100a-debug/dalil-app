@@ -2928,6 +2928,24 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     const v=!!targetPoint&&!navigationActive;if(bt.hidden===v){bt.hidden=!v;try{syncNavCardSpace()}catch(e){}}}catch(e){}},700)})();
 </script>
 <script>
+// 18 ديسمبر (أبو مالك: «الفقع نطوره ومدفوع»، تجربة dalil_lab_fqmap): مناطق الفقع على الخريطة مع طبقة الربيع —
+// اللون حسب مطر الوسم (رمادي ما كفى، ذهبي جيد، بني ممتاز)، وتحت الاسم «يطلع: …» أو كمية المطر. لغير المشترك تنقفل برّا منطقته (FL بالقفل)
+(function(){let on=false;try{on=localStorage.getItem('dalil_lab_fqmap')==='1'}catch(e){}if(!on)return;
+  let D=null,busy=false;const AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const dt=s=>{const p=String(s||'').split('-');return p.length===3?(+p[2])+' '+AR[+p[1]-1]:''};
+  async function load(){if(D||busy)return;busy=true;try{const r=await fetch('data/fq.json?d='+new Date().toISOString().slice(0,10));if(r.ok)D=await r.json()}catch(e){}busy=false}
+  function add(){if(!D||!Array.isArray(D.rows)||gl.getSource('fq'))return;
+    const fc={type:'FeatureCollection',features:D.rows.filter(r=>isFinite(r.lat)&&isFinite(r.lng)).map(r=>({type:'Feature',properties:{st:r.unc?0:(r.st||0),t:'🍄 '+r.name+'\n'+(!r.check&&!r.unc&&r.window?'يطلع: '+dt(r.window[0])+' – '+dt(r.window[1]):r.mm+' ملم'+((r.st||0)?'':' · ما كفى'))},geometry:{type:'Point',coordinates:[r.lng,r.lat]}}))};
+    gl.addSource('fq',{type:'geojson',data:fc});
+    gl.addLayer({id:'fq-pts',type:'circle',source:'fq',paint:{'circle-radius':['interpolate',['linear'],['zoom'],4,6,8,14,11,26],'circle-opacity':.45,'circle-stroke-width':2,'circle-stroke-opacity':.9,
+      'circle-color':['match',['get','st'],2,'#8E5A1E',1,'#C9964F','#B9AE9C'],'circle-stroke-color':['match',['get','st'],2,'#5C3A12',1,'#8A6420','#8A8070']}});
+    let tf=null;try{const L=gl.getStyle().layers.find(l=>l.type==='symbol'&&l.layout&&l.layout['text-font']);if(L)tf=L.layout['text-font']}catch(e){}
+    const lay={'text-field':['get','t'],'text-size':12,'text-offset':[0,1.4],'text-anchor':'top','text-allow-overlap':false};if(tf)lay['text-font']=tf;
+    gl.addLayer({id:'fq-lbl',type:'symbol',source:'fq',minzoom:5,layout:lay,paint:{'text-color':'#4A3212','text-halo-color':'#FFF8EC','text-halo-width':1.6}})}
+  setInterval(()=>{try{if(typeof gl==='undefined'||!glReady)return;const v=!!(typeof LP!=='undefined'&&LP.ndvi);if(!v&&!gl.getLayer('fq-pts'))return;
+    if(!D){load();return}add();const vis=v?'visible':'none';['fq-pts','fq-lbl'].forEach(id=>{if(gl.getLayer(id)&&gl.getLayoutProperty(id,'visibility')!==vis)gl.setLayoutProperty(id,'visibility',vis)})}catch(e){}},1000)})();
+</script>
+<script>
 // 15 ديسمبر (تجربة dalil_lab_paywall، أبو مالك: «الربيع يصير منطقه وحده مجانا للي هو فيها»): معاينة وضع غير مشترك — الربيع والفياض بدائرة 50 كم حول موقعك، والباقي مقفل
 (function(){let on=false,PL=false;try{PL=localStorage.getItem('dalil_lab_plus')==='1';on=PL||localStorage.getItem('dalil_lab_paywall')==='1'}catch(e){}if(!on)return;
   // 18 ديسمبر (أبو مالك «ابدأ»): القفل بس على آيفون فيه الشراء (DalilApp 1.13+) — الأندرويد والمتصفح والآيفون القديم مفتوحين (ما عندهم طريق يشتركون)
@@ -2943,7 +2961,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   const inC=p=>{if(!C||!p)return false;const k=Math.cos(C.lat*Math.PI/180);return Math.hypot((p.lat-C.lat)*KM,(p.lng-C.lng)*KM*k)<=R};
   const mkRing=()=>{const k=Math.cos(C.lat*Math.PI/180),r=[];for(let i=0;i<=64;i++){const a=i/64*2*Math.PI;r.push([C.lng+R/(KM*k)*Math.cos(a),C.lat+R/KM*Math.sin(a)])}return r};
   const dark=()=>/dark|red/.test(document.documentElement.getAttribute('data-theme')||'');
-  const FL=['fayd-halo','fayd-pts','fayd-lbl','fayd-new','fayd-new-lbl','fy-lbl-g','fy-lbl-o','fayd-field'];
+  const FL=['fq-pts','fq-lbl','fayd-halo','fayd-pts','fayd-lbl','fayd-new','fayd-new-lbl','fy-lbl-g','fy-lbl-o','fayd-field'];
   // 18 ديسمبر (مراجعة): الفلتر الأصلي ينحفظ مرة وحدة وبدون أي «within» — قبل كان يتراكم (دائرة قديمة ∩ جديدة = ولا فيضة) ويبقى على المشترك
   const hasW=f=>JSON.stringify(f||null).indexOf('"within"')>=0;
   const strip=f=>{if(!f||!hasW(f))return f||null;if(f[0]==='within')return null;if(f[0]==='all'){const r=f.slice(1).map(strip).filter(Boolean);return r.length?(r.length===1?r[0]:['all',...r]):null}return f};
