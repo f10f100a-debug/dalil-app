@@ -7552,7 +7552,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     else if(green.length) h += shelf('g', 'fs-g', SL ? '🌿 الفياض الخضراء' : '🌿 الفياض الخضرا', '', green, gCard);
     else {
       const near = pos ? rows.filter(r=>r.km != null).sort((a, b)=>a.km - b.km).slice(0, 5) : [];
-      h += (window.__pwCenter && window.__pwCenter(pos)) ? `<div class="pl-note" style="margin:10px 0 4px"><b>ما فيه فياض خضرا بمنطقتك المجانية</b> — الفياض الخضرا بكل المملكة مع دليل بلس.</div>` : `<div class="pl-note" style="margin:10px 0 4px"><b>الفياض ما اخضرّت للحين</b>${faydFilter === 'near' ? ' خلال 150 كم منك' : ''} — أول ما تبدأ تخضرّ تطلع هنا. تتحدث كل يوم.</div>`;
+      const pwN = window.__pwCenter ? window.__pwCenter(pos) : null;
+      h += (pwN && !pwN.lat && !pwN.lng) ? `<div class="pl-note" style="margin:10px 0 4px"><b>اختر منطقتك المجانية</b> — فعّل الموقع، أو افتح الخريطة واختر منطقتك (50 كم). الفياض بكل المملكة مع دليل بلس.</div>` : pwN ? `<div class="pl-note" style="margin:10px 0 4px"><b>ما فيه فياض خضرا بمنطقتك المجانية</b> — الفياض الخضرا بكل المملكة مع دليل بلس.</div>` : `<div class="pl-note" style="margin:10px 0 4px"><b>الفياض ما اخضرّت للحين</b>${faydFilter === 'near' ? ' خلال 150 كم منك' : ''} — أول ما تبدأ تخضرّ تطلع هنا. تتحدث كل يوم.</div>`;
       if(near.length) h += shelf('q', 'fs-p', '📍 أقرب الفياض لك', 'اضغط 🔔 وننبهك إذا اخضرّت', near, r=>`<button type="button" class="fs-card" data-fy-i="${r.i}"><span class="fs-dot"></span><span class="fs-t"><b>${fyNm(r)}</b><span>${join([escapeHtml(r.region), kmT(r)])}</span></span>${bell(r)}</button>`);
     }
     const earlyH = shelf('e', 'fs-e', '🌱 بدايات أولى', early2On() ? 'طبقة الربيع شافت فيها عشب خفيف — تحتاج زيارة، وما نرسل عليها تنبيه' : 'عشب صغير يبان بالميدان أكثر من القمر — ما نرسل عليها تنبيه', earlyAll, eCard);
@@ -7711,7 +7712,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     if(pwC) rows = rows.filter(r=>haversine(pwC.lat, pwC.lng, r.lat, r.lng) <= 50000);
     { let lk = document.getElementById('fyLock'); const fl0 = document.getElementById('faydList');
       if(!lk && fl0){ lk = document.createElement('button'); lk.type = 'button'; lk.id = 'fyLock'; lk.className = 'cp-btn cp-btn-gold'; lk.style.cssText = 'width:100%;margin:6px 0 8px'; lk.textContent = '🔒 تعرض فياض منطقتك المجانية بس — كل المملكة مع دليل بلس'; lk.onclick = ()=>{ if(window.__pwOpen) window.__pwOpen(); }; fl0.before(lk); }
-      if(lk) lk.hidden = !pwC; }
+      if(lk) lk.hidden = !pwC;
+      const nb = document.querySelector('#faydChips [data-fy="near"]'); if(nb){ const t = pwC ? '📍 منطقتك' : '📍 الأقرب لي'; if(nb.textContent !== t) nb.textContent = t; } }
     // 16 نوفمبر — قاعدة الترتيب: (1) القمر هو الأساس (2) بلاغ الناس يأكد بس: خلال 1.5 كم ومتوسط+ وبشرط القمر شاف شي (3) القمر ما شاف شي → قسم «بلاغات الناس» لحاله
     // (4) صورة الفيضة أقدم من 10 أيام من آخر صورة → تنزل تحت الأحدث (5) المزارع مستبعدة
     const asofMs = faydData.asof ? Date.parse(faydData.asof + 'T12:00:00Z') : 0;
@@ -7740,8 +7742,9 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
         r.st = 0; r.st0 = 0; r.lite = L === 1; r.coreNo = L === 0; });
     if(FY_GROUPS[faydFilter]) rows = rows.filter(r=>FY_GROUPS[faydFilter].includes(r.region));
     if(pos) rows.forEach(r=>{ r.km = haversine(pos.lat, pos.lng, r.lat, r.lng) / 1000; r.dir = window.__dirTo(pos.lat, pos.lng, r.lat, r.lng); });
-    else if(pwC) rows.forEach(r=>{ r.km = haversine(pwC.lat, pwC.lng, r.lat, r.lng) / 1000; });
-    if(faydFilter === 'near' && pwC) rows.sort((a, b)=>(b.st > 0) - (a.st > 0) || a.stale - b.stale || a.km - b.km);
+    // 18 ديسمبر (مراجعة 2): بدون موقع المسافة من المنطقة للترتيب بس — ما تنكتب «كم منك»
+    else if(pwC) rows.forEach(r=>{ r.kh = haversine(pwC.lat, pwC.lng, r.lat, r.lng) / 1000; });
+    if(faydFilter === 'near' && pwC) rows.sort((a, b)=>(b.st > 0) - (a.st > 0) || a.stale - b.stale || (a.km != null ? a.km : a.kh || 0) - (b.km != null ? b.km : b.kh || 0));
     else if(faydFilter === 'near'){
       if(!pos){ document.getElementById('faydList').innerHTML = '<div class="pl-note">فعّل الموقع عشان نرتب الفياض القريبة منك.</div>'; return; }
       rows = rows.filter(r=>r.km <= 150).sort((a, b)=>(b.st > 0) - (a.st > 0) || a.stale - b.stale || a.km - b.km);   // 13 نوفمبر: الأقرب أول
@@ -7792,7 +7795,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     if(!green.length){
       const near = pos ? rows.filter(r=>r.km != null).sort((a, b)=>a.km - b.km).slice(0, 5) : [];
       list.innerHTML = (near.length ? `<div class="fy-sub" style="margin:4px 0 6px">أقرب الفياض لك — اضغط 🔔 وننبهك إذا اخضرّت</div>` + near.map((r, k)=>`<button type="button" class="fy-row" data-fy-i="${r.i}"><span class="fy-n">${k + 1}</span><span><span class="fy-name">${fyNm(r)}</span><span class="fy-meta" style="display:block">${escapeHtml(r.region)} · ${r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)} كم</span></span><span class="fy-pill fy-p0">ما بدأ</span>${bell(r)}</button>`).join('') : '')
-        + `<div class="pl-empty" style="margin-top:6px"><span class="cp-ic">${ico('leaf')}</span>${pwC ? '<b>ما فيه فياض خضرا بمنطقتك المجانية</b><span>الفياض الخضرا بكل المملكة مع دليل بلس.</span>' : `<b>الفياض ما اخضرّت للحين</b><span>${faydFilter === 'near' ? 'ما فيه فيضة مخضرّة خلال 150 كم منك. ' : ''}أول ما تبدأ تخضرّ تطلع هنا مرتبة. تتحدث كل يوم.</span>`}</div>` + earlyHtml + newHtml + peopleHtml;
+        + `<div class="pl-empty" style="margin-top:6px"><span class="cp-ic">${ico('leaf')}</span>${pwC && !pwC.lat && !pwC.lng ? '<b>اختر منطقتك المجانية</b><span>فعّل الموقع، أو افتح الخريطة واختر منطقتك (50 كم). الفياض بكل المملكة مع دليل بلس.</span>' : pwC ? '<b>ما فيه فياض خضرا بمنطقتك المجانية</b><span>الفياض الخضرا بكل المملكة مع دليل بلس.</span>' : `<b>الفياض ما اخضرّت للحين</b><span>${faydFilter === 'near' ? 'ما فيه فيضة مخضرّة خلال 150 كم منك. ' : ''}أول ما تبدأ تخضرّ تطلع هنا مرتبة. تتحدث كل يوم.</span>`}</div>` + earlyHtml + newHtml + peopleHtml;
       return;
     }
     const shown = green.slice(0, faydMore ? 40 : 7), max = Math.max(...green.map(r=>r.g), 60);
