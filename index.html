@@ -4641,6 +4641,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       alt: state.pos ? state.pos.alt : null,
       createdAt: Date.now()
     };
+    try{ window.__pwHere && window.__pwHere(place, state.pos); }catch(e){}
     state.places.unshift(place); placesTab = 'mine';
     if(!save()){ state.places.shift(); return; }
     document.getElementById('saveOverlay').classList.remove('show');
@@ -5632,7 +5633,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   document.getElementById('placeSheetSave').addEventListener('click', ()=>{
     const place = findPlace(sheetPlaceId);
     if(!place) return;
-    state.places.unshift({id:Date.now().toString(36), name:place.name, icon:'📍', cat:'other', lat:place.lat, lng:place.lng, alt:null, createdAt:Date.now()});
+    { const np = {id:Date.now().toString(36), name:place.name, icon:'📍', cat:'other', lat:place.lat, lng:place.lng, alt:null, createdAt:Date.now()}; try{ window.__pwHere && window.__pwHere(np, state.pos); }catch(e){} state.places.unshift(np); }
     save();
     closePlaceSheet();
     renderPlaces();
@@ -5898,6 +5899,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       lat: state.pasteParsed.lat, lng: state.pasteParsed.lng,
       alt: null, createdAt: Date.now()
     };
+    try{ window.__pwHere && window.__pwHere(place, state.pos); }catch(e){}
     state.places.unshift(place); placesTab = 'mine';
     if(!save()){ state.places.shift(); return; }
     document.getElementById('pasteOverlay').classList.remove('show');
@@ -8921,6 +8923,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     try{
       const j = await (await dalilPost('advise', {lat:pt.lat, lng:pt.lng, day:advDay, name:pt.name, storm})).json();
       if(j.ok && j.text){
+        try{ window.__aqDone && window.__aqDone(); }catch(e){}
         out.innerHTML = escapeHtml(j.text).replace(/\n+/g, '<br>') + '<small>تلخيص آلي لتوقعات Open-Meteo لـ' + escapeHtml(pt.name) + ' — التوقعات قد تتغير، والإنذارات الرسمية من المركز الوطني للأرصاد.</small>';
       }else if(j.error === 'limit') out.textContent = 'وصلت حد الأسئلة اليوم (٨) — جرّب بكرة.';
       else if(j.error === 'off'){ out.textContent = 'المستشار متوقف مؤقتًا.'; try{ localStorage.removeItem(ADV_PROBE_KEY); }catch(e){} }
@@ -8956,7 +8959,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       out.hidden = false;
       if(navigator.onLine === false){ out.textContent = 'تحتاج إنترنت عشان نقرأ توقعات الويكند.'; return; }
       // 18 ديسمبر (مراجعة): الويكند الجاي بس (خميس–سبت متتالية) — ما نخلط يوم الخميس الجاي مع جمعة وسبت هالأسبوع
-      const WK = ['Thu', 'Fri', 'Sat'], days = []; for(let i = 0; i < 7; i++){ if(WK.includes(wd(i))) days.push(i); else if(days.length) break; }
+      const WK = ['Thu', 'Fri', 'Sat'], days = []; let hr = 0; try{ hr = +new Intl.DateTimeFormat('en-US', {hour:'numeric', hour12:false, timeZone:'Asia/Riyadh'}).format(new Date()); }catch(e){}
+      for(let i = (wd(0) === 'Sat' && hr >= 12) ? 1 : 0; i < 7; i++){ if(WK.includes(wd(i))) days.push(i); else if(days.length) break; }
       const pos = state.pos;
       let C = windPlaces().filter(p=>p.key !== 'here' && validLatLng(p.lat, p.lng)).map(p=>({name:p.name, lat:p.lat, lng:p.lng, kind:'p'}));
       if(pos) C = C.map(p=>({...p, km:haversine(pos.lat, pos.lng, p.lat, p.lng) / 1000})).filter(p=>p.km <= 400).sort((a, b)=>a.km - b.km);
@@ -9082,7 +9086,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     out.hidden = false; advBusy = true; btn.disabled = true; out.textContent = '🧭 المستشار يقرأ التوقعات…';
     try{
       const j = await (await dalilPost('advise', {lat:pt.lat, lng:pt.lng, day:wxoDay, name:pt.name, storm:''})).json();
-      if(j.ok && j.text) out.innerHTML = escapeHtml(j.text).replace(/\n+/g, '<br>') + '<small>تلخيص آلي لتوقعات Open-Meteo لـ' + escapeHtml(pt.name) + ' — التوقعات قد تتغير، والإنذارات الرسمية من المركز الوطني للأرصاد.</small>';
+      if(j.ok && j.text){ try{ window.__aqDone && window.__aqDone(); }catch(e){} } if(j.ok && j.text) out.innerHTML = escapeHtml(j.text).replace(/\n+/g, '<br>') + '<small>تلخيص آلي لتوقعات Open-Meteo لـ' + escapeHtml(pt.name) + ' — التوقعات قد تتغير، والإنذارات الرسمية من المركز الوطني للأرصاد.</small>';
       else if(j.error === 'limit') out.textContent = 'وصلت حد الأسئلة اليوم (٨) — جرّب بكرة.';
       else if(j.error === 'off') out.textContent = 'المستشار متوقف مؤقتًا.';
       else out.textContent = 'تعذّر الحين — حاول بعد شوي.';
@@ -9724,13 +9728,17 @@ window.__openGuide=function(){try{location.href='guide/';return false}catch(e){r
     d.innerHTML='<div style="width:100%;background:#FBF7EE;color:#2A241B;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));font:500 15px system-ui"><h3 style="margin:0 0 6px;font-size:21px">⭐ دليل بلس</h3><div>'+(what||'هذي الميزة')+' لمشتركي دليل بلس.</div><ul style="margin:10px 0;padding:0 18px 0 0;line-height:1.9"><li>الربيع والفياض بكل المملكة</li><li>مستشار الطلعة و«وين أحسن طلعة هالويكند»</li><li>مؤشر الفقع بكل المملكة</li><li>مسار البر بكل المملكة، وحفظ الدروب بدون نت</li><li>صورة النقطة من القمر</li></ul><button type="button" class="go" style="width:100%;min-height:48px;border-radius:14px;border:0;font:800 16px system-ui;background:#C9964F;color:#2b1a05">اشترك في دليل بلس</button><button type="button" class="x" style="width:100%;min-height:48px;border-radius:14px;border:0;font:800 16px system-ui;background:#EDE5D6;color:#5C5040;margin-top:8px">إغلاق</button></div>';
     document.body.appendChild(d);const c=()=>d.remove();d.querySelector('.x').onclick=c;d.addEventListener('click',e=>{if(e.target===d)c()});d.querySelector('.go').onclick=()=>{c();window.__pwOpen()}}catch(e){window.__pwOpen()}};
   // 18 ديسمبر (أبو مالك «نعم»): غير المشترك له 3 أسئلة مجانية بالأسبوع للمستشار (عشان اللي متعوّد عليه ما ينصدم) — «الويكند» لدليل بلس
-  const AQ=3,aqK=()=>{const d=new Date(),j=new Date(d.getFullYear(),0,1);return d.getFullYear()+'-'+Math.floor((d-j)/6048e5)};
+  const AQ=3,aqK=()=>{const d=Math.floor((Date.now()+108e5)/864e5);return 'w'+Math.floor((d-3)/7)};
   const aqLeft=()=>{try{const o=JSON.parse(localStorage.getItem('dalil_adv_free')||'null');return o&&o.w===aqK()?Math.max(0,AQ-o.n):AQ}catch(e){return AQ}};
   const aqUse=()=>{try{const n=AQ-aqLeft()+1;localStorage.setItem('dalil_adv_free',JSON.stringify({w:aqK(),n}))}catch(e){}};
   document.addEventListener('click',function(e){const b=e.target.closest&&e.target.closest('#advAsk,#wxoAsk,#advWk');if(!b||!pwLk())return;
-    if(b.id!=='advWk'&&aqLeft()>0){aqUse();return}
+    if(b.id!=='advWk'&&aqLeft()>0){window.__aqPend=1;return}
     e.preventDefault();e.stopImmediatePropagation();window.__pwMini(b.id==='advWk'?'«وين أحسن طلعة هالويكند»':'خلصت أسئلتك المجانية هالأسبوع ('+AQ+'). مستشار الطلعة بدون حد')},true);
   setInterval(function(){try{const L=pwLk();document.querySelectorAll('#advAsk,#wxoAsk,#advWk').forEach(function(b){if(!b.dataset.t0)b.dataset.t0=b.textContent;const q=b.id!=='advWk'?aqLeft():0,t=!L?b.dataset.t0:q>0?b.dataset.t0+' (باقي '+q+' مجاناً هالأسبوع)':'🔒 '+b.dataset.t0.replace(/^[^\u0600-\u06FF]+/,'')+' — دليل بلس';if(b.textContent!==t)b.textContent=t})}catch(e){}},1200);
+  // 18 ديسمبر (مراجعة): مكان حفظته وإنت واقف فيه (موقعك ≤1 كم) ينعلّم here — مساره مجاني لغير المشترك (الرجعة للمخيم). المكتوب/المستورد ما ينعلّم
+  window.__pwHere=function(p,pos){try{const on=localStorage.getItem('dalil_lab_plus')==='1'||localStorage.getItem('dalil_lab_paywall')==='1';if(!on||!p||!pos||!isFinite(pos.lat))return;
+    const R=6371e3,r=Math.PI/180,dl=(p.lat-pos.lat)*r,dn=(p.lng-pos.lng)*r,a=Math.sin(dl/2)**2+Math.cos(pos.lat*r)*Math.cos(p.lat*r)*Math.sin(dn/2)**2;if(2*R*Math.asin(Math.sqrt(a))<=1000)p.here=Date.now()}catch(e){}};
+  window.__aqDone=function(){if(window.__aqPend&&pwLk()){window.__aqPend=0;aqUse()}};
   window.__pwCenter=function(pos){let on=false;try{on=localStorage.getItem('dalil_lab_plus')==='1'||localStorage.getItem('dalil_lab_paywall')==='1'}catch(e){}
     if(!on||!buy())return null;try{if(window.DalilPlus&&window.DalilPlus.isPlus())return null}catch(e){}
     const rd=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&isFinite(v.lat)&&isFinite(v.lng)?v:null}catch(e){return null}};

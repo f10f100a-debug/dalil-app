@@ -3037,7 +3037,9 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   // 18 ديسمبر (أبو مالك «نعم»: «جميع البر فيه انترنت»): مسار البر لغير المشترك داخل منطقته المجانية بس — برّاها «🔒 … — دليل بلس». البوصلة والسهم والمسافة تبقى مجانية بكل مكان (سلامة)
   window.__pwFreeC=()=>{try{return C?{lat:C.lat,lng:C.lng}:null}catch(e){return null}};
   // 18 ديسمبر (أبو مالك «نعم»): المسار لسيارتك وأماكنك المحفوظة مجاني دايماً (سلامة — ترجع لمخيمك وإنت برّا منطقتك)
-  const pwSaved=p=>{try{if(!Array.isArray(savedMarks)||!savedMarks.length)loadSavedMarks();return (savedMarks||[]).some(m=>distanceMeters({lat:m.lat,lng:m.lng},{lat:p.lat,lng:p.lng})<=500)}catch(e){return false}};
+  const pwSaved=p=>{try{const L=[];try{const c=JSON.parse(localStorage.getItem('dalil_car'));if(c&&isFinite(c.lat))L.push(c)}catch(e){}
+    try{(JSON.parse(localStorage.getItem('dalil_places'))||[]).forEach(x=>{if(x&&x.here&&isFinite(x.lat))L.push(x)})}catch(e){}
+    return L.some(m=>distanceMeters({lat:+m.lat,lng:+m.lng},{lat:p.lat,lng:p.lng})<=500)}catch(e){return false}};
   window.__pwRouteLocked=p=>{try{return !isPlus()&&!!p&&!(C&&inC({lat:p.lat,lng:p.lng}))&&!pwSaved(p)}catch(e){return false}};
   setInterval(()=>{try{const b=document.getElementById('brNav');if(!b||typeof barRoute==='undefined'||barRoute||brBusy)return;const L=window.__pwRouteLocked(targetPoint),t0='🛣️ مسار البر (الطرق والدروب)',tl='🔒 مسار البر برّا منطقتك المجانية — دليل بلس';
     if(L&&b.textContent!==tl)b.textContent=tl;else if(!L&&b.textContent===tl)b.textContent=t0}catch(e){}},800);
