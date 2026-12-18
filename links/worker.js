@@ -108,6 +108,12 @@ export default {
     if (/^\/(ios|iphone|apple)\/?$/i.test(p)) return Response.redirect(STORE, 302);
     if (/^\/(android|play|google)\/?$/i.test(p)) return Response.redirect(PLAY, 302);
     if (p === "/" || p === "") return Response.redirect(/Android/i.test(req.headers.get("user-agent") || "") ? PLAY : STORE, 302);
+    // 18 ديسمبر (أبو مالك: رابط «الخصوصية» بشاشة دليل بلس يطلع «الرابط غير صحيح»): نعرض صفحة الخصوصية من dalilbarr.com نفسه — أبل تفتح هذا الرابط بالمراجعة
+    if (/^\/privacy(\.html)?\/?$/i.test(p)) {
+      const r = await fetch(APP + "privacy.html", { cf: { cacheTtl: 3600, cacheEverything: true } }).catch(() => null);
+      if (r && r.ok) return new Response(await r.text(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "max-age=3600" } });
+      return new Response(null, { status: 302, headers: { location: APP + "privacy.html" } });
+    }
     // دليل المستخدم (PDF على Google Drive) — نغيّر الرابط هنا فقط إذا تحدّث الدليل
     if (/^\/(guide|dalil|manual|دليل)\/?$/i.test(decodeURIComponent(p))) return Response.redirect(GUIDE, 302);
     return new Response("الرابط غير صحيح", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
