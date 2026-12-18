@@ -8889,7 +8889,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   }
   function advDayLabel(i){
     if(i === 0) return 'اليوم'; if(i === 1) return 'بكرة';
-    try{ return new Intl.DateTimeFormat('ar-SA-u-nu-latn', {weekday:'long', timeZone:'Asia/Riyadh'}).format(new Date(Date.now() + i * 864e5)); }catch(e){ return 'بعد ' + i + ' أيام'; }
+    try{ return new Intl.DateTimeFormat('ar-SA-u-nu-latn', {weekday:'long', timeZone:'Asia/Riyadh'}).format(new Date(Date.now() + i * 864e5)) + (i >= 7 ? ' الجاي' : ''); }catch(e){ return 'بعد ' + i + ' أيام'; }
   }
   function advFill(){
     const sel = document.getElementById('advLoc'), cur = sel.value || 'here';
@@ -8960,7 +8960,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(navigator.onLine === false){ out.textContent = 'تحتاج إنترنت عشان نقرأ توقعات الويكند.'; return; }
       // 18 ديسمبر (مراجعة): الويكند الجاي بس (خميس–سبت متتالية) — ما نخلط يوم الخميس الجاي مع جمعة وسبت هالأسبوع
       const WK = ['Thu', 'Fri', 'Sat'], days = []; let hr = 0; try{ hr = +new Intl.DateTimeFormat('en-US', {hour:'numeric', hour12:false, timeZone:'Asia/Riyadh'}).format(new Date()); }catch(e){}
-      for(let i = (wd(0) === 'Sat' && hr >= 12) ? 1 : 0; i < 7; i++){ if(WK.includes(wd(i))) days.push(i); else if(days.length) break; }
+      for(let i = (wd(0) === 'Sat' && hr >= 12) ? 1 : 0; i < 8; i++){ if(WK.includes(wd(i))) days.push(i); else if(days.length) break; }
       const pos = state.pos;
       let C = windPlaces().filter(p=>p.key !== 'here' && validLatLng(p.lat, p.lng)).map(p=>({name:p.name, lat:p.lat, lng:p.lng, kind:'p'}));
       if(pos) C = C.map(p=>({...p, km:haversine(pos.lat, pos.lng, p.lat, p.lng) / 1000})).filter(p=>p.km <= 400).sort((a, b)=>a.km - b.km);
@@ -8975,7 +8975,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
         }
         if(!C.length){ out.textContent = pos ? 'احفظ أماكنك (المخيم، المقناص…) أو انتظر الفياض تخضر قريب منك — وبعدها نرتّبها لك.' : 'فعّل الموقع أو احفظ أماكنك عشان نرتّبها لك.'; btn.disabled = false; return; }
         const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + C.map(c=>c.lat.toFixed(3)).join(',') + '&longitude=' + C.map(c=>c.lng.toFixed(3)).join(',')
-          + '&timezone=Asia%2FRiyadh&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max';
+          + '&timezone=Asia%2FRiyadh&forecast_days=8&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max';
         let j = await (await fetch(u)).json(); if(!Array.isArray(j)) j = [j];
         const R = C.map((c, n)=>{ const d = j[n] && j[n].daily; if(!d) return null; let best = null;
           days.forEach(k=>{ const r = score(d, k); if(!best || r.sc > best.sc) best = {...r, k}; }); return best ? {...c, ...best} : null; }).filter(Boolean)

@@ -3031,7 +3031,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
         else ms.textContent='ما اكتمل الدفع — جرّب مرة ثانية'};
       const rs=sheet.querySelector('.rs');rs.onclick=async()=>{if(busy)return;busy=true;ms.textContent='⏳ نسترجع اشتراكك من أبل…';const r=await d.restore();busy=false;if(!sheet)return;
         ms.textContent=r.ok?(r.plus?'✅ رجع اشتراكك — الربيع مفتوح بكل المملكة':'ما لقينا اشتراك فعّال على حساب أبل هذا'):'ما قدرنا نتصل بأبل — جرّب بعد شوي';if(r.plus)setTimeout(close,1800)}}}
-  window.addEventListener('dalilplus',()=>{try{if(isPlus()){unapply();if(sheet){}}}catch(e){}});
+  window.addEventListener('dalilplus',()=>{try{if(isPlus()){unapply();if(sheet){}}}catch(e){}try{barRouteShow()}catch(e){}});
   // 18 ديسمبر: صورة النقطة وحفظ الدروب يسألون هنا — مقفلة لغير المشترك وتفتح شاشة دليل بلس
   window.__pwLocked=()=>!isPlus();window.__pwSheet=()=>openSheet();
   // 18 ديسمبر (أبو مالك «نعم»: «جميع البر فيه انترنت»): مسار البر لغير المشترك داخل منطقته المجانية بس — برّاها «🔒 … — دليل بلس». البوصلة والسهم والمسافة تبقى مجانية بكل مكان (سلامة)
