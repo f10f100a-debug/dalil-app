@@ -2956,7 +2956,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   setInterval(tick,1000);
   let note=null;
   function fqNote(){try{if(note)note.remove();note=document.createElement('div');note.setAttribute('role','status');
-    note.style.cssText='position:fixed;z-index:80;left:12px;right:74px;top:calc(env(safe-area-inset-top) + 140px);background:#4A3212;color:#FFF8EC;border-radius:16px;padding:12px 14px 12px 40px;font-size:14.5px;line-height:1.6;box-shadow:0 6px 22px rgba(0,0,0,.25);transition:opacity .4s';
+    note.style.cssText='position:fixed;z-index:80;left:12px;right:74px;bottom:calc(env(safe-area-inset-bottom) + 130px);background:#4A3212;color:#FFF8EC;border-radius:16px;padding:12px 14px 12px 40px;font-size:14.5px;line-height:1.6;box-shadow:0 6px 22px rgba(0,0,0,.25);transition:opacity .4s';
     note.innerHTML='<b>🍄 مؤشر الفقع محسوب على مطر المنطقة أو المحافظة كلها</b><br>الدائرة على اسم المنطقة، والفقع نفسه ما يكون بنفس المكان — دوّره بالخباري والفياض والروض حولها.<button type="button" aria-label="إغلاق" style="position:absolute;left:8px;top:8px;width:28px;height:28px;border-radius:50%;border:0;background:#ffffff26;color:#FFF8EC;font-size:15px">✕</button>';
     const n=note,bye=()=>{n.style.opacity='0';n.style.pointerEvents='none';setTimeout(()=>n.remove(),450)};n.querySelector('button').onclick=e=>{e.stopPropagation();bye()};document.body.appendChild(n);setTimeout(bye,9000)}catch(e){}}
   let fb=null;
@@ -2965,6 +2965,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
         if(FQON){fqNote();try{if(gl.getZoom()>8)gl.easeTo({zoom:7.3,duration:700})}catch(_){}}else if(note){note.remove();note=null}tick()}}
     fb.classList.toggle('on',FQON);
     // يبقى آخر زر (تحت «الأسبوع» اللي ينضاف من سكربت ثاني)
+    // التنبيه تحت (فوق زر الطبقات) عشان ما يتغطّى برسالة «دروب منطقتك محفوظة» اللي فوق (أبو مالك 18 ديسمبر)
     if(q.lastElementChild!==fb)q.appendChild(fb)}catch(e){}};
   mkBtn();setInterval(mkBtn,1500)})();
 </script>
