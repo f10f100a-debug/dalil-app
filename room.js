@@ -766,8 +766,8 @@
     if(!silent) B.toast('أُلغيت الاستغاثة');
     render();
   }
-  // 19 ديسمبر (تجربة dalil_lab_soshide): «إخفاء» يسكّر بطاقة الاستغاثة فعلاً — التكرار كل 20 ث ما يرجّعها، وترجع تذكير بعد 5 دقايق لو باقية
-  function sosLab(){ try{ return localStorage.getItem('dalil_lab_soshide') === '1'; }catch(e){ return false; } }
+  // 19 ديسمبر (عُمّمت، كانت dalil_lab_soshide): «إخفاء» يسكّر بطاقة الاستغاثة فعلاً — التكرار كل 20 ث ما يرجّعها، وترجع تذكير بعد 5 دقايق لو باقية
+  function sosLab(){ return true; }
   function sosHidden(id){ if(!sosLab() || !R.sosHide) return false; const t = R.sosHide.get(id); if(t == null) return false; if(Date.now() - t >= 5 * 60e3){ R.sosHide.delete(id); return false; } return true; }
   function onSos(id, p){
     const wasHidden = sosLab() && R.sosHide && R.sosHide.has(id);
