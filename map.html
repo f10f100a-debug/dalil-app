@@ -428,7 +428,7 @@ gpsBtn.onclick=()=>{
 northBtn.onclick=()=>{manualRot=false;setHeadingPref('north');setRot(0);if(view==='heading')setView('follow');else updateOrigin();if(view==='follow')centerOnGps();render()};
 
 // ---------- rendering ----------
-function selectMapPoint(sx,sy){let hit=null,best=26;for(const c of clusters){if(Math.hypot(c.sx-sx,c.sy-sy)<30){openCluster(c);return}}for(const m of savedMarks.concat(roomMarks)){if(m.sx==null)continue;let d=Math.hypot(m.sx-sx,m.sy-sy);if(d<best){best=d;hit=m}}const srh=hit?null:reportAt(sx,sy);if(srh){targetPoint={lat:srh.lat,lng:srh.lng,sr:srh};navName.textContent='💬 بلاغ من الناس: '+(SR_LV[srh.level]||'');updateNavigation();render();status.textContent='💬 بلاغ من الناس · '+agoTxt(srh.at);probeRadar(targetPoint);return}const ffh=hit?null:fieldAt(sx,sy);if(ffh){targetPoint={lat:ffh.lat,lng:ffh.lng};navName.textContent='✓ ربيع مؤكد من الميدان';updateNavigation();render();status.textContent='🌱 '+ffh.name+(ffh.d?' · '+fyDate(ffh.d):'');probeRadar(targetPoint);return}const fn=hit?null:newAt(sx,sy),fy0=hit?null:faydAt(sx,sy);if(fn&&!fy0){targetPoint={lat:fn.lat,lng:fn.lng};const FI=fnInfo(fn);navName.textContent=FI?FI.title:fn.name;updateNavigation();render();status.textContent=FI?fnStatus(fn,FI):'🛰️ '+fn.name+' — '+fn.ha+' هكتار · تحتاج تأكيد من الميدان';probeRadar(targetPoint);return}const fy=fy0;if(fy){targetPoint={lat:fy.lat,lng:fy.lng};navName.textContent='🛰️ '+fy.name;updateNavigation();render();status.textContent='🛰️ '+fy.name+(fy.region?' ('+fy.region+')':'')+' — خضرة '+fy.g+(fy.chk?' · تحتاج تأكيد من الميدان':' · مؤكدة')+(fy.d?' · صورة '+fy.d.slice(5).replace('-','/'):'');probeRadar(targetPoint);return}targetPoint=hit?{lat:hit.lat,lng:hit.lng}:stageToLatLng(sx,sy);navName.textContent=hit?hit.name:'نقطة محددة على الخريطة';updateNavigation();render();status.textContent='تم تحديد النقطة — اختر «على الخريطة» أو «بالبوصلة»';probeRadar(targetPoint)}
+function selectMapPoint(sx,sy){let hit=null,best=26;for(const c of clusters){if(Math.hypot(c.sx-sx,c.sy-sy)<30){openCluster(c);return}}for(const m of savedMarks.concat(roomMarks)){if(m.sx==null)continue;let d=Math.hypot(m.sx-sx,m.sy-sy);if(d<best){best=d;hit=m}}const srh=hit?null:reportAt(sx,sy);if(srh){targetPoint={lat:srh.lat,lng:srh.lng,sr:srh};navName.textContent='💬 بلاغ من الناس: '+(SR_LV[srh.level]||'');updateNavigation();render();status.textContent='💬 بلاغ من الناس · '+agoTxt(srh.at);probeRadar(targetPoint);return}const ffh=hit?null:fieldAt(sx,sy);if(ffh){targetPoint={lat:ffh.lat,lng:ffh.lng};navName.textContent='✓ ربيع مؤكد من الميدان';updateNavigation();render();status.textContent='🌱 '+ffh.name+(ffh.d?' · '+fyDate(ffh.d):'');probeRadar(targetPoint);return}const fn=hit?null:newAt(sx,sy),fy0=hit?null:faydAt(sx,sy);if(fn&&!fy0){targetPoint={lat:fn.lat,lng:fn.lng};const FI=fnInfo(fn);navName.textContent=FI?FI.title:fn.name;updateNavigation();render();status.textContent=FI?fnStatus(fn,FI):'🛰️ '+fn.name+' — '+fn.ha+' هكتار · تحتاج تأكيد من الميدان';probeRadar(targetPoint);return}const fy=fy0;if(fy){targetPoint={lat:fy.lat,lng:fy.lng};navName.textContent='🛰️ '+fy.name;updateNavigation();render();status.textContent='🛰️ '+fy.name+(fy.region?' ('+fy.region+')':'')+' — خضرة '+fy.g+(fy.chk?' · تحتاج تأكيد من الميدان':' · مؤكدة')+(fy.d?' · صورة '+fy.d.slice(5).replace('-','/'):'');probeRadar(targetPoint);return}targetPoint=hit?(hit.room&&window.__rtOn?{lat:hit.lat,lng:hit.lng,rm:1}:{lat:hit.lat,lng:hit.lng}):stageToLatLng(sx,sy);navName.textContent=hit?hit.name:'نقطة محددة على الخريطة';updateNavigation();render();status.textContent='تم تحديد النقطة — اختر «على الخريطة» أو «بالبوصلة»';probeRadar(targetPoint)}
 function scheduleRender(){if(renderFrame)return;renderFrame=requestAnimationFrame(()=>{renderFrame=0;render()})}
 function viewHalfSize(){if(isRotated()||view==='heading'){const r=Math.hypot(innerWidth,innerHeight)/2+Math.hypot(originX-innerWidth/2,originY-innerHeight/2);return[r,r]}return[innerWidth/2,innerHeight/2]}
 var renderSkipped=false;   // var: render() ممكن ينادى قبل هالسطر وقت التشغيل
@@ -1025,6 +1025,37 @@ if(BR_ON)(function(){let on=false;try{on=localStorage.getItem('dalil_lab_brkeep'
 //   رحلاتك المسجّلة (dalil_tracks) ← نشيل قفزات الـGPS ← نخفّف لنقطة كل ~20 م ← نترك بس الأجزاء اللي بعيدة عن الدروب المسجّلة (>35 م)
 //   ← كل جزء ياخذ سرعتك الفعلية (الوسيط، 10–70 كم/س) ← مسار البر يحسبها مع الدروب (k=100+السرعة). كله بجوالك، ولا شي يطلع.
 //   أي خطأ هنا ← نرجع للدروب العادية بدون «دروبي» (ما يأثر على المسار ولا على شي ثاني)
+// 19 ديسمبر (تجربة dalil_lab_roomtrail، أبو مالك «نعم»): غرفة الرحلة — مسار كل واحد من الربع على الخريطة + مسار البر لأي واحد مجاني (سلامة)
+;(function(){let on=false;try{on=localStorage.getItem('dalil_lab_roomtrail')==='1'}catch(e){}if(!on)return;
+  window.__rtOn=1;
+  const KEY='dalil_rt_v1',MAXAGE=6*3600e3,GAP=4*60e3,MINM=25,CAP=1500;
+  let T={};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o&&o.t&&Date.now()-o.t<MAXAGE&&o.T)T=o.T}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),T}))}catch(e){}};
+  const okC=c=>/^#[0-9A-Fa-f]{6}$/.test(c)?c:'#7A4E14';
+  const dm=(a,b)=>{try{return distanceMeters({lat:a[0],lng:a[1]},{lat:b[0],lng:b[1]})}catch(e){return 0}};
+  function fc(){const solid=[],gap=[],now=Date.now();
+    for(const k in T){const m=T[k],P=m.p.filter(q=>now-q[2]<MAXAGE);m.p=P;let seg=[];
+      for(let i=0;i<P.length;i++){const q=P[i];if(i&&q[2]-P[i-1][2]>GAP){if(seg.length>1)solid.push({c:m.c,g:seg});gap.push({c:m.c,g:[[P[i-1][1],P[i-1][0]],[q[1],q[0]]]});seg=[]}seg.push([q[1],q[0]])}
+      if(seg.length>1)solid.push({c:m.c,g:seg})}
+    const f=(L,d)=>L.map(x=>({type:'Feature',properties:{c:x.c,d:d},geometry:{type:'LineString',coordinates:x.g}}));
+    return{type:'FeatureCollection',features:f(solid,0).concat(f(gap,1))}}
+  function draw(){try{if(typeof gl==='undefined'||!glReady)return;const d=fc();
+      if(!gl.getSource('rtrail')){gl.addSource('rtrail',{type:'geojson',data:d});
+        gl.addLayer({id:'rtrail',type:'line',source:'rtrail',filter:['==',['get','d'],0],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':['interpolate',['linear'],['zoom'],8,2,14,4],'line-opacity':.85}});
+        gl.addLayer({id:'rtrail-gap',type:'line',source:'rtrail',filter:['==',['get','d'],1],layout:{'line-cap':'round'},paint:{'line-color':['get','c'],'line-width':2,'line-dasharray':[1.5,2],'line-opacity':.6}})}
+      else gl.getSource('rtrail').setData(d)}catch(e){}}
+  function wrap(){const f=window.__pwRouteLocked;if(f&&!f.__rt){const g=p=>(p&&p.rm)?false:f(p);g.__rt=1;window.__pwRouteLocked=g}}
+  wrap();setTimeout(wrap,3000);
+  window.addEventListener('message',e=>{try{if(e.origin!==location.origin||!e.data||e.data.type!=='DALIL_ROOM_UPDATE')return;wrap();
+    const ms=(Array.isArray(e.data.marks)?e.data.marks:[]).filter(m=>m&&!m.car&&Number.isFinite(+m.lat)&&Number.isFinite(+m.lng));
+    if(!ms.length&&!e.data.rally){if(Object.keys(T).length){T={};try{localStorage.removeItem(KEY)}catch(_){}draw()}return}
+    const now=Date.now();let ch=false;
+    for(const m of ms){if(m.stale)continue;const k=String(m.name||'')+'|'+okC(String(m.color)),q=[+(+m.lat).toFixed(6),+(+m.lng).toFixed(6),now];
+      const r=T[k]||(T[k]={c:okC(String(m.color)),p:[]}),last=r.p[r.p.length-1];
+      if(!last||dm(last,q)>=MINM){r.p.push(q);if(r.p.length>CAP)r.p.splice(0,r.p.length-CAP);ch=true}}
+    if(ch){save();draw()}}catch(err){}});
+  const t0=setInterval(()=>{if(typeof glReady!=='undefined'&&glReady){clearInterval(t0);draw()}},1000);
+})();
 (function(){let on=false;try{on=BR_ON&&localStorage.getItem('dalil_lab_mytracks')==='1'}catch(e){}if(!on)return;
   const KEY='dalil_mt_v1',OFF='dalil_mt_off',SHOW='dalil_mt_show',ONR=35,MINRUN=300,GAP=300,STEP=20;
   const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
