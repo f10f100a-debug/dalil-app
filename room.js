@@ -147,7 +147,7 @@
         render(); syncMap();
         break;
       case 'sos': onSos(id, p); break;
-      case 'sos_off': R.sos.delete(id); renderSos(); break;
+      case 'sos_off': R.sos.delete(id); if(R.sosHide) R.sosHide.delete(id); renderSos(); break;
       case 'pause': setPaused(id, p.until); break;
       case 'join': case 'leave': case 'rekey': refreshState(); break;
     }
@@ -313,7 +313,7 @@
   function endRoom(msg){
     if(R.mySos) stopMySos(true);
     RT.stop(); stopLoops();
-    R.sess = null; R.room = null; R.members.clear(); R.pos.clear(); R.voice = []; R.heardBy = new Map(); R.sos.clear(); R.rally = null;
+    R.sess = null; R.room = null; R.members.clear(); R.pos.clear(); R.voice = []; R.heardBy = new Map(); R.sos.clear(); if(R.sosHide) R.sosHide.clear(); R.rally = null;
     R.pause = null; R.paused = new Map(); clearTimeout(pauseTimer);
     if(R.navObj) R.navObj = null;
     saveSess(); syncMap(); updateBtn(); renderSos(); bgSync();
@@ -766,10 +766,15 @@
     if(!silent) B.toast('أُلغيت الاستغاثة');
     render();
   }
+  // 19 ديسمبر (تجربة dalil_lab_soshide): «إخفاء» يسكّر بطاقة الاستغاثة فعلاً — التكرار كل 20 ث ما يرجّعها، وترجع تذكير بعد 5 دقايق لو باقية
+  function sosLab(){ try{ return localStorage.getItem('dalil_lab_soshide') === '1'; }catch(e){ return false; } }
+  function sosHidden(id){ if(!sosLab() || !R.sosHide) return false; const t = R.sosHide.get(id); if(t == null) return false; if(Date.now() - t >= 5 * 60e3){ R.sosHide.delete(id); return false; } return true; }
   function onSos(id, p){
-    const first = !R.sos.has(id);
+    const wasHidden = sosLab() && R.sosHide && R.sosHide.has(id);
+    const first = !R.sos.has(id) || (wasHidden && !sosHidden(id));
     R.sos.set(id, {lat:+p.lat, lng:+p.lng, t:Date.now()});
     setPos(id, p);
+    if(sosHidden(id)){ syncMap(); return; }
     if(first){
       vibe([400, 150, 400, 150, 400]);
       beep();
@@ -1373,7 +1378,7 @@
   function renderSos(){
     build();
     const el = $('rmSosAlert');
-    const [id, s] = [...R.sos.entries()].pop() || [];
+    const [id, s] = [...R.sos.entries()].filter(([k])=>!sosHidden(k)).pop() || [];
     if(!id || !R.sess){ el.classList.remove('show'); el.innerHTML = ''; syncMap(); return; }
     const a = B.getPos(), d = a ? B.haversine(a.lat, a.lng, s.lat, s.lng) : null;
     el.innerHTML = `<div class="rm-sos-card"><b>🆘 ${esc(memberName(id))} يطلب المساعدة</b>
@@ -1383,6 +1388,7 @@
     el.onclick = e=>{
       const b = e.target.closest('[data-sos]'); if(!b) return;
       if(b.dataset.sos === 'go') navTo(id);
+      if(sosLab()){ (R.sosHide || (R.sosHide = new Map())).set(id, Date.now()); renderSos(); return; }
       R.sos.delete(id); renderSos();
     };
     syncMap();
