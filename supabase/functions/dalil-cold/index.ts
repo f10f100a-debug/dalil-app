@@ -49,6 +49,8 @@ Deno.serve(async (req) => {
   const { data: keyRow } = await sb.from("private_config").select("value").eq("key", "cron_key").maybeSingle();
   if (!keyRow?.value || req.headers.get("x-cron-key") !== keyRow.value) return json({ error: "forbidden" }, 403);
   const dry = new URL(req.url).searchParams.get("a") === "dry";
+  // ?a=test: إشعار تجربة لأجهزة التجربة بس، بدون شرط البرودة وبدون سجل
+  const test = new URL(req.url).searchParams.get("a") === "test";
   const { data: liveRow } = await sb.from("private_config").select("value").eq("key", "near_live").maybeSingle();
   const live = new Set(String(liveRow?.value || "").split(",").map((x) => x.trim()).filter(Boolean));
   const { data: rows } = await sb.from("near_watch").select("kind,sub,lat,lng,updated_at").eq("kind", "ios").gte("updated_at", new Date(Date.now() - 24 * 3600e3).toISOString());
@@ -59,18 +61,20 @@ Deno.serve(async (req) => {
     if (!live.has(who)) continue;
     const f = await tonightMin(+w.lat, +w.lng).catch(() => null);
     out.push({ who: who.slice(0, 6), min: f?.min, at: f?.at });
-    if (!f || f.raw > COLD || dry) continue;
+    if (!f || (!test && f.raw > COLD) || dry) continue;
     jwt = jwt || await apnsJwt(sb); if (!jwt) break;
-    const { error: dup } = await sb.from("cold_log").insert({ day, who });
-    if (dup) continue;   // انرسل له اليوم
-    const alert = { title: "🥶 الليلة باردة عندك", body: "الصغرى المتوقعة " + f.min + "° قرابة " + hourAr(f.at) + ". جهّز الدفا، ولا تنام والدفاية أو الفحم شغّال بخيمة مقفلة (اختناق)." };
+    if (!test) {
+      const { error: dup } = await sb.from("cold_log").insert({ day, who });
+      if (dup) continue;   // انرسل له اليوم
+    }
+    const alert = { title: (test ? "تجربة — " : "") + "🥶 الليلة باردة عندك", body: "الصغرى المتوقعة " + f.min + "° قرابة " + hourAr(f.at) + ". جهّز الدفا، ولا تنام والدفاية أو الفحم شغّال بخيمة مقفلة (اختناق)." };
     const res = await fetch("https://api.push.apple.com/3/device/" + w.sub, { method: "POST",
       body: JSON.stringify({ aps: { alert, sound: "default", "thread-id": "cold" }, url: "./?screen=weather" }),
       headers: { authorization: "bearer " + jwt, "apns-topic": "com.alluhaybi.dalil", "apns-push-type": "alert", "apns-priority": "10",
         "apns-expiration": String(Math.floor(Date.now() / 1000) + 6 * 3600), "content-type": "application/json" } });
     if (res.ok) sent++;
     // ما وصل ← نشيل السجل عشان تشغيل ثاني نفس اليوم يقدر يرسله
-    else await sb.from("cold_log").delete().eq("day", day).eq("who", who);
+    else if (!test) await sb.from("cold_log").delete().eq("day", day).eq("who", who);
     await res.body?.cancel().catch(() => {});
   }
   if (!dry && Math.random() < 0.1) await sb.from("cold_log").delete().lt("day", new Date(Date.now() - 30 * 86400e3).toISOString().slice(0, 10));
