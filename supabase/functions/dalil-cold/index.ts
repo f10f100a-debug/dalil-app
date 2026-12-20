@@ -66,14 +66,31 @@ Deno.serve(async (req) => {
   const live = new Set(String(liveRow?.value || "").split(",").map((x) => x.trim()).filter(Boolean));
   const { data: rows } = await sb.from("near_watch").select("kind,sub,lat,lng,updated_at").eq("kind", "ios").gte("updated_at", new Date(Date.now() - 24 * 3600e3).toISOString());
   const day = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
-  const out: unknown[] = []; let jwt: string | null = null, sent = 0;
+  // 20 ديسمبر (أبو مالك «تمام»): التعميم بمفتاح private_config.cold_all = '1' (يرجع لأجهزة التجربة بس لو انشال)
+  // ?a=dry&all=1 يحسب للكل بدون إرسال (للفحص قبل التشغيل)
+  const { data: allRow } = await sb.from("private_config").select("value").eq("key", "cold_all").maybeSingle();
+  const all = !test && (allRow?.value === "1" || (dry && new URL(req.url).searchParams.get("all") === "1"));
+  const out: { who: string; min?: number; at?: string; town: boolean }[] = []; let jwt: string | null = null, sent = 0;
+  // 1) مين ننبّه: أجهزة التجربة (أو الكل)، وبرّا المدن — قبل أي طلب طقس
+  // deno-lint-ignore no-explicit-any
+  const todo: { w: any; who: string; key: string }[] = [];
   for (const w of rows || []) {
     const who = await hash(w.kind + w.sub);
-    if (!live.has(who)) continue;
-    const f = await tonightMin(+w.lat, +w.lng).catch(() => null);
+    if (!all && !live.has(who)) continue;
     const town = inTown(+w.lat, +w.lng);
-    out.push({ who: who.slice(0, 6), min: f?.min, at: f?.at, town });
-    if (!f || (!test && (f.raw > COLD || town)) || dry) continue;
+    if (town && !test) { out.push({ who: who.slice(0, 6), town }); continue; }
+    todo.push({ w, who, key: (+w.lat).toFixed(1) + "," + (+w.lng).toFixed(1) });
+  }
+  // 2) الطقس مرة وحدة لكل مربع ~10 كم، 6 طلبات بنفس الوقت
+  const keys = [...new Set(todo.map((t) => t.key))], F = new Map<string, Awaited<ReturnType<typeof tonightMin>>>();
+  for (let i = 0; i < keys.length; i += 6) {
+    await Promise.all(keys.slice(i, i + 6).map(async (k) => { const [la, lo] = k.split(",").map(Number); F.set(k, await tonightMin(la, lo).catch(() => null)); }));
+  }
+  // 3) الإرسال
+  for (const { w, who, key } of todo) {
+    const f = F.get(key) || null;
+    out.push({ who: who.slice(0, 6), min: f?.min, at: f?.at, town: false });
+    if (!f || (!test && f.raw > COLD) || dry) continue;
     jwt = jwt || await apnsJwt(sb); if (!jwt) break;
     if (!test) {
       const { error: dup } = await sb.from("cold_log").insert({ day, who });
@@ -90,5 +107,6 @@ Deno.serve(async (req) => {
     await res.body?.cancel().catch(() => {});
   }
   if (!dry && Math.random() < 0.1) await sb.from("cold_log").delete().lt("day", new Date(Date.now() - 30 * 86400e3).toISOString().slice(0, 10));
-  return json({ ok: true, dry, live: live.size, checked: out.length, sent, out });
+  const would = out.filter((o) => !o.town && o.min != null && o.min <= COLD).length;
+  return json({ ok: true, dry, all, live: live.size, checked: out.length, inTown: out.filter((o) => o.town).length, cells: keys.length, would, sent, out: out.length > 20 ? out.filter((o) => !o.town).slice(0, 20) : out });
 });
