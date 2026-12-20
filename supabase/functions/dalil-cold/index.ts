@@ -4,6 +4,8 @@
 // الحرارة من النموذج الأدق 9 كم (ecmwf_ifs) — العادي يطلّع ليل البر أدفى 2–3°.
 // ?a=dry يرجع اللي كان بينرسل بدون إرسال.
 import { createClient } from "npm:@supabase/supabase-js@2";
+// 20 ديسمبر (أبو مالك «نعم»): ما ننبّه اللي داخل مدينة أو بلدة — towns.json من GeoNames (CC BY 4.0) بـtools/cold/towns.py
+import TOWNS from "./towns.json" with { type: "json" };
 
 const COLD = 3;   // الصغرى ≤ 3° = تنبيه
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -42,6 +44,15 @@ async function tonightMin(lat: number, lng: number) {
   // 20 ديسمبر (مراجعة): المقارنة بالرقم الحقيقي (3.4° ما تنبّه)، والتقريب للنص بس
   return Number.isFinite(min) ? { min: Math.round(min), raw: min, at } : null;
 }
+// داخل تجمع سكني؟ (towns.json: [lat×100, lng×100, r_km]) (مسافة تقريبية بالكيلو ≤ نصف قطر المكان: مليونية 20، كبيرة 10، متوسطة 6، قرية/حي 3)
+function inTown(lat: number, lng: number) {
+  const k = Math.cos(lat * Math.PI / 180);
+  for (const t of TOWNS as number[][]) {
+    const dy = (lat - t[0] / 100) * 111, dx = (lng - t[1] / 100) * 111 * k;
+    if (dx * dx + dy * dy <= t[2] * t[2]) return true;
+  }
+  return false;
+}
 const hourAr = (t: string) => { const h = +t.slice(11, 13); return h === 0 ? "12 بالليل" : h < 6 ? h + " الفجر" : h < 12 ? h + " الصبح" : h === 12 ? "12 الظهر" : (h - 12) + " بالليل"; };
 
 Deno.serve(async (req) => {
@@ -60,14 +71,15 @@ Deno.serve(async (req) => {
     const who = await hash(w.kind + w.sub);
     if (!live.has(who)) continue;
     const f = await tonightMin(+w.lat, +w.lng).catch(() => null);
-    out.push({ who: who.slice(0, 6), min: f?.min, at: f?.at });
-    if (!f || (!test && f.raw > COLD) || dry) continue;
+    const town = inTown(+w.lat, +w.lng);
+    out.push({ who: who.slice(0, 6), min: f?.min, at: f?.at, town });
+    if (!f || (!test && (f.raw > COLD || town)) || dry) continue;
     jwt = jwt || await apnsJwt(sb); if (!jwt) break;
     if (!test) {
       const { error: dup } = await sb.from("cold_log").insert({ day, who });
       if (dup) continue;   // انرسل له اليوم
     }
-    const alert = { title: (test ? "تجربة — " : "") + "🥶 الليلة باردة عندك", body: "الصغرى المتوقعة " + f.min + "° قرابة " + hourAr(f.at) + ". جهّز الدفا، ولا تنام والدفاية أو الفحم شغّال بخيمة مقفلة (اختناق)." };
+    const alert = { title: (test ? "تجربة — " : "") + "🥶 الليلة باردة عندك", body: "الصغرى " + f.min + "° قرابة " + hourAr(f.at) + ". لو انت بالبر جهّز الدفا، ولا تنام والدفاية أو الفحم شغّال بمكان مقفل (اختناق)." };
     const res = await fetch("https://api.push.apple.com/3/device/" + w.sub, { method: "POST",
       body: JSON.stringify({ aps: { alert, sound: "default", "thread-id": "cold" }, url: "./?screen=weather" }),
       headers: { authorization: "bearer " + jwt, "apns-topic": "com.alluhaybi.dalil", "apns-push-type": "alert", "apns-priority": "10",
