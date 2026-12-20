@@ -224,7 +224,7 @@ function gmPick(s) {
   return null;
 }
 // 20 ديسمبر (أبو مالك «نعم»): قوقل أحياناً يحوّل الرابط المختصر لـ«رمز موقع» مختصر + اسم البلدة (q=43X9+CP+…المسيجيد) بدل الإحداثيات،
-// والصفحة اللي بعدها يرفضها لسيرفرنا (429). نفك الرمز بأنفسنا والمرجع = البلدة من data/osm-places.json.
+// والصفحة اللي بعدها يرفضها لسيرفرنا (429). نفك الرمز بأنفسنا والمرجع = البلدة من data/gmt/ (tools/links/gm_towns.py بالخاص).
 const OLC = "23456789CFGHJMPQRVWX";
 function olcDecode(code) {
   const c = code.replace("+", "").toUpperCase().replace(/0+$/, "");
@@ -246,15 +246,14 @@ function olcRecover(short, rlat, rlng) {
   if (rlng + half < lng) lng -= res; else if (rlng - half > lng) lng += res;
   return { lat, lng };
 }
-let GM_TOWNS = null;
-async function gmTowns() {
-  if (GM_TOWNS) return GM_TOWNS;
-  const r = await fetch(APP + "data/osm-places.json", { cf: { cacheTtl: 86400, cacheEverything: true } }).catch(() => null);
-  if (!r || !r.ok) return null;
-  const j = await r.json().catch(() => null); if (!j || !Array.isArray(j.p)) return null;
-  const m = new Map();
-  for (const x of j.p) { const k = gmNorm(x[0]); if (k && !m.has(k)) m.set(k, [x[1], x[2]]); }
-  return (GM_TOWNS = m);
+const GM_SH = new Map();
+async function gmTown(n) {
+  const b = n.startsWith("ال") && n.length > 2 ? n.slice(2) : n, h = b.codePointAt(0).toString(16);
+  if (!GM_SH.has(h)) {
+    const r = await fetch(APP + "data/gmt/" + h + ".json", { cf: { cacheTtl: 86400, cacheEverything: true } }).catch(() => null);
+    GM_SH.set(h, r && r.ok ? await r.json().catch(() => ({})) : {});
+  }
+  return GM_SH.get(h)[n] || null;
 }
 function gmNorm(t) { return String(t || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[0-9٠-٩]/g, "").replace(/\s+/g, " ").trim(); }
 async function gmPlus(u) {
@@ -265,9 +264,8 @@ async function gmPlus(u) {
   const ok = p => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180 ? { lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6) } : null;
   if (m[1].length === 8) return ok(olcDecode(code));
   let rest = ""; try { rest = decodeURIComponent(m[3].replace(/\+/g, " ")); } catch (e) { return null; }
-  const T = await gmTowns(); if (!T) return null;
   const parts = rest.split(/[،,]/).map(gmNorm).filter(Boolean).reverse();
-  for (const p of parts) { const ref = T.get(p); if (ref) return ok(olcRecover(code, ref[0], ref[1])); }
+  for (const p of parts) { const ref = await gmTown(p); if (ref) return ok(olcRecover(code, ref[0], ref[1])); }
   return null;
 }
 function gmHtml(h) {
