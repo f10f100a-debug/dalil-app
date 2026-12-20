@@ -251,9 +251,26 @@ async function gmTown(n) {
   const b = n.startsWith("ال") && n.length > 2 ? n.slice(2) : n, h = b.codePointAt(0).toString(16);
   if (!GM_SH.has(h)) {
     const r = await fetch(APP + "data/gmt/" + h + ".json", { cf: { cacheTtl: 86400, cacheEverything: true } }).catch(() => null);
-    GM_SH.set(h, r && r.ok ? await r.json().catch(() => ({})) : {});
+    const j = r && r.ok ? await r.json().catch(() => null) : null;
+    // 20 ديسمبر: لو تعثّر التحميل ما نحفظ شي (يعيد المحاولة بالطلب الجاي)
+    if (!j || typeof j !== "object") return null;
+    GM_SH.set(h, j);
   }
-  return GM_SH.get(h)[n] || null;
+  const v = GM_SH.get(h)[n];
+  // الاسم الوحيد [lat,lng] ← [[lat,lng]]؛ المكرر [[lat,lng,منطقة,عدد],...]
+  return Array.isArray(v) && v.length ? (Array.isArray(v[0]) ? v : [v]) : null;
+}
+const GM_RG = ["جازان", "حائل", "الحدود الشماليه", "الجوف", "عسير", "مكه", "الشرقيه", "نجران", "الباحه", "تبوك", "المدينه", "القصيم", "الرياض"];
+// 20 ديسمبر (مراجعة الوكيل): اسم البلدة المكرر بأكثر من مكان — نختار بس لو فيه دليل، وإلا ما نعطي نقطة (أحسن من نقطة غلط)
+function gmOne(c, i, C, parts) {
+  if (c.length === 1) return c[0];
+  const near = (a, b) => Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1;
+  const others = C.filter((x, j) => j !== i && x && x.length === 1).map(x => x[0]);
+  let h = c.filter(a => others.some(o => near(a, o))); if (h.length === 1) return h[0];
+  const rg = new Set(); parts.forEach((p, j) => { if (j === i) return; const q = p.replace(/^منطقه /, ""); GM_RG.forEach((r, k) => { if (q === r || q.startsWith(r + " ")) rg.add(k); }); });
+  if (rg.size) { h = c.filter(a => rg.has(a[2])); if (h.length === 1) return h[0]; }
+  const top = Math.max(...c.map(a => a[3] || 0)); h = c.filter(a => (a[3] || 0) === top);
+  return top >= 2 && h.length === 1 ? h[0] : null;
 }
 function gmNorm(t) { return String(t || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[0-9٠-٩]/g, "").replace(/\s+/g, " ").trim(); }
 async function gmPlus(u) {
@@ -265,7 +282,12 @@ async function gmPlus(u) {
   if (m[1].length === 8) return ok(olcDecode(code));
   let rest = ""; try { rest = decodeURIComponent(m[3].replace(/\+/g, " ")); } catch (e) { return null; }
   const parts = rest.split(/[،,]/).map(gmNorm).filter(Boolean).reverse();
-  for (const p of parts) { const ref = await gmTown(p); if (ref) return ok(olcRecover(code, ref[0], ref[1])); }
+  const C = []; for (const p of parts) C.push(await gmTown(p));
+  for (let i = 0; i < parts.length; i++) {
+    if (!C[i]) continue;
+    const ref = gmOne(C[i], i, C, parts); if (!ref) return null;
+    return ok(olcRecover(code, ref[0], ref[1]));
+  }
   return null;
 }
 function gmHtml(h) {
