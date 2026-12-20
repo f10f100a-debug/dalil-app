@@ -402,7 +402,7 @@ readMapPrefs();
 let screenLock=null;
 let nativeAwakeOn=null;function nativeAwake(on){on=!!on;if(on===nativeAwakeOn)return;nativeAwakeOn=on;try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.dalil;if(h)h.postMessage({cmd:'awake',src:'map',on:!!on});if(window.DalilAndroid&&DalilAndroid.keepAwake)DalilAndroid.keepAwake('map',!!on)}catch(e){}}
 // 15 ديسمبر (تجربة dalil_lab_mapawake، أبو مالك: «الشاشة على الخريطة اذا مافيه جهة تطفي»): الخريطة المفتوحة تبقي الشاشة شغالة لين 10 دقايق بدون لمس
-let MAW=false,mawAt=Date.now();const mawRd=()=>{try{MAW=localStorage.getItem('dalil_lab_mapawake')==='1'}catch(e){}return MAW};mawRd();
+let MAW=false,mawAt=Date.now();const mawRd=()=>{try{MAW=true}catch(e){}return MAW};mawRd();
 function mapShown(){try{const f=window.frameElement;return !f||(f.offsetParent!==null&&f.getBoundingClientRect().height>0)}catch(e){return true}}
 function awakeWanted(){return navigationActive||(MAW&&Date.now()-mawAt<600000&&mapShown())}
 {const poke=()=>{mawAt=Date.now();if(mawRd()&&(nativeAwakeOn!==true||!screenLock||screenLock.released))keepScreenOn()};['pointerdown','wheel','keydown'].forEach(t=>addEventListener(t,poke,{passive:true,capture:true}));setInterval(()=>{if(!mawRd()&&!navigationActive){if(nativeAwakeOn||screenLock)releaseScreen();return}if(awakeWanted())keepScreenOn();else releaseScreen()},30000);setTimeout(()=>{if(mawRd())keepScreenOn()},1500)}
@@ -530,7 +530,7 @@ async function loadRainReports(force){if(!glReady||(!force&&Date.now()-rrAt<120e
     vis('rain-answers',LP.radar)}catch(e){}}
 setInterval(()=>{if(LP.radar)loadRainReports()},60e3);
 // أعلى الخريطة نظيف: دليل الألوان والملاحظة مطويّة، وتنفتح بزر ⓘ في شريط الرادار (يتذكر اختيارك)
-(()=>{const lg=$('#radarLegend'),bt=$('#rlInfo');let open=false,RA=false,rt=0;try{RA=localStorage.getItem('dalil_lab_rlauto')==='1';open=!RA&&localStorage.getItem('dalil_rl_open')==='1'}catch(e){}
+(()=>{const lg=$('#radarLegend'),bt=$('#rlInfo');let open=false,RA=false,rt=0;try{RA=true;open=!RA&&localStorage.getItem('dalil_rl_open')==='1'}catch(e){}
   // 15 ديسمبر (تجربة dalil_lab_rlauto، أبو مالك: «تلزم مغطية ولازم يضغط حتى تختفي»): الدليل يختفي لحاله بعد 8 ث أو بأي لمسة برّاه، وما يتذكر إنه مفتوح
   const set=v=>{open=v;lg.classList.toggle('rl-open',v);bt.setAttribute('aria-expanded',v);if(!RA)try{localStorage.setItem('dalil_rl_open',v?'1':'0')}catch(e){}try{springBarSync()}catch(e){}if(RA){clearTimeout(rt);if(v)rt=setTimeout(()=>set(false),8000)}};set(open);
   bt.addEventListener('click',()=>set(!open));
@@ -1004,7 +1004,7 @@ if(BR_ON)(function(){let on=false;try{on=localStorage.getItem('dalil_lab_brkeep'
 })();
 // 14 ديسمبر (أبو مالك: «أمشي على الخط المتقطع ولو لمست الخريطة بالغلط تتغيّر الوجهة»): تجربة dalil_lab_tgtkeep
 //   فيه وجهة وأنت تتحرك (≥1.5 م/ث) أو تتوجّه: اللمسة ما تبدّلها — تطلع «وجّهني لها بدال؟». واقف: مثل قبل
-(function(){let on=false;try{on=localStorage.getItem('dalil_lab_tgtkeep')==='1'}catch(e){}if(!on)return;
+(function(){let on=false;try{on=true}catch(e){}if(!on)return;
   const inner=selectMapPoint;
   function ask(oT,oN,nT,nName){try{const old=$('#tkSwitch');if(old)old.remove();const d=Math.round(distanceMeters(gps||oT,nT));
     const e=document.createElement('div');e.id='tkSwitch';e.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 150px);z-index:80;background:#fff;color:#2B231A;border-radius:16px;padding:12px 14px;box-shadow:0 6px 22px rgba(0,0,0,.3);font:600 15px system-ui,sans-serif;direction:rtl';
@@ -2008,7 +2008,7 @@ function addGrip(el,{down,up,tap,pos='top',zone=''}){if(!el||el.querySelector(':
   pos==='top'?el.insertBefore(g,el.firstChild):el.appendChild(g);
   // اللمس (آيفون وأندرويد): نسحب من المقبض أو من رأس البطاقة (zone)، والبطاقة تمشي مع الإصبع، ونمنع الصفحة/الخريطة تاخذ الحركة
   let y0=null,dy=0,moved=false,fromZone=false;
-  let XT=false;try{XT=localStorage.getItem('dalil_lab_wkxtap')==='1'}catch(e){}
+  let XT=false;try{XT=true}catch(e){}
   // 14 ديسمبر (تجربة dalil_lab_wkxtap): لمسة تبدأ على زر ما تنحسب سحب — كانت ✕ في رأس «مطر الأسبوع» تنلغي على الآيفون لو تحرّك الإصبع شوي
   const inZone=t=>{if(XT&&t&&t.closest&&t.closest('button,a,input,select'))return false;return t===g||g.contains(t)||(zone&&t.closest&&t.closest(zone)&&el.contains(t.closest(zone)))};
   const end=()=>{if(y0===null)return;el.style.transition='transform .18s';el.style.transform='';const d=dy;y0=null;
@@ -3152,7 +3152,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
 <script>
 // 18 ديسمبر (أبو مالك «نعم» بعد مراجعة التطبيق كامل، تجربة dalil_lab_fixes): تصليحات نصوص وأسماء مصادر (قاعدة السرية) وبطاقات فاضية.
 // نفس القائمة تنطبق على الملفات نفسها لما يقول «عمم»
-(function(){let on=false;try{on=localStorage.getItem('dalil_lab_fixes')==='1'}catch(e){}if(!on)return;
+(function(){let on=false;try{on=true}catch(e){}if(!on)return;
   const R=[['تتحدث الطبقة كل ثلاثاء وسبت.','تتحدث الطبقة مرة بالأسبوع بعد مراجعتها.'],['الأمطار من Open-Meteo مع','الأمطار من نماذج الطقس مع'],
     ['بيانات الطقس من Open-Meteo. ',''],['توقعات Open-Meteo. ',''],['نماذج الطقس (Open-Meteo)','نماذج الطقس'],['تلخيص آلي لتوقعات Open-Meteo لـ','تلخيص آلي لتوقعات الطقس لـ'],
     ['اتفقت 3 نماذج (الأوروبي والأمريكي والألماني)','اتفقت 3 نماذج طقس'],['تشغيل للنموذج الأوروبي','تشغيل لنموذج الطقس'],['من أقمار NASA (IMERG) · ','من الأقمار الصناعية · '],
