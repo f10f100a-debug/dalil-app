@@ -223,6 +223,53 @@ function gmPick(s) {
   if ((m = t.match(new RegExp("@" + N + "," + N)))) return ok(m[1], m[2]);
   return null;
 }
+// 20 ديسمبر (أبو مالك «نعم»): قوقل أحياناً يحوّل الرابط المختصر لـ«رمز موقع» مختصر + اسم البلدة (q=43X9+CP+…المسيجيد) بدل الإحداثيات،
+// والصفحة اللي بعدها يرفضها لسيرفرنا (429). نفك الرمز بأنفسنا والمرجع = البلدة من data/osm-places.json.
+const OLC = "23456789CFGHJMPQRVWX";
+function olcDecode(code) {
+  const c = code.replace("+", "").toUpperCase().replace(/0+$/, "");
+  let la = -90, lo = -180, r = 20, last = 20;
+  for (let i = 0; i + 1 < Math.min(c.length, 10); i += 2) {
+    const a = OLC.indexOf(c[i]), b = OLC.indexOf(c[i + 1]); if (a < 0 || b < 0) return null;
+    la += a * r; lo += b * r; last = r; r /= 20;
+  }
+  return { lat: la + last / 2, lng: lo + last / 2 };
+}
+function olcRecover(short, rlat, rlng) {
+  const sep = short.indexOf("+"), pad = 8 - sep; if (sep < 2 || pad <= 0 || pad % 2) return null;
+  const res = Math.pow(20, 2 - pad / 2), half = res / 2;
+  let la = Math.min(Math.max(rlat, -90), 89.999999) + 90, lo = ((rlng + 180) % 360 + 360) % 360, pre = "", r = 20;
+  for (let i = 0; i < pad / 2; i++) { const a = Math.floor(la / r), b = Math.floor(lo / r); pre += OLC[a] + OLC[b]; la -= a * r; lo -= b * r; r /= 20; }
+  const d = olcDecode(pre + short); if (!d) return null;
+  let { lat, lng } = d;
+  if (rlat + half < lat && lat - res >= -90) lat -= res; else if (rlat - half > lat && lat + res <= 90) lat += res;
+  if (rlng + half < lng) lng -= res; else if (rlng - half > lng) lng += res;
+  return { lat, lng };
+}
+let GM_TOWNS = null;
+async function gmTowns() {
+  if (GM_TOWNS) return GM_TOWNS;
+  const r = await fetch(APP + "data/osm-places.json", { cf: { cacheTtl: 86400, cacheEverything: true } }).catch(() => null);
+  if (!r || !r.ok) return null;
+  const j = await r.json().catch(() => null); if (!j || !Array.isArray(j.p)) return null;
+  const m = new Map();
+  for (const x of j.p) { const k = gmNorm(x[0]); if (k && !m.has(k)) m.set(k, [x[1], x[2]]); }
+  return (GM_TOWNS = m);
+}
+function gmNorm(t) { return String(t || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[0-9٠-٩]/g, "").replace(/\s+/g, " ").trim(); }
+async function gmPlus(u) {
+  let raw = String(u); const qi = raw.search(/[?&]q=/); if (qi < 0) return null;
+  let q = raw.slice(qi + 3).split("&")[0].replace(/%2B/gi, "+");
+  const m = q.match(/^([23456789CFGHJMPQRVWX]{2,8})\+([23456789CFGHJMPQRVWX]{0,3})(?:\+|%20|$)(.*)$/i); if (!m) return null;
+  const code = (m[1] + "+" + m[2]).toUpperCase();
+  const ok = p => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180 ? { lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6) } : null;
+  if (m[1].length === 8) return ok(olcDecode(code));
+  let rest = ""; try { rest = decodeURIComponent(m[3].replace(/\+/g, " ")); } catch (e) { return null; }
+  const T = await gmTowns(); if (!T) return null;
+  const parts = rest.split(/[،,]/).map(gmNorm).filter(Boolean).reverse();
+  for (const p of parts) { const ref = T.get(p); if (ref) return ok(olcRecover(code, ref[0], ref[1])); }
+  return null;
+}
 function gmHtml(h) {
   let m;
   if ((m = h.match(/center=(-?\d{1,3}\.\d+)(?:%2C|,)(-?\d{1,3}\.\d+)/))) return gmPick("@" + m[1] + "," + m[2]);
@@ -245,11 +292,13 @@ async function gmResolve(url) {
         if (/^https:\/\/consent\.google\./.test(n)) { const c = new URL(n).searchParams.get("continue"); if (c) n = c; }
         cur = n; if (dbg) hops.push(r.status + " " + cur.slice(0, 300));
         const ll = gmPick(cur); if (ll) return out(Object.assign({ via: "url" }, ll));
+        const pc = await gmPlus(cur); if (pc) return out(Object.assign({ via: "pc" }, pc));
         continue;
       }
       const body = (await r.text()).slice(0, 1500000);
       const ll = gmPick(cur) || gmHtml(body);
       if (dbg) { const i = body.search(/-?\d{1,2}\.\d{4,},\s*-?\d{1,3}\.\d{4,}|center=|staticmap|APP_INITIALIZATION_STATE/); return out({ hops, st: r.status, ll, len: body.length, at: i, snip: i >= 0 ? body.slice(Math.max(0, i - 120), i + 300) : body.slice(0, 600) }); }
+      if (!ll) { const pc = await gmPlus(cur); if (pc) return out(Object.assign({ via: "pc" }, pc)); }
       return out(ll ? Object.assign({ via: "page" }, ll) : { err: "nocoords", st: r.status });
     }
   } catch (e) { return out({ err: "fetch" }); }
