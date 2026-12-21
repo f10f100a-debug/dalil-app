@@ -67,7 +67,10 @@ Deno.serve(async (req) => {
   const aborted = (e: any) => /operation was aborted|AbortError|The user aborted/i.test(String(e.sample || ""));
   const need = (pct: number) => Math.max(5, Math.ceil(active * pct));
   const nAbort = (errsReal.filter(aborted).reduce((a: number, e: any) => Math.max(a, Number(e.users || 0)), 0));
-  const pick = errsReal.filter((e: any) => !recovered(e) && (aborted(e) ? Number(e.users) >= need(0.05) : (e.is_new || Number(e.users) >= need(0.01))));
+  // 21 ديسمبر (أبو مالك: «نريد أخطاء 0»): محرك الخريطة يتحمّل ببطء (نت ضعيف) — الصفحة أصلًا تعيد لحالها 5 مرات مع رسالة.
+  //   «ml:0» قبل ما تخلص الصفحة، و noml try0–3، وخطأ playTimer اللي يجي بعدها = نت ضعيف مو خطأ كود ← ينبّه بس لو منتشر (1٪)، والمحاولة الأخيرة try4 تنبّه عادي
+  const slowNet = (e: any) => { const s = String(e.sample || ""); return /^map:nostart w2:1 w1:1 ml:0 /.test(s) || /dalil:noml try[0-3]\b/.test(s) || /Cannot access 'playTimer' before initialization/.test(s); };
+  const pick = errsReal.filter((e: any) => !recovered(e) && (aborted(e) ? Number(e.users) >= need(0.05) : slowNet(e) ? Number(e.users) >= need(0.01) : (e.is_new || Number(e.users) >= need(0.01))));
   const fresh = pick.filter((e: any) => !seen.has((e.is_new ? "new:" : "wide:" + day + ":") + String(e.sig).slice(0, 120)));
   if (fresh.length) {
     const e: any = fresh[0];
