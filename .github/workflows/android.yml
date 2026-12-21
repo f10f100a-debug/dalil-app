@@ -18,6 +18,10 @@ on:
         description: "خدمة غرفة الرحلة بالخلفية (موقع + ميكروفون) — تحتاج نموذج «أذونات الخدمة في المقدمة» في Play Console"
         type: boolean
         default: true
+      plus:
+        description: "دليل بلس (الدفع من Google Play) — تجريبي، يرفع للفرع android-plus بدل android-build"
+        type: boolean
+        default: false
   push:
     paths:
       - ".github/workflows/android.yml"
@@ -37,6 +41,8 @@ jobs:
       VERSION_CODE: ${{ github.run_number }}
       RELEASE: ${{ inputs.release && 'yes' || 'no' }}
       FGS: ${{ (github.event_name != 'workflow_dispatch' || inputs.fgs) && 'yes' || 'no' }}
+      PLUS: ${{ inputs.plus && 'yes' || 'no' }}
+      OUT_BRANCH: ${{ inputs.plus && 'android-plus' || 'android-build' }}
     defaults:
       run:
         shell: bash
@@ -422,6 +428,240 @@ jobs:
           node -e 'const j=require("./android/app/google-services.json");const ok=(j.client||[]).some(c=>c.client_info&&c.client_info.android_client_info&&c.client_info.android_client_info.package_name==="com.alluhaybi.dalil");if(!ok){console.error("package mismatch");process.exit(1)}console.log("firebase project:",j.project_info.project_id)'
           grep -n "google-services" android/build.gradle android/app/build.gradle
 
+      # 21 ديسمبر (أبو مالك «نعم»): دليل بلس بالأندرويد — الدفع من Google Play (مكتبة الدفع 8). بس لو plus=true.
+      # الصفحة تكلّم الجسر window.DalilPayAndroid.post(JSON) والرد يرجع لـ window.__dalilPay(...) — نفس شكل جسر الآيفون (1.13)،
+      # والتحقق من الشراء بالسيرفر (dalil-plus، a:"gsync"). ما فيه أي قفل يتغيّر هنا.
+      - name: دليل بلس — الدفع من Google Play (plus فقط)
+        if: env.PLUS == 'yes'
+        run: |
+          set -e
+          J=android/app/src/main/java/com/alluhaybi/dalil
+          cat > $J/DalilPay.java <<'JAVA'
+          package com.alluhaybi.dalil;
+
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.webkit.JavascriptInterface;
+          import com.android.billingclient.api.AcknowledgePurchaseParams;
+          import com.android.billingclient.api.BillingClient;
+          import com.android.billingclient.api.BillingClientStateListener;
+          import com.android.billingclient.api.BillingFlowParams;
+          import com.android.billingclient.api.BillingResult;
+          import com.android.billingclient.api.PendingPurchasesParams;
+          import com.android.billingclient.api.ProductDetails;
+          import com.android.billingclient.api.Purchase;
+          import com.android.billingclient.api.PurchasesUpdatedListener;
+          import com.android.billingclient.api.QueryProductDetailsParams;
+          import com.android.billingclient.api.QueryPurchasesParams;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import java.util.ArrayList;
+          import java.util.HashMap;
+          import java.util.List;
+          import java.util.Map;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          @CapacitorPlugin(name = "DalilPay")
+          public class DalilPay extends Plugin implements PurchasesUpdatedListener {
+              private BillingClient bc;
+              private final Map<String, ProductDetails> cache = new HashMap<>();
+              private final List<Runnable> waiting = new ArrayList<>();
+              private boolean connecting = false;
+              private String buyRid = null;
+
+              @Override public void load() {
+                  bc = BillingClient.newBuilder(getContext())
+                      .setListener(this)
+                      .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+                      .build();
+                  getBridge().getWebView().addJavascriptInterface(new Object() {
+                      @JavascriptInterface public int version() { return 1; }
+                      @JavascriptInterface public void post(String msg) { handle(msg); }
+                  }, "DalilPayAndroid");
+              }
+
+              private void send(JSONObject o) {
+                  final String js = "window.__dalilPay&&window.__dalilPay(" + o.toString() + ")";
+                  getActivity().runOnUiThread(() -> { try { getBridge().getWebView().evaluateJavascript(js, null); } catch (Exception e) { } });
+              }
+              private void reply(String rid, String cmd, JSONObject o) {
+                  try { o.put("rid", rid); o.put("cmd", cmd); } catch (Exception e) { }
+                  send(o);
+              }
+              private JSONObject err(String why) {
+                  JSONObject o = new JSONObject();
+                  try { o.put("ok", false); o.put("err", why); } catch (Exception e) { }
+                  return o;
+              }
+
+              // الاتصال بمتجر قوقل مرة وحدة، والطلبات اللي تجي وقت الاتصال تنتظر
+              private synchronized void ready(Runnable r, String rid, String cmd) {
+                  if (bc.isReady()) { r.run(); return; }
+                  waiting.add(r);
+                  if (connecting) return;
+                  connecting = true;
+                  bc.startConnection(new BillingClientStateListener() {
+                      @Override public void onBillingSetupFinished(BillingResult br) {
+                          List<Runnable> w;
+                          synchronized (DalilPay.this) { connecting = false; w = new ArrayList<>(waiting); waiting.clear(); }
+                          if (br.getResponseCode() == BillingClient.BillingResponseCode.OK) { for (Runnable x : w) x.run(); }
+                          else reply(rid, cmd, err("setup:" + br.getResponseCode()));
+                      }
+                      @Override public void onBillingServiceDisconnected() { synchronized (DalilPay.this) { connecting = false; } }
+                  });
+              }
+
+              private void handle(String msg) {
+                  String rid = "", cmd = "";
+                  try {
+                      final JSONObject b = new JSONObject(msg);
+                      rid = b.optString("rid"); cmd = b.optString("cmd");
+                      final String R = rid, C = cmd;
+                      switch (cmd) {
+                          case "products": { JSONArray ids = b.optJSONArray("ids"); ready(() -> products(R, C, ids), R, C); break; }
+                          case "buy": { String id = b.optString("id"), tok = b.optString("tok"); ready(() -> buy(R, C, id, tok), R, C); break; }
+                          case "restore": case "ents": ready(() -> owned(R, C), R, C); break;
+                          case "manage": manage(R, C, b.optString("id")); break;
+                          default: reply(R, C, err("cmd"));
+                      }
+                  } catch (Exception e) { reply(rid, cmd, err("args")); }
+              }
+
+              private void query(List<String> ids, java.util.function.Consumer<List<ProductDetails>> done) {
+                  List<QueryProductDetailsParams.Product> ps = new ArrayList<>();
+                  for (String id : ids) ps.add(QueryProductDetailsParams.Product.newBuilder().setProductId(id).setProductType(BillingClient.ProductType.SUBS).build());
+                  bc.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(ps).build(), (br, res) -> {
+                      List<ProductDetails> l = br.getResponseCode() == BillingClient.BillingResponseCode.OK && res != null ? res.getProductDetailsList() : new ArrayList<>();
+                      for (ProductDetails d : l) cache.put(d.getProductId(), d);
+                      done.accept(l);
+                  });
+              }
+
+              // العرض: لو فيه عرض بفترة مجانية (قوقل يرجّعه بس للي يستحقه) ناخذه، وإلا الخطة الأساسية
+              private ProductDetails.SubscriptionOfferDetails pick(ProductDetails d) {
+                  List<ProductDetails.SubscriptionOfferDetails> os = d.getSubscriptionOfferDetails();
+                  if (os == null || os.isEmpty()) return null;
+                  for (ProductDetails.SubscriptionOfferDetails o : os) if (free(o)) return o;
+                  for (ProductDetails.SubscriptionOfferDetails o : os) if (o.getOfferId() == null) return o;
+                  return os.get(0);
+              }
+              private boolean free(ProductDetails.SubscriptionOfferDetails o) {
+                  for (ProductDetails.PricingPhase p : o.getPricingPhases().getPricingPhaseList()) if (p.getPriceAmountMicros() == 0) return true;
+                  return false;
+              }
+              private String price(ProductDetails.SubscriptionOfferDetails o) {
+                  List<ProductDetails.PricingPhase> ph = o.getPricingPhases().getPricingPhaseList();
+                  return ph.isEmpty() ? "" : ph.get(ph.size() - 1).getFormattedPrice();
+              }
+
+              private void products(String rid, String cmd, JSONArray ids) {
+                  List<String> l = new ArrayList<>();
+                  if (ids != null) for (int i = 0; i < ids.length(); i++) l.add(ids.optString(i));
+                  query(l, ds -> {
+                      try {
+                          JSONArray out = new JSONArray();
+                          for (ProductDetails d : ds) {
+                              ProductDetails.SubscriptionOfferDetails o = pick(d);
+                              if (o == null) continue;
+                              JSONObject x = new JSONObject();
+                              x.put("id", d.getProductId()); x.put("name", d.getName()); x.put("price", price(o)); x.put("trial", free(o));
+                              out.put(x);
+                          }
+                          JSONObject r = new JSONObject(); r.put("ok", true); r.put("products", out); reply(rid, cmd, r);
+                      } catch (Exception e) { reply(rid, cmd, err("json")); }
+                  });
+              }
+
+              private void buy(String rid, String cmd, String id, String tok) {
+                  if (id.isEmpty() || tok.isEmpty()) { reply(rid, cmd, err("args")); return; }
+                  java.util.function.Consumer<ProductDetails> go = d -> {
+                      ProductDetails.SubscriptionOfferDetails o = d == null ? null : pick(d);
+                      if (o == null) { reply(rid, cmd, err("noproduct")); return; }
+                      List<BillingFlowParams.ProductDetailsParams> l = new ArrayList<>();
+                      l.add(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d).setOfferToken(o.getOfferToken()).build());
+                      // رقم الجهاز (نفس appAccountToken بالآيفون) — السيرفر يربط الاشتراك فيه
+                      BillingFlowParams p = BillingFlowParams.newBuilder().setProductDetailsParamsList(l).setObfuscatedAccountId(tok).build();
+                      getActivity().runOnUiThread(() -> {
+                          buyRid = rid;
+                          BillingResult r = bc.launchBillingFlow(getActivity(), p);
+                          if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) { buyRid = null; finish(rid, cmd, r, null); }
+                      });
+                  };
+                  ProductDetails c = cache.get(id);
+                  if (c != null) go.accept(c);
+                  else { List<String> one = new ArrayList<>(); one.add(id); query(one, ds -> go.accept(ds.isEmpty() ? null : ds.get(0))); }
+              }
+
+              @Override public void onPurchasesUpdated(BillingResult br, List<Purchase> ps) {
+                  String rid = buyRid; buyRid = null;
+                  if (rid == null) {
+                      // تجديد أو شراء من برّا الصفحة — نرسله تحديث (الصفحة تتحقق منه بالسيرفر)
+                      if (br.getResponseCode() == BillingClient.BillingResponseCode.OK && ps != null) {
+                          try { JSONObject o = new JSONObject(); o.put("cmd", "update"); o.put("ok", true); o.put("gp", gp(ps)); send(o); } catch (Exception e) { }
+                      }
+                      return;
+                  }
+                  finish(rid, "buy", br, ps);
+              }
+
+              private void finish(String rid, String cmd, BillingResult br, List<Purchase> ps) {
+                  try {
+                      int c = br.getResponseCode();
+                      JSONObject o = new JSONObject();
+                      if (c == BillingClient.BillingResponseCode.OK && ps != null) {
+                          JSONArray g = gp(ps);
+                          boolean pend = false;
+                          for (Purchase p : ps) if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) pend = true;
+                          o.put("ok", true); o.put("state", g.length() > 0 ? "done" : pend ? "pending" : "cancel"); o.put("gp", g);
+                      } else if (c == BillingClient.BillingResponseCode.USER_CANCELED) { o.put("ok", true); o.put("state", "cancel"); }
+                      else if (c == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) { owned(rid, cmd); return; }
+                      else { o.put("ok", false); o.put("err", "code:" + c + " " + br.getDebugMessage()); }
+                      reply(rid, cmd, o);
+                  } catch (Exception e) { reply(rid, cmd, err("json")); }
+              }
+
+              private JSONArray gp(List<Purchase> ps) {
+                  JSONArray a = new JSONArray();
+                  for (Purchase p : ps) {
+                      if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
+                      for (String id : p.getProducts()) {
+                          try { JSONObject x = new JSONObject(); x.put("token", p.getPurchaseToken()); x.put("product", id); a.put(x); } catch (Exception e) { }
+                      }
+                  }
+                  return a;
+              }
+
+              // الاشتراكات الفعّالة على حساب قوقل بالجوال (للاسترجاع والتحقق اليومي)
+              private void owned(String rid, String cmd) {
+                  bc.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(), (br, ps) -> {
+                      try {
+                          if (br.getResponseCode() != BillingClient.BillingResponseCode.OK) { reply(rid, cmd, err("code:" + br.getResponseCode())); return; }
+                          JSONObject o = new JSONObject(); o.put("ok", true); o.put("state", "done"); o.put("gp", gp(ps)); reply(rid, cmd, o);
+                      } catch (Exception e) { reply(rid, cmd, err("json")); }
+                  });
+              }
+
+              private void manage(String rid, String cmd, String id) {
+                  getActivity().runOnUiThread(() -> {
+                      try {
+                          String u = "https://play.google.com/store/account/subscriptions?package=" + getContext().getPackageName() + (id == null || id.isEmpty() ? "" : "&sku=" + Uri.encode(id));
+                          Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(u)); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          getContext().startActivity(i);
+                          JSONObject o = new JSONObject(); o.put("ok", true); reply(rid, cmd, o);
+                      } catch (Exception e) { reply(rid, cmd, err("open")); }
+                  });
+              }
+          }
+          JAVA
+          sed -i 's/^          //' $J/DalilPay.java
+          # تسجيل الإضافة في MainActivity (جنب DalilNative)
+          grep -q 'registerPlugin(DalilPay.class)' $J/MainActivity.java || sed -i 's#registerPlugin(DalilNative.class);#registerPlugin(DalilNative.class);\n        registerPlugin(DalilPay.class);#' $J/MainActivity.java
+          grep -n 'registerPlugin' $J/MainActivity.java
+          # مكتبة الدفع 8 (قوقل تطلبها للتحديثات لين أغسطس 2027) — إذن BILLING ينضاف لحاله من المكتبة
+          printf '\ndependencies {\n    implementation "com.android.billingclient:billing:8.0.0"\n}\n' >> android/app/build.gradle
+          tail -4 android/app/build.gradle
+          echo "::notice::دليل بلس (Google Play) مضاف — الإصدار $VERSION_NAME"
       - name: Target SDK 36 (شرط Google Play من 31 أغسطس 2026) + أقل إصدار أندرويد 7 (minSdk 24)
         run: |
           V=android/variables.gradle
@@ -497,10 +737,10 @@ jobs:
           [ -f "$RUNNER_TEMP/dalil.aab" ] && cp "$RUNNER_TEMP/dalil.aab" "$RUNNER_TEMP/pub/dalil-$VERSION_NAME-$VERSION_CODE.aab"
           cd "$RUNNER_TEMP/pub"
           echo "دليل للأندرويد $VERSION_NAME (بناء $VERSION_CODE) — $(date -u +%F)" > README.txt
-          git init -q && git checkout -q -b android-build
+          git init -q && git checkout -q -b "$OUT_BRANCH"
           git config user.email ci@dalil && git config user.name ci
           ls -la
           git add . && git commit -qm "Android APK $VERSION_NAME ($VERSION_CODE)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-build
-          echo "::notice::APK: https://raw.githubusercontent.com/${{ github.repository }}/android-build/dalil.apk ($(du -h dalil.apk | cut -f1))"
-          for f in *.aab; do [ -f "$f" ] && echo "::notice::AAB: https://raw.githubusercontent.com/${{ github.repository }}/android-build/$f ($(du -h "$f" | cut -f1))"; done; true
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$OUT_BRANCH"
+          echo "::notice::APK: https://raw.githubusercontent.com/${{ github.repository }}/$OUT_BRANCH/dalil.apk ($(du -h dalil.apk | cut -f1))"
+          for f in *.aab; do [ -f "$f" ] && echo "::notice::AAB: https://raw.githubusercontent.com/${{ github.repository }}/$OUT_BRANCH/$f ($(du -h "$f" | cut -f1))"; done; true
