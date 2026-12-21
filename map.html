@@ -3088,8 +3088,8 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
         const r=await d.buy(sel);busy=false;if(!sheet)return;go.disabled=false;
         if(r.ok&&r.state==='done'){ms.textContent=r.plus?'✅ أهلاً بك في دليل بلس — الربيع صار مفتوح بكل المملكة':'⏳ تم الدفع — نتأكد منه، افتح الخريطة بعد شوي';if(r.plus)setTimeout(close,1800)}
         else if(r.ok&&r.state==='pending')ms.textContent='⏳ الطلب ينتظر موافقة (مثل موافقة الأهل) — يتفعّل لحاله أول ما ينقبل';
-        else if(r.ok&&r.state==='cancel')ms.textContent='';
-        else ms.textContent='ما اكتمل الدفع — جرّب مرة ثانية'};
+        else if(r.ok&&r.state==='cancel')ms.textContent='انلغى الدفع — ما انخصم شي';
+        else ms.textContent='ما اكتمل الدفع — جرّب مرة ثانية'+(r&&r.err?' ('+String(r.err).slice(0,60)+')':'')};
       const rs=sheet.querySelector('.rs');rs.onclick=async()=>{if(busy)return;busy=true;ms.textContent='⏳ نسترجع اشتراكك من أبل…';const r=await d.restore();busy=false;if(!sheet)return;
         ms.textContent=r.ok?(r.plus?'✅ رجع اشتراكك — الربيع مفتوح بكل المملكة':'ما لقينا اشتراك فعّال على حساب أبل هذا'):'ما قدرنا نتصل بأبل — جرّب بعد شوي';if(r.plus)setTimeout(close,1800)}}}
   window.addEventListener('dalilplus',()=>{try{if(isPlus()){unapply();if(sheet){}}}catch(e){}try{barRouteShow()}catch(e){}});
