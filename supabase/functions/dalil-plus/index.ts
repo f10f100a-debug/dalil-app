@@ -22,14 +22,10 @@ const PRODUCTS = new Set(["dalil.plus.yearly", "dalil.plus.monthly"]);
 const OID_LEAF = "1.2.840.113635.100.6.11.1", OID_INT = "1.2.840.113635.100.6.2.1";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-let rootDer: Uint8Array | null = null;
-async function appleRoot(): Promise<Uint8Array> {
-  if (rootDer) return rootDer;
-  const r = await fetch("https://www.apple.com/certificateauthority/AppleRootCA-G3.cer");
-  if (!r.ok) throw new Error("root " + r.status);
-  rootDer = new Uint8Array(await r.arrayBuffer());
-  return rootDer;
-}
+// 21 ديسمبر (مراجعة مستقلة): بصمة شهادة أبل الجذرية G3 داخل الكود بدل ما تنزل من apple.com كل تشغيل
+const ROOT_SHA256 = "63343abfb89a6a03ebb57e9b3f5fa7be7c4f5c756f3017b3a8c488c3653e9179";
+const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, "0")).join("");
+const isRoot = async (d: Uint8Array) => hex(await crypto.subtle.digest("SHA-256", d)) === ROOT_SHA256;
 const b64u = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -40,7 +36,7 @@ async function verifyJws(jws: string): Promise<any> {
   const head = JSON.parse(new TextDecoder().decode(b64u(parts[0])));
   if (head.alg !== "ES256" || !Array.isArray(head.x5c) || head.x5c.length !== 3) throw new Error("header");
   const der = head.x5c.map((c: string) => Uint8Array.from(atob(c), ch => ch.charCodeAt(0)));
-  if (!same(der[2], await appleRoot())) throw new Error("root");
+  if (!(await isRoot(der[2]))) throw new Error("root");
   const [leaf, inter, root] = der.map((d: Uint8Array) => new x509.X509Certificate(d));
   if (!leaf.getExtension(OID_LEAF) || !inter.getExtension(OID_INT)) throw new Error("oid");
   if (!(await inter.verify({ publicKey: root.publicKey, signatureOnly: true }))) throw new Error("chain1");
@@ -62,7 +58,9 @@ async function saveTx(sb: any, t: any, renew: any = null, kind = "app") {
   };
   if (renew) row.auto_renew = renew.autoRenewStatus === 1;
   // ما نرجّع تاريخ الانتهاء للوراء لو وصلت معاملة أقدم بعد الأحدث
-  const { data: old } = await sb.from("plus_subs").select("expires_at").eq("original_tx", row.original_tx).maybeSingle();
+  const { data: old } = await sb.from("plus_subs").select("expires_at,revoked").eq("original_tx", row.original_tx).maybeSingle();
+  // 21 ديسمبر (مراجعة): الاسترداد ما ينعكس بإعادة إيصال قديم من التطبيق — بس إشعار أبل (REFUND_REVERSED) يفكّه
+  if (kind === "app" && old?.revoked) row.revoked = true;
   if (old?.expires_at && row.expires_at && new Date(old.expires_at) > new Date(row.expires_at as string) && !row.revoked) delete row.expires_at;
   const { error } = await sb.from("plus_subs").upsert(row, { onConflict: "original_tx" });
   if (error) throw error;
@@ -99,6 +97,8 @@ Deno.serve(async (req) => {
       if (d.bundleId && d.bundleId !== BUNDLE) return json(req, { ok: false }, 400);
       if (d.signedTransactionInfo) {
         const t = await verifyJws(d.signedTransactionInfo);
+        // 21 ديسمبر (مراجعة): منتج مو لنا ← نرد 200 (أبل ما تعيد الإرسال للأبد)
+        if (t.bundleId !== BUNDLE || !PRODUCTS.has(t.productId)) return json(req, { ok: true, ignored: true });
         const r = d.signedRenewalInfo ? await verifyJws(d.signedRenewalInfo) : null;
         await saveTx(sb, t, r, String(n.notificationType || "notif") + (n.subtype ? "/" + n.subtype : ""));
       }
@@ -120,9 +120,13 @@ Deno.serve(async (req) => {
         const otx = await saveTx(sb, t, null, "app");
         // الاسترجاع (حذف وتثبيت/جهاز جديد): نربط رقم الجهاز الحالي بالاشتراك نفسه
         // حد 6 أجهزة للاشتراك الواحد، عشان ما ينسخ أحد إيصال غيره ويوزّعه
-        const { data: ls } = await sb.from("plus_tokens").select("tok").eq("original_tx", otx);
+        // 21 ديسمبر (مراجعة): بدل الرفض (كل حذف وتثبيت = رقم جديد ← المشترك ينقفل) نشيل أقدم جهاز
+        const { data: ls } = await sb.from("plus_tokens").select("tok,created_at").eq("original_tx", otx).order("created_at", { ascending: true });
         const linked = (ls || []).map((x: any) => x.tok);
-        if (!linked.includes(tok) && linked.length >= 6) { bad.push("devices"); continue; }
+        if (!linked.includes(tok) && linked.length >= 6) {
+          const drop = linked.slice(0, linked.length - 5);
+          await sb.from("plus_tokens").delete().eq("original_tx", otx).in("tok", drop);
+        }
         await sb.from("plus_tokens").upsert({ tok, original_tx: otx }, { onConflict: "tok,original_tx" });
       } catch (e) { bad.push(String((e as Error).message).slice(0, 40)); }
     }
