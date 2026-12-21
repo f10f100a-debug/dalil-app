@@ -2946,7 +2946,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
 </script><script>
 // 15 ديسمبر (تجربة dalil_lab_satimg، أبو مالك «نعم»): صورة النقطة داخل دليل — من سيرفرنا (/img)، بدون رابط أو اسم مصدر
 // 21 ديسمبر (أبو مالك «ابدأ»): يشتغل تلقائياً لآيفون 1.13+ (نسخة دليل بلس) — نسخ المتجر الحالية ما تتأثر
-(function(){let on=false;try{on=localStorage.getItem('dalil_lab_satimg')==='1'||(()=>{try{const ua=navigator.userAgent,m=ua.match(/DalilApp\/(\d+)\.(\d+)/);return !!m&&!/Android/i.test(ua)&&(+m[1]>1||+m[2]>=13)}catch(e){return false}})()}catch(e){}if(!on)return;
+(function(){let on=false;try{on=localStorage.getItem('dalil_lab_satimg')==='1'||(()=>{try{const ua=navigator.userAgent,m=ua.match(/DalilApp\/(\d+)\.(\d+)/);return !!m&&!/Android/i.test(ua)&&(+m[1]>1||+m[2]>=13)&&!(+((ua.match(/OS (\d+)_/)||[])[1]||99)<15)}catch(e){return false}})()}catch(e){}if(!on)return;
   try{const s0=document.createElement('style');s0.textContent='#satNav{display:none!important}';document.head.appendChild(s0)}catch(e){}   // الزر القديم (يفتح موقع برّا) يختفي مع الجديد
   const V='5';let bt=null,sh=null,st=null;
   const css='#siSheet{position:fixed;inset:0;z-index:2147483001;background:rgba(20,16,10,.55);display:flex;align-items:flex-end;direction:rtl}#siSheet .b{width:100%;background:#FBF7EE;color:#2A241B;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));font:500 14px system-ui;max-height:94vh;overflow:auto}#siSheet h3{margin:0 0 8px;font-size:18px}#siSheet .im{position:relative;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#E9E0CC}#siSheet .im img{width:100%;height:100%;object-fit:cover;display:block}#siSheet .x0{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2.5px solid #E53935;border-radius:50%;box-shadow:0 0 0 2px #fff}#siSheet .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#5C5040;font-weight:700}#siSheet .sc{position:absolute;right:10px;bottom:10px;background:rgba(255,255,255,.85);border-radius:8px;padding:2px 8px;font:700 12px system-ui}#siSheet .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#siSheet .row button{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;white-space:nowrap;width:auto;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid #D9CCB2;background:#fff;font:700 14px system-ui;color:#2A241B}#siSheet .row button.on{border-color:#2F6B3A;background:#EEF5EC}#siSheet .lg{margin-top:8px;color:#6B5E4A;font-size:13px}#siSheet .cl{width:100%;min-height:48px;margin-top:12px;border-radius:14px;border:0;background:#EDE5D6;font:800 16px system-ui;color:#5C5040}';
@@ -3094,12 +3094,12 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
 <script>
 // 15 ديسمبر (تجربة dalil_lab_paywall، أبو مالك: «الربيع يصير منطقه وحده مجانا للي هو فيها»): معاينة وضع غير مشترك — الربيع والفياض بدائرة 50 كم حول موقعك، والباقي مقفل
 // 21 ديسمبر (أبو مالك «ابدأ»، مراجعة قبل الإرسال): دليل بلس يشتغل تلقائياً لآيفون 1.13+ (مراجع أبل لازم يلقاه) — نسخ المتجر الحالية ما تتأثر
-(function(){let on=false,PL=false;try{PL=localStorage.getItem('dalil_lab_plus')==='1'||(()=>{try{const ua=navigator.userAgent,m=ua.match(/DalilApp\/(\d+)\.(\d+)/);return !!m&&!/Android/i.test(ua)&&(+m[1]>1||+m[2]>=13)}catch(e){return false}})();on=PL||localStorage.getItem('dalil_lab_paywall')==='1'}catch(e){}if(!on)return;
+(function(){let on=false,PL=false;try{PL=localStorage.getItem('dalil_lab_plus')==='1'||(()=>{try{const ua=navigator.userAgent,m=ua.match(/DalilApp\/(\d+)\.(\d+)/);return !!m&&!/Android/i.test(ua)&&(+m[1]>1||+m[2]>=13)&&!(+((ua.match(/OS (\d+)_/)||[])[1]||99)<15)}catch(e){return false}})();on=PL||localStorage.getItem('dalil_lab_paywall')==='1'}catch(e){}if(!on)return;
   // 18 ديسمبر (أبو مالك «ابدأ»): القفل بس على آيفون فيه الشراء (DalilApp 1.13+) — الأندرويد والمتصفح والآيفون القديم مفتوحين (ما عندهم طريق يشتركون)
-  if(!(()=>{try{if(localStorage.getItem('dalil_pw_force')==='1')return true}catch(e){}const ua=navigator.userAgent,m=ua.match(/DalilApp\/(\d+)\.(\d+)/);return !!m&&!/Android/i.test(ua)&&(+m[1]>1||+m[2]>=13)})())return;
+  if(!(()=>{try{if(localStorage.getItem('dalil_pw_force')==='1')return true}catch(e){}const ua=navigator.userAgent,m=ua.match(/DalilApp\/(\d+)\.(\d+)/);return !!m&&!/Android/i.test(ua)&&(+m[1]>1||+m[2]>=13)&&!(+((ua.match(/OS (\d+)_/)||[])[1]||99)<15)})())return;
   // تجربة dalil_lab_plus: المشترك (من parent.DalilPlus بعد تحقق السيرفر) ما يشوف أي قفل
   // 18 ديسمبر (مراجعة): الخريطة لو انفتحت صفحة لحالها (parent=window) تقرأ حالة الاشتراك المحفوظة — ما نقفل على مشترك
-  const DPL={isPlus:()=>{try{const s=JSON.parse(localStorage.getItem('dalil_plus_state')||'null');return !!(s&&s.plus&&(!s.exp||new Date(s.exp).getTime()>Date.now()))}catch(e){return false}},native:()=>false,products:async()=>({ok:false})};
+  const DPL={isPlus:()=>{try{const s=JSON.parse(localStorage.getItem('dalil_plus_state')||'null');return !!(s&&s.plus&&(!s.exp||new Date(s.exp).getTime()+(s.renew===false?0:72*3600e3)>Date.now()))}catch(e){return false}},native:()=>false,products:async()=>({ok:false})};
   const DP=()=>{try{return parent.DalilPlus||DPL}catch(e){return DPL}},isPlus=()=>{const d=DP();try{return !!(d&&d.isPlus())}catch(e){return false}};let ndviPrev;
   const R=50,KM=111.32;let C=null,ring=null,bar=null,sheet=null,wrapped=false,C0=false,LAST=null;const OF={};try{const l=JSON.parse(localStorage.getItem('dalil_pw_last')||'null');if(l&&isFinite(l.lat)&&isFinite(l.lng))LAST=l}catch(e){}
   // 18 ديسمبر (أبو مالك «نعم»): «اختر منطقتك» — الدائرة المجانية ثابتة وين ما يختار، وتتغيّر مرة كل 30 يوم (dalil_pw_home)
@@ -3245,5 +3245,13 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   const go=()=>{walk(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')walk(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
   const st=document.createElement('style');st.textContent='.ev-push[hidden],.wd-obs[hidden],#windObs[hidden]{display:none!important}'+((()=>{try{return localStorage.getItem('dalil_lab_fontsz')!=='1'}catch(e){return true}})()?'#fsCard{display:none!important}':'');document.head.appendChild(st);
   if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
+</script>
+<script>
+// 22 ديسمبر (تجربة dalil_lab_narrow، أبو مالك «نعم»): بالشاشات الضيقة (≤400) أزرار الخريطة كانت تطلع برّا الشاشة (آيفون X) والكلمة أعرض من الزر.
+// يتغيّر بس تحت 400 بكسل عرض — الشاشات الأعرض نفس ما هي.
+(function(){try{if(localStorage.getItem('dalil_lab_narrow')!=='1')return;const st=document.createElement('style');
+st.textContent='@media (max-width:400px){#quick{right:max(6px,env(safe-area-inset-right))}#quick button b{font-size:9px;white-space:nowrap;max-width:100%;overflow:hidden}'
++'body.embed:not(.fs) #quick{gap:4px;padding:6px 4px}body.embed:not(.fs) #quick button{min-width:0;flex-direction:column;gap:0;height:46px}body.embed:not(.fs) #quick button b{font-size:10px}}'
++'html,body{max-width:100vw;overflow-x:hidden}';document.head.appendChild(st)}catch(e){}})();
 </script>
 </body></html>

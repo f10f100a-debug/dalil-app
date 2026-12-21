@@ -159,11 +159,14 @@ async function gRefresh(sb: any, ids: string[]) {
 }
 
 async function status(sb: any, tok: string) {
-  const { data: links } = await sb.from("plus_tokens").select("original_tx").eq("tok", tok);
+  // 22 ديسمبر (مراجعة قبل الإطلاق): لو قاعدة البيانات تعثّرت نرجّع خطأ (500) بدل «غير مشترك» — التطبيق يبقى على حالته المحفوظة
+  const { data: links, error: e1 } = await sb.from("plus_tokens").select("original_tx").eq("tok", tok);
+  if (e1) throw new Error("db");
   const ids = (links || []).map((x: any) => x.original_tx);
   if (!ids.length) return { plus: false };
   await gRefresh(sb, ids);
-  const { data } = await sb.from("plus_subs").select("product,expires_at,revoked,trial,auto_renew").in("original_tx", ids);
+  const { data, error: e2 } = await sb.from("plus_subs").select("product,expires_at,revoked,trial,auto_renew").in("original_tx", ids);
+  if (e2) throw new Error("db");
   const now = Date.now();
   const act = (data || []).filter((s: any) => !s.revoked && s.expires_at && new Date(s.expires_at).getTime() > now)
     .sort((a: any, b: any) => new Date(b.expires_at).getTime() - new Date(a.expires_at).getTime());
