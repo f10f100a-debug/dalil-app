@@ -6,7 +6,7 @@ on:
       mode:
         description: "check أو apply"
         type: choice
-        options: [check, apply, shot]
+        options: [check, apply, shot, tester]
         default: check
 jobs:
   iap:
@@ -18,7 +18,7 @@ jobs:
       - name: Core tools (private)
         uses: actions/checkout@v4
         with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: "tools\nstore" }
-      - run: rm -rf tools && mv .core/tools tools && mkdir -p store && cp .core/store/iap-review.png store/ 2>/dev/null; rm -rf .core
+      - run: rm -rf tools && mv .core/tools tools && mkdir -p store && cp .core/store/iap-review.png store/ 2>/dev/null; cp .core/store/tester.txt store/ 2>/dev/null; rm -rf .core
       - run: pip install --quiet pyjwt cryptography
       - name: Subscriptions
         env:
@@ -26,4 +26,4 @@ jobs:
           ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           KEY_P8: ${{ secrets.ASC_KEY_P8 || secrets.ASC_KEY_P8_BASE64 }}
           MODE: ${{ inputs.mode }}
-        run: if [ "$MODE" = shot ]; then python3 tools/asc/iap_shot.py; else python3 tools/asc/iap_setup.py; fi
+        run: if [ "$MODE" = tester ]; then python3 tools/asc/tester_invite.py; elif [ "$MODE" = shot ]; then python3 tools/asc/iap_shot.py; else python3 tools/asc/iap_setup.py; fi
