@@ -3254,4 +3254,12 @@ st.textContent='@media (max-width:400px){#quick{right:max(6px,env(safe-area-inse
 +'body.embed:not(.fs) #quick{gap:4px;padding:6px 4px}body.embed:not(.fs) #quick button{min-width:0;flex-direction:column;gap:0;height:46px}body.embed:not(.fs) #quick button b{font-size:10px}}'
 +'html,body{max-width:100vw;overflow-x:hidden}';document.head.appendChild(st)}catch(e){}})();
 </script>
+<script>
+// 22 ديسمبر (تجربة dalil_lab_iconfix، أبو مالك «دون المساس باي كود او جزء اخر»): بالآيفون القديم (iOS 16) الأيقونة ما تتوسط داخل أزرار الطبقات/الشمال/موقعي/ملء الشاشة.
+// نفس الحجم والمكان واللون — بس طريقة التوسيط (flex بدل grid) وبدون الهامش الداخلي الافتراضي.
+(function(){try{if(localStorage.getItem('dalil_lab_iconfix')!=='1')return;const st=document.createElement('style');
+const B='#layersBtn,#northBtn,#gps,#fsBtn';
+st.textContent=B.split(',').map(x=>x+':not([hidden])').join(',')+'{display:flex;align-items:center;justify-content:center;padding:0}'+B.split(',').map(x=>x+' svg').join(',')+'{display:block;flex:none}';
+document.head.appendChild(st)}catch(e){}})();
+</script>
 </body></html>
