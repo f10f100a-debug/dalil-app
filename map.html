@@ -2974,6 +2974,82 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     const v=!!targetPoint&&!navigationActive;if(bt.hidden===v){bt.hidden=!v;try{syncNavCardSpace()}catch(e){}}}catch(e){}},700)})();
 </script>
 <script>
+// 21 ديسمبر (أبو مالك «افعل ماتراه مناسباً»، تجربة dalil_lab_camp): «⛺ وين أنصب؟» — تقييم مكان التخييم من 100 مع الأسباب:
+// بُعد مجرى الوادي (طبقة الأودية بالخريطة) + المطر حول المكان، الميلان (خطوط الكنتور)، ريح الليلة وجهة باب الخيمة، الصغرى، احتمال المطر،
+// ومكان أنسب قريب لو فيه. دليل بلس (القفل نفس صورة النقطة). بدون التجربة ولا سطر يشتغل.
+(function(){let on=false;try{on=localStorage.getItem('dalil_lab_camp')==='1'}catch(e){}if(!on)return;
+  let bt=null,sh=null,st=null;
+  const css='#cpSheet{position:fixed;inset:0;z-index:2147483001;background:rgba(20,16,10,.55);display:flex;align-items:flex-end;direction:rtl}#cpSheet .b{width:100%;background:#FBF7EE;color:#2A241B;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));font-family:inherit;font-size:15px;font-weight:500;line-height:1.6;max-height:92vh;overflow:auto}#cpSheet h3{margin:0 0 10px;font-size:18px;font-weight:800}#cpSheet .sc{display:flex;align-items:center;gap:12px;margin:4px 0 10px}#cpSheet .n{font-size:34px;font-weight:900;min-width:64px;text-align:center;border-radius:16px;padding:6px 8px;color:#fff}#cpSheet .lb{font-size:17px;font-weight:800}#cpSheet ul{margin:0;padding:0 18px 0 0}#cpSheet li{margin:4px 0}#cpSheet .dr{margin:10px 0;padding:10px 12px;border-radius:14px;background:#EFE6D2;font-size:15px;font-weight:700}#cpSheet .go{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;padding:12px;background:#3F6B3A;color:#fff;font-family:inherit;font-size:15px;font-weight:800}#cpSheet .cl{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;padding:12px;background:#E3D8C2;color:#2A241B;font-family:inherit;font-size:15px;font-weight:700}#cpSheet .nt{margin-top:10px;font-size:13px;color:#6E6250}#cpSheet .msg{padding:18px 0;text-align:center;font-weight:700}';
+  const DIRS=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'];
+  const dirName=d=>DIRS[Math.round(((d%360)+360)%360/45)%8];
+  const M=(a,b)=>{const k=111320,c=Math.cos(a.lat*Math.PI/180);return[(b.lng-a.lng)*k*c,(b.lat-a.lat)*k]};
+  // أقرب مسافة (متر) من نقطة لخط/خطوط GeoJSON
+  function distTo(p,geom){let best=1e9;const segs=g=>{if(!g)return;const t=g.type,c=g.coordinates;if(t==='LineString')line(c);else if(t==='MultiLineString')c.forEach(line);else if(t==='Polygon')c.forEach(line);else if(t==='MultiPolygon')c.forEach(pl=>pl.forEach(line))};
+    const line=cs=>{for(let i=1;i<cs.length;i++){const a=M(p,{lng:cs[i-1][0],lat:cs[i-1][1]}),b=M(p,{lng:cs[i][0],lat:cs[i][1]});const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?-(a[0]*dx+a[1]*dy)/L:0;t=Math.max(0,Math.min(1,t));const x=a[0]+t*dx,y=a[1]+t*dy,d=Math.hypot(x,y);if(d<best)best=d}};
+    segs(geom);return best}
+  function feats(layer){const out=[];try{const S=gl.getStyle().sources||{};for(const k of Object.keys(S)){if(!/^vt-/.test(k))continue;try{out.push(...gl.querySourceFeatures(k,{sourceLayer:layer}))}catch(e){}}}catch(e){}return out}
+  // التضاريس عند نقطة: أقرب وادي + الميلان من أقرب خطين كنتور مختلفين
+  function terrain(p,W,C){let wd=1e9,wn='';for(const f of W){const d=distTo(p,f.geometry);if(d<wd){wd=d;wn=(f.properties&&f.properties.name)||''}}
+    // نتأكد إن بيانات الخريطة نازلة حول المكان نفسه (خط كنتور خلال 3 كم) قبل ما نقول «مستوية» أو «ما فيه وادي»
+    let cov=false;const cs=[];for(const f of C){if(!cov&&distTo(p,f.geometry)<3000)cov=true;const e=+(f.properties&&f.properties.ele);if(!isFinite(e))continue;const d=distTo(p,f.geometry);if(d<700)cs.push({e,d})}
+    cs.sort((a,b)=>a.d-b.d);let slope=null;
+    // خطوط الكنتور كل 20 م تقريباً: لو ما فيه ولا خط خلال 700 م والبيانات نازلة = أرض مستوية
+    if(cs.length){const a=cs[0],b=cs.find(x=>x.e!==a.e);slope=b?Math.abs(b.e-a.e)/Math.max(30,a.d+b.d)*100:1.5}else if(cov)slope=1
+    return{wd,wn,slope,cov,has:C.length>0}}
+  function tScore(t,rainNear){let s=100;if(t.wd<60)s-=rainNear?60:45;else if(t.wd<150)s-=rainNear?35:25;else if(t.wd<300)s-=8;if(t.slope!=null){if(t.slope>25)s-=65;else if(t.slope>12)s-=25;else if(t.slope>6)s-=12}return s}
+  async function weather(p){const ring=[[0,0]];for(let i=0;i<6;i++){const a=i*Math.PI/3;ring.push([15000*Math.cos(a),15000*Math.sin(a)])}
+    const pts=ring.map(([dx,dy])=>({lat:p.lat+dy/111320,lng:p.lng+dx/(111320*Math.cos(p.lat*Math.PI/180))}));
+    const u='https://api.open-meteo.com/v1/forecast?latitude='+pts.map(q=>q.lat.toFixed(3)).join(',')+'&longitude='+pts.map(q=>q.lng.toFixed(3)).join(',')+'&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation_probability,precipitation&past_hours=12&forecast_hours=24&timezone=auto';
+    const r=await fetch(u);if(!r.ok)throw 0;let j=await r.json();if(!Array.isArray(j))j=[j];return j}
+  function nightOf(h){const T=h.time||[],idx=[];const now=Date.now();for(let i=0;i<T.length;i++){const hr=+String(T[i]).slice(11,13);const t=new Date(T[i]).getTime();if(t<now-3600e3)continue;if(hr>=18||hr<=9)idx.push(i)}return idx.length?idx:T.map((_,i)=>i)}
+  function paint(b,R){const col=R.s>=80?'#3F6B3A':R.s>=60?'#7A8B2E':R.s>=40?'#C08A2B':'#B23A2A',lab=R.s>=80?'مكان ممتاز للتخييم':R.s>=60?'مكان زين':R.s>=40?'مقبول بحذر':'ما ننصح تنصب هنا';
+    b.innerHTML='<h3>⛺ وين أنصب؟</h3><div class="sc"><div class="n" style="background:'+col+'">'+R.s+'</div><div class="lb">'+lab+'</div></div><ul>'+R.why.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(R.door?'<div class="dr">🚪 '+R.door+'</div>':'')+(R.alt?'<button type="button" class="go">📍 فيه مكان أنسب: '+R.alt.d+' م جهة '+R.alt.dir+' — ودّني له</button>':'')+'<div class="nt">تقييم تقريبي من الخرائط والطقس — شوف المكان بعينك، وابعد عن بطون الأودية وقت المطر.</div><button type="button" class="cl">إغلاق</button>';
+    b.querySelector('.cl').onclick=close;const g=b.querySelector('.go');if(g)g.onclick=()=>{try{targetPoint={lat:R.alt.lat,lng:R.alt.lng};navName.textContent='⛺ مكان أنسب للتخييم';updateNavigation();render0();status.textContent='⛺ مكان أنسب للتخييم — '+R.alt.d+' م من النقطة الأولى';try{probeRadar(targetPoint)}catch(e){}}catch(e){}close()}}
+  const render0=()=>{try{window.render?window.render():null}catch(e){}};
+  function close(){if(sh){sh.remove();sh=null}}
+  async function open(){const p=targetPoint;if(!p)return;if(!st){st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
+    close();sh=document.createElement('div');sh.id='cpSheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','وين أنصب');sh.innerHTML='<div class="b"><h3>⛺ وين أنصب؟</h3><div class="msg">⏳ أقرأ التضاريس والطقس حول المكان…</div><button type="button" class="cl">إغلاق</button></div>';
+    document.body.appendChild(sh);sh.addEventListener('click',e=>{if(e.target===sh)close()});sh.querySelector('.cl').onclick=close;const b=sh.querySelector('.b');
+    // نقرّب الخريطة على المكان عشان تنزل خطوط الكنتور والأودية بدقة
+    try{if(z<13)zoomTo(13);const[wx,wy]=world(p.lat,p.lng);cx=wx+innerWidth/2-originX;cy=wy+innerHeight/2-originY;render0()}catch(e){}
+    await new Promise(res=>{let done=false;const f=()=>{if(!done){done=true;res()}};try{gl.once('idle',f)}catch(e){}setTimeout(f,3500)});
+    if(!sh)return;
+    const W=feats('wadi').concat(feats('waterway')),C=feats('contour');const t=terrain(p,W,C);
+    let wx=null;try{wx=await weather(p)}catch(e){wx=null}if(!sh)return;
+    const why=[];let rainNear=false,door='',s;
+    if(wx&&wx[0]&&wx[0].hourly){const h=wx[0].hourly,I=nightOf(h);
+      const tmin=Math.min(...I.map(i=>h.temperature_2m[i])),gmax=Math.max(...I.map(i=>h.wind_gusts_10m[i]||0)),wmax=Math.max(...I.map(i=>h.wind_speed_10m[i]||0)),pp=Math.max(...I.map(i=>h.precipitation_probability[i]||0));
+      let sx=0,sy=0;I.forEach(i=>{const v=h.wind_speed_10m[i]||0,a=(h.wind_direction_10m[i]||0)*Math.PI/180;sx+=v*Math.sin(a);sy+=v*Math.cos(a)});const from=(Math.atan2(sx,sy)*180/Math.PI+360)%360;
+      const ringRain=Math.max(...wx.map(o=>(o.hourly&&o.hourly.precipitation||[]).reduce((a,x)=>a+(x||0),0)));rainNear=ringRain>=3||pp>=50;
+      s=tScore(t,rainNear);
+      if(gmax>=55){s-=25;why.push('💨 هبات ريح قوية الليلة تصل '+Math.round(gmax)+' كم/س — ثبّت الخيمة زين')}else if(gmax>=40){s-=12;why.push('💨 هبات ريح '+Math.round(gmax)+' كم/س الليلة')}else why.push('🍃 ريح الليلة هادية نسبياً (هبات '+Math.round(gmax)+' كم/س)');
+      if(pp>=60){s-=15;why.push('🌧️ احتمال مطر '+pp+'٪ الليلة')}else if(pp>=30){s-=8;why.push('🌦️ احتمال مطر '+pp+'٪')}
+      if(ringRain>=3)why.push('🌧️ فيه مطر حول المكان (لين 15 كم) آخر 12 ساعة أو الجايات — الأودية ممكن تجري');
+      if(tmin<=2){s-=10;why.push('🥶 الصغرى '+Math.round(tmin)+'° — جهّز الدفا، ولا تنام والدفاية أو الفحم شغّال بمكان مقفل')}else if(tmin<=6){s-=4;why.push('🌡️ الصغرى '+Math.round(tmin)+'°')}
+      if(wmax>=8)door='الريح الليلة من جهة '+dirName(from)+' — خلّ باب الخيمة جهة '+dirName(from+180)+'، وأوقف السيارة جهة '+dirName(from)+' تصد عنك الريح'}
+    else{s=tScore(t,false);why.push('📶 ما قدرت أجيب الطقس (يحتاج نت) — التقييم من التضاريس بس')}
+    if(t.wd<60)why.unshift('⚠️ المكان داخل مجرى '+(t.wn||'وادي/شعيب')+(rainNear?' — خطر سيل لو نزل مطر':' — لا تنصب فيه وقت المطر'));
+    else if(t.wd<150)why.unshift('⚠️ قريب من مجرى '+(t.wn||'وادي/شعيب')+' ('+Math.round(t.wd)+' م)');
+    else if(t.wd<300)why.unshift('〰️ فيه مجرى '+(t.wn||'شعيب')+' على بعد '+Math.round(t.wd)+' م');
+    else if(t.wd<1500)why.unshift('✅ بعيد عن مجاري الأودية ('+(t.wd>=1000?(t.wd/1000).toFixed(1)+' كم':Math.round(t.wd)+' م')+')');
+    else if(t.cov)why.unshift('✅ ما فيه مجرى وادي ظاهر خلال كيلو ونص');
+    else why.unshift('❔ ما قدرت أقرأ الأودية هنا (خريطة المنطقة ما نزلت) — انتبه لبطون الأودية بنفسك');
+    if(t.slope==null)why.splice(1,0,'❔ ما قدرت أقرأ الميلان هنا (الخريطة ما فيها خطوط تضاريس لهالمكان)');
+    else if(t.slope>25)why.splice(1,0,'⛰️ سفح جبل أو منحدر (ميلان ~'+Math.min(99,Math.round(t.slope))+'٪) — ما يصلح للخيمة');
+    else if(t.slope>12)why.splice(1,0,'⛰️ الأرض مايلة كثير (~'+Math.round(t.slope)+'٪)');
+    else if(t.slope>6)why.splice(1,0,'↗️ ميلان واضح (~'+Math.round(t.slope)+'٪)');
+    else why.splice(1,0,'✅ الأرض مستوية تقريباً');
+    s=Math.max(0,Math.min(100,Math.round(s)));
+    // مكان أنسب قريب (التضاريس بس): 250/500/800 م × 8 جهات
+    let alt=null;if(s<80&&t.has){const base=tScore(t,rainNear);let best=null;for(const r of[250,500,800])for(let k=0;k<8;k++){const a=k*Math.PI/4,q={lat:p.lat+r*Math.cos(a)/111320,lng:p.lng+r*Math.sin(a)/(111320*Math.cos(p.lat*Math.PI/180))};const tq=terrain(q,W,C);if(!tq.has||tq.wd<200)continue;const sq=tScore(tq,rainNear)-r/200;if(!best||sq>best.s)best={s:sq,q,r,dir:dirName(k*45)}}
+      if(best&&best.s>=base+15)alt={lat:best.q.lat,lng:best.q.lng,d:best.r,dir:best.dir}}
+    paint(b,{s,why,door,alt})}
+  setInterval(()=>{try{const nb=document.getElementById('satImgBtn')||document.getElementById('brNav')||document.getElementById('satNav');if(!nb)return;
+    if(!bt){bt=document.createElement('button');bt.type='button';bt.className='sat-nav';bt.id='campBtn';bt.onclick=e=>{e.stopPropagation();if(window.__pwLocked&&window.__pwLocked()){window.__pwSheet();return}open()};nb.after(bt)}
+    const lk=!!(window.__pwLocked&&window.__pwLocked()),lt=lk?'🔒 وين أنصب؟ — دليل بلس':'⛺ وين أنصب؟ (تقييم المكان للتخييم)';if(bt.textContent!==lt)bt.textContent=lt;
+    const v=!!targetPoint&&!navigationActive;if(bt.hidden===v){bt.hidden=!v;try{syncNavCardSpace()}catch(e){}}}catch(e){}},700)})();
+</script>
+<script>
 // 18 ديسمبر (أبو مالك: «الفقع نطوره ومدفوع»، تجربة dalil_lab_fqmap): مناطق الفقع على الخريطة مع طبقة الربيع —
 // اللون حسب مطر الوسم (رمادي ما كفى، ذهبي جيد، بني ممتاز)، وتحت الاسم «يطلع: …» أو كمية المطر.
 // 18 ديسمبر (أبو مالك: «كيف يعرف الناس انها فقع؟»): 🍄 كان يطلع شكل أسود (خط الخريطة ما فيه إيموجي ملوّن) ← «فقع منطقة X» بالكلام، و«ما يكفي للفقع». لغير المشترك تنقفل برّا منطقته (FL بالقفل)
