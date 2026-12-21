@@ -1,4 +1,4 @@
-// اشتراك دليل+ (آيفون): التحقق إن الشراء موقّع من أبل فعلاً، وحفظ حالة الاشتراك.
+// اشتراك دليل+ (آيفون + أندرويد 21 ديسمبر): التحقق إن الشراء من أبل/قوقل فعلاً، وحفظ حالة الاشتراك.
 //  - من التطبيق: {a:"sync", tok, jws:[...]} أو {a:"status", tok}   (tok = رقم عشوائي للجهاز/الحساب من التطبيق)
 //  - من أبل (App Store Server Notifications V2): {signedPayload}
 // كل توقيع لازم يرجع لشهادة أبل الجذرية G3 (تنزل من apple.com)، فما يقدر أحد يزوّر شراء.
@@ -70,10 +70,92 @@ async function saveTx(sb: any, t: any, renew: any = null, kind = "app") {
   return row.original_tx as string;
 }
 
+// ===== 21 ديسمبر (أبو مالك «نعم»): Google Play (أندرويد 1.11+) =====
+// الشراء يتأكد منه السيرفر نفسه عند قوقل (Android Publisher API بحساب خدمة GPLAY_SA)، فما يقدر أحد يزوّر.
+// بدون السر GPLAY_SA كل هذا طافي (gsync يرجع bad:["nosa"]) — الآيفون ما يتأثر أبداً.
+// original_tx = "g:" + رمز الشراء (الرمز ثابت مع التجديدات، ويتغيّر لو اشترك من جديد)
+let gTok: { v: string; exp: number } | null = null;
+const b64urlS = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64urlB = (u: Uint8Array) => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function gAccess(): Promise<string | null> {
+  if (gTok && gTok.exp > Date.now() + 60e3) return gTok.v;
+  const raw = Deno.env.get("GPLAY_SA");
+  if (!raw) return null;
+  const sa = JSON.parse(raw);
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64urlS(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claim = b64urlS(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/androidpublisher", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+  const der = Uint8Array.from(atob(String(sa.private_key).replace(/-----[^-]+-----/g, "").replace(/\s+/g, "")), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(head + "." + claim)));
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=" + head + "." + claim + "." + b64urlB(sig), signal: AbortSignal.timeout(10000) });
+  const j = await r.json().catch(() => ({}));
+  if (!j.access_token) throw new Error("gauth");
+  gTok = { v: j.access_token, exp: Date.now() + (Number(j.expires_in) || 3600) * 1000 };
+  return gTok.v;
+}
+const GAPI = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/" + BUNDLE + "/purchases/subscriptions";
+async function gGet(token: string): Promise<any> {
+  const at = await gAccess();
+  if (!at) throw new Error("nosa");
+  const r = await fetch(GAPI + "v2/tokens/" + encodeURIComponent(token), { headers: { authorization: "Bearer " + at }, signal: AbortSignal.timeout(10000) });
+  if (r.status === 404 || r.status === 410) return null;
+  if (!r.ok) throw new Error("g" + r.status);
+  return await r.json();
+}
+async function gSave(sb: any, token: string, s: any, kind: string) {
+  const li = (s.lineItems || []).find((x: any) => PRODUCTS.has(x.productId));
+  if (!li) throw new Error("product");
+  const st = String(s.subscriptionState || "");
+  const pend = st === "SUBSCRIPTION_STATE_PENDING" || st === "SUBSCRIPTION_STATE_PENDING_PURCHASE_CANCELED";
+  const row: Record<string, unknown> = {
+    original_tx: "g:" + token, product: li.productId,
+    // قوقل هو المرجع: لو انسحب الاشتراك (استرداد) تاريخ الانتهاء يرجع للوراء، وينتهي الاشتراك
+    expires_at: !pend && li.expiryTime ? new Date(li.expiryTime).toISOString() : null,
+    revoked: false, env: s.testPurchase ? "GoogleTest" : "Google", family: false,
+    trial: !!(li.offerPhase && li.offerPhase.freeTrial),
+    auto_renew: li.autoRenewingPlan ? li.autoRenewingPlan.autoRenewEnabled !== false : null,
+    last_tx: String(s.latestOrderId || ""), last_kind: kind, updated_at: new Date().toISOString(),
+  };
+  const { error } = await sb.from("plus_subs").upsert(row, { onConflict: "original_tx" });
+  if (error) throw error;
+  // قوقل يرجّع المبلغ لو الشراء ما تأكد خلال 3 أيام — نأكده من السيرفر
+  if (s.acknowledgementState === "ACKNOWLEDGEMENT_STATE_PENDING" && !pend) {
+    try {
+      const at = await gAccess();
+      await fetch(GAPI + "/" + encodeURIComponent(li.productId) + "/tokens/" + encodeURIComponent(token) + ":acknowledge",
+        { method: "POST", headers: { authorization: "Bearer " + at, "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(10000) });
+    } catch { /* يتأكد بالمرة الجاية */ }
+  }
+  const acc = s.externalAccountIdentifiers && s.externalAccountIdentifiers.obfuscatedExternalAccountId;
+  if (acc && UUID.test(acc)) await sb.from("plus_tokens").upsert({ tok: String(acc).toLowerCase(), original_tx: row.original_tx }, { onConflict: "tok,original_tx" });
+  return row.original_tx as string;
+}
+// نفس حد الآيفون: 6 أجهزة للاشتراك، الأقدم ينشال
+async function gLink(sb: any, otx: string, tok: string) {
+  const { data: ls } = await sb.from("plus_tokens").select("tok,created_at").eq("original_tx", otx).order("created_at", { ascending: true });
+  const linked = (ls || []).map((x: any) => x.tok);
+  if (!linked.includes(tok) && linked.length >= 6) await sb.from("plus_tokens").delete().eq("original_tx", otx).in("tok", linked.slice(0, linked.length - 5));
+  await sb.from("plus_tokens").upsert({ tok, original_tx: otx }, { onConflict: "tok,original_tx" });
+}
+// التجديد/الإلغاء: بدون إشعارات قوقل نسأل قوقل لما الاشتراك يقرب ينتهي (أو مرة كل 30 دقيقة لو منتهي)
+async function gRefresh(sb: any, ids: string[]) {
+  const g = ids.filter(x => x.startsWith("g:"));
+  if (!g.length || !Deno.env.get("GPLAY_SA")) return;
+  const { data } = await sb.from("plus_subs").select("original_tx,expires_at,updated_at").in("original_tx", g);
+  const now = Date.now();
+  const stale = (data || []).filter((r: any) => (!r.expires_at || new Date(r.expires_at).getTime() < now + 12 * 3600e3) && new Date(r.updated_at).getTime() < now - 30 * 60e3).slice(0, 3);
+  for (const r of stale) {
+    try { const tk = r.original_tx.slice(2), s = await gGet(tk); if (s) await gSave(sb, tk, s, "refresh"); } catch { /* نحاول بعدين */ }
+  }
+}
+
 async function status(sb: any, tok: string) {
   const { data: links } = await sb.from("plus_tokens").select("original_tx").eq("tok", tok);
   const ids = (links || []).map((x: any) => x.original_tx);
   if (!ids.length) return { plus: false };
+  await gRefresh(sb, ids);
   const { data } = await sb.from("plus_subs").select("product,expires_at,revoked,trial,auto_renew").in("original_tx", ids);
   const now = Date.now();
   const act = (data || []).filter((s: any) => !s.revoked && s.expires_at && new Date(s.expires_at).getTime() > now)
@@ -110,6 +192,21 @@ Deno.serve(async (req) => {
     }
   }
 
+  // إشعارات قوقل بلاي (Pub/Sub push): نتحقق من الاشتراك عند قوقل نفسه، فالإشعار المزوّر ما يغيّر شي
+  if (body?.message && typeof body.message.data === "string") {
+    try {
+      const n = JSON.parse(new TextDecoder().decode(b64u(body.message.data)));
+      const t = n.subscriptionNotification && n.subscriptionNotification.purchaseToken;
+      if (n.packageName === BUNDLE && t && /^[\w.\-]{10,400}$/.test(t)) {
+        const s = await gGet(t);
+        if (s) await gSave(sb, t, s, "rtdn/" + String(n.subscriptionNotification.notificationType || ""));
+      }
+    } catch (e) {
+      await sb.from("client_errors").insert({ msg: "plus rtdn: " + String((e as Error).message).slice(0, 200), src: "dalil-plus" }).then(() => {}, () => {});
+    }
+    return json(req, { ok: true });
+  }
+
   const tok = String(body?.tok || "").toLowerCase();
   if (!UUID.test(tok)) return json(req, { error: "tok" }, 400);
   if (body.a === "sync") {
@@ -129,6 +226,21 @@ Deno.serve(async (req) => {
           await sb.from("plus_tokens").delete().eq("original_tx", otx).in("tok", drop);
         }
         await sb.from("plus_tokens").upsert({ tok, original_tx: otx }, { onConflict: "tok,original_tx" });
+      } catch (e) { bad.push(String((e as Error).message).slice(0, 40)); }
+    }
+    return json(req, { ...(await status(sb, tok)), bad: bad.length ? bad : undefined });
+  }
+  if (body.a === "gsync") {
+    const list: any[] = Array.isArray(body.gp) ? body.gp.slice(0, 10) : [];
+    const bad: string[] = [];
+    for (const g of list) {
+      try {
+        const t = String(g && g.token || "");
+        if (!/^[\w.\-]{10,400}$/.test(t)) throw new Error("token");
+        const s = await gGet(t);
+        if (!s) throw new Error("notfound");
+        const otx = await gSave(sb, t, s, "app");
+        await gLink(sb, otx, tok);
       } catch (e) { bad.push(String((e as Error).message).slice(0, 40)); }
     }
     return json(req, { ...(await status(sb, tok)), bad: bad.length ? bad : undefined });
