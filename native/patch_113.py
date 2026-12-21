@@ -94,6 +94,10 @@ final class DalilPay: NSObject, WKScriptMessageHandler {
                 @unknown default: reply(["ok": false, "err": "unknown"])
                 }
             } catch { reply(["ok": false, "err": String(describing: error)]) }
+        case "buy1":
+            // 21 ديسمبر (بناء 73): احتياط StoreKit 1 — iOS 27 بـTestFlight يرجّع «انلغى» بدون نافذة مع StoreKit 2
+            guard let id = b["id"] as? String, let ts = b["tok"] as? String, let tok = UUID(uuidString: ts) else { reply(["ok": false, "err": "args"]); return }
+            reply(await DalilSK1.shared.buy(id, tok: tok))
         case "restore", "ents":
             if cmd == "restore" { do { try await AppStore.sync() } catch { reply(["ok": false, "err": "sync"]); return } }
             var list: [String] = []
@@ -109,6 +113,73 @@ final class DalilPay: NSObject, WKScriptMessageHandler {
         default:
             reply(["ok": false, "err": "cmd"])
         }
+    }
+}
+
+// 1.13 بناء 73: الشراء بالطريقة القديمة (StoreKit 1) — الصفحة تطلبه بس لما الجديدة ترجّع «انلغى»
+@available(iOS 15.0, *)
+final class DalilSK1: NSObject, SKProductsRequestDelegate, SKPaymentTransactionObserver {
+    static let shared = DalilSK1()
+    private var prodCont: CheckedContinuation<SKProduct?, Never>?
+    private var payCont: CheckedContinuation<[String: Any], Never>?
+    private var pid = ""
+    private var observing = false
+    private var req: SKProductsRequest?
+
+    func buy(_ id: String, tok: UUID) async -> [String: Any] {
+        guard SKPaymentQueue.canMakePayments() else { return ["ok": false, "err": "sk1 cannot pay"] }
+        let p: SKProduct? = await withCheckedContinuation { (c: CheckedContinuation<SKProduct?, Never>) in
+            DispatchQueue.main.async {
+                self.prodCont = c
+                let r = SKProductsRequest(productIdentifiers: [id]); self.req = r; r.delegate = self; r.start()
+            }
+        }
+        guard let prod = p else { return ["ok": false, "err": "sk1 noproduct"] }
+        return await withCheckedContinuation { (c: CheckedContinuation<[String: Any], Never>) in
+            DispatchQueue.main.async {
+                self.payCont = c; self.pid = id
+                if !self.observing { SKPaymentQueue.default().add(self); self.observing = true }
+                let pay = SKMutablePayment(product: prod)
+                pay.applicationUsername = tok.uuidString.lowercased()
+                SKPaymentQueue.default().add(pay)
+            }
+        }
+    }
+
+    func productsRequest(_ request: SKProductsRequest, didReceive response: SKProductsResponse) {
+        let first = response.products.first
+        DispatchQueue.main.async { self.prodCont?.resume(returning: first); self.prodCont = nil }
+    }
+
+    func request(_ request: SKRequest, didFailWithError error: Error) {
+        DispatchQueue.main.async { self.prodCont?.resume(returning: nil); self.prodCont = nil }
+    }
+
+    func paymentQueue(_ queue: SKPaymentQueue, updatedTransactions transactions: [SKPaymentTransaction]) {
+        for t in transactions where t.payment.productIdentifier == pid {
+            switch t.transactionState {
+            case .purchased:
+                queue.finishTransaction(t)
+                let id = pid
+                Task {
+                    var jws: [String] = []
+                    if let r = await Transaction.latest(for: id) { jws = [r.jwsRepresentation] }
+                    self.done(["ok": true, "state": "done", "jws": jws, "via": "sk1"])
+                }
+            case .failed:
+                queue.finishTransaction(t)
+                if let e = t.error as? SKError, e.code == .paymentCancelled { done(["ok": true, "state": "cancel", "via": "sk1"]) }
+                else { done(["ok": false, "err": "sk1 " + String(describing: t.error)]) }
+            case .deferred:
+                done(["ok": true, "state": "pending", "via": "sk1"])
+            default:
+                break
+            }
+        }
+    }
+
+    private func done(_ o: [String: Any]) {
+        DispatchQueue.main.async { self.payCont?.resume(returning: o); self.payCont = nil }
     }
 }
 '''
