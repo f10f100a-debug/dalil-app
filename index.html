@@ -9666,28 +9666,32 @@ window.__openGuide=function(){try{location.href='guide/';return false}catch(e){r
 // 21 ديسمبر (أبو مالك «ابدأ»): يشتغل تلقائياً لآيفون 1.13+ (مراجع أبل لازم يلقاه) — نسخ المتجر الحالية ما تتأثر
 (function(){try{if(localStorage.getItem('dalil_lab_plus')!=='1'&&!(()=>{try{const ua=navigator.userAgent,m=ua.match(/DalilApp\/(\d+)\.(\d+)/);return !!m&&!/Android/i.test(ua)&&(+m[1]>1||+m[2]>=13)}catch(e){return false}})())return}catch(e){return}
   const FN='https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-plus',IDS=['dalil.plus.yearly','dalil.plus.monthly'];
-  const H=()=>{try{return window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.dalilpay}catch(e){return null}};
+  // 21 ديسمبر (أبو مالك «نعم»): الأندرويد (1.11+ بدليل بلس) جسره DalilPayAndroid — نفس الأوامر والردود، والتحقق بالسيرفر a:"gsync"
+  const H=()=>{try{const w=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.dalilpay;if(w)return w}catch(e){}try{const A=window.DalilPayAndroid;if(A&&A.post)return {postMessage:o=>A.post(JSON.stringify(o))}}catch(e){}return null};
+  const AND=/DalilAndroid/i.test(navigator.userAgent||''),SN=AND?'قوقل بلاي':'أبل';
+  const pay=r=>r&&r.jws&&r.jws.length?{a:'sync',jws:r.jws}:r&&r.gp&&r.gp.length?{a:'gsync',gp:r.gp}:null;
   let tok=null;try{tok=localStorage.getItem('dalil_plus_tok')}catch(e){}
   if(!/^[0-9a-f-]{36}$/i.test(tok||'')){tok=(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));try{localStorage.setItem('dalil_plus_tok',tok)}catch(e){}}
   let st=null;try{st=JSON.parse(localStorage.getItem('dalil_plus_state')||'null')}catch(e){}
   const wait={};let n=0,payBusy=0;
-  window.__dalilPay=function(r){try{if(r&&r.rid&&wait[r.rid]){wait[r.rid](r);delete wait[r.rid];return}if(r&&r.cmd==='update'&&r.jws&&r.jws.length)sync(r.jws)}catch(e){}};
+  window.__dalilPay=function(r){try{if(r&&r.rid&&wait[r.rid]){wait[r.rid](r);delete wait[r.rid];return}if(r&&r.cmd==='update'&&pay(r))sync(pay(r))}catch(e){}};
   const call=(cmd,a)=>new Promise(res=>{const h=H();if(!h)return res({ok:false,err:'noapp'});const rid='p'+(++n)+'_'+Date.now();wait[rid]=res;
     setTimeout(()=>{if(wait[rid]){delete wait[rid];res({ok:false,err:'timeout'})}},cmd==='buy'||cmd==='buy1'||cmd==='restore'?300000:20000);try{h.postMessage(Object.assign({cmd,rid},a||{}))}catch(e){delete wait[rid];res({ok:false,err:'post'})}});
   const fire=()=>{try{window.dispatchEvent(new Event('dalilplus'));document.querySelectorAll('iframe').forEach(f=>{try{f.contentWindow.dispatchEvent(new Event('dalilplus'))}catch(e){}})}catch(e){}};
   function save(r){if(!r||typeof r.plus!=='boolean')return;st={plus:r.plus,exp:r.exp||null,product:r.product||null,trial:!!r.trial,at:Date.now()};try{localStorage.setItem('dalil_plus_state',JSON.stringify(st))}catch(e){}fire()}
   async function server(body){const r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({tok},body))});return r.json()}
-  async function sync(jws){try{const r=await server({a:'sync',jws});save(r);return r}catch(e){return null}}
-  async function refresh(){try{if(H()){const e=await call('ents');if(e.ok&&e.jws&&e.jws.length)return await sync(e.jws)}const r=await server({a:'status'});save(r);return r}catch(e){return null}}
+  async function sync(x){try{const r=await server(Array.isArray(x)?{a:'sync',jws:x}:x);save(r);return r}catch(e){return null}}
+  async function refresh(){try{if(H()){const e=await call('ents');if(e.ok&&pay(e))return await sync(pay(e))}const r=await server({a:'status'});save(r);return r}catch(e){return null}}
   window.DalilPlus={
     native:()=>!!H(),
     isPlus:()=>!!(st&&st.plus&&(!st.exp||new Date(st.exp).getTime()>Date.now())),
     state:()=>st,
     products:()=>call('products',{ids:IDS}),
-    async buy(id){payBusy++;const r=await call('buy',{id,tok}).finally(()=>payBusy--);if(r.ok&&r.state==='done'&&r.jws){const s=await sync(r.jws);return Object.assign({},r,{plus:!!(s&&s.plus)})}return r},
+    async buy(id){payBusy++;const r=await call('buy',{id,tok}).finally(()=>payBusy--);if(r.ok&&r.state==='done'&&pay(r)){const s=await sync(pay(r));return Object.assign({},r,{plus:!!(s&&s.plus)})}return r},
     async buy1(id){payBusy++;const r=await call('buy1',{id,tok}).finally(()=>payBusy--);if(r.ok&&r.state==='done'&&r.jws&&r.jws.length){const s=await sync(r.jws);return Object.assign({},r,{plus:!!(s&&s.plus)})}return r},
-    async restore(){const r=await call('restore');if(r.ok){const s=r.jws&&r.jws.length?await sync(r.jws):await refresh();return {ok:true,plus:!!(s&&s.plus)}}return r},
-    manage:()=>call('manage'),
+    async restore(){const r=await call('restore');if(r.ok){const s=pay(r)?await sync(pay(r)):await refresh();return {ok:true,plus:!!(s&&s.plus)}}return r},
+    manage:()=>call('manage',{id:st&&st.product||''}),
+    store:()=>SN,
     refresh};
   setTimeout(refresh,4000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!payBusy&&(!st||Date.now()-st.at>3600e3))refresh()});
@@ -9703,13 +9707,13 @@ window.__openGuide=function(){try{location.href='guide/';return false}catch(e){r
     stEl.textContent=on?(s.trial?'🎁 فترة مجانية':'✅ مشترك')+(plan?' — '+plan:'')+(s.exp?' · لين '+fmt(s.exp):''):'الربيع والفياض مجاناً بدائرة 50 كم حول منطقة تختارها. مع دليل بلس تشوفها بكل المملكة، وصورة النقطة من القمر، ومستشار الطلعة بدون حد أسئلة، ومؤشر الفقع بكل المملكة.';
     const b=(t,cls,fn)=>{const x=document.createElement('button');x.type='button';x.className='cp-btn '+cls;x.textContent=t;x.onclick=fn;return x};
     bt.innerHTML='';
-    if(!nat){bt.appendChild(Object.assign(document.createElement('div'),{textContent:'الاشتراك من تطبيق دليل على الآيفون (الإصدار 1.13 أو أحدث).',style:'font-size:13px;color:#6B5E4A'}));return}
+    if(!nat){bt.appendChild(Object.assign(document.createElement('div'),{textContent:AND?'الاشتراك يتوفر بتحديث تطبيق دليل الجاي على الأندرويد.':'الاشتراك من تطبيق دليل على الآيفون (الإصدار 1.13 أو أحدث).',style:'font-size:13px;color:#6B5E4A'}));return}
     if(!on)bt.appendChild(b('اشترك في دليل بلس','cp-btn-gold',()=>{try{localStorage.setItem('dalil_plus_open',String(Date.now()))}catch(e){}
       const t=document.querySelector('.tab[data-screen="track"]');if(t)t.click();
       const ping=()=>{try{const f=document.getElementById('trackMapFrame');if(f&&f.contentWindow)f.contentWindow.postMessage({type:'DALIL_PLUS_OPEN'},location.origin)}catch(e){}};setTimeout(ping,400);setTimeout(ping,1500)}));
-    else bt.appendChild(b('إدارة الاشتراك (أبل)','cp-btn-white',async()=>{const r=await P.manage();if(!(r&&r.ok))ms.textContent='ما قدرنا نفتح صفحة أبل — جرّب من إعدادات الجوال ← اسمك ← الاشتراكات'}));
-    bt.appendChild(b('استرجاع المشتريات','cp-btn-white',async e=>{const x=e.currentTarget;if(x.disabled)return;x.disabled=true;ms.textContent='⏳ نسترجع اشتراكك من أبل…';
-      const r=await P.restore();x.disabled=false;ms.textContent=r&&r.ok?(r.plus?'✅ رجع اشتراكك':'ما لقينا اشتراك فعّال على حساب أبل هذا'):'ما قدرنا نتصل بأبل — جرّب بعد شوي';paintCard()}));}
+    else bt.appendChild(b('إدارة الاشتراك ('+SN+')','cp-btn-white',async()=>{const r=await P.manage();if(!(r&&r.ok))ms.textContent=AND?'ما قدرنا نفتح قوقل بلاي — افتح متجر Play ← صورتك ← المدفوعات والاشتراكات':'ما قدرنا نفتح صفحة أبل — جرّب من إعدادات الجوال ← اسمك ← الاشتراكات'}));
+    bt.appendChild(b('استرجاع المشتريات','cp-btn-white',async e=>{const x=e.currentTarget;if(x.disabled)return;x.disabled=true;ms.textContent='⏳ نسترجع اشتراكك من '+SN+'…';
+      const r=await P.restore();x.disabled=false;ms.textContent=r&&r.ok?(r.plus?'✅ رجع اشتراكك':'ما لقينا اشتراك فعّال على حساب '+(AND?'قوقل':'أبل')+' هذا'):'ما قدرنا نتصل '+(AND?'بقوقل بلاي':'بأبل')+' — جرّب بعد شوي';paintCard()}));}
   window.addEventListener('dalilplus',paintCard);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',plusCard);else plusCard();
 })();
