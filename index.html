@@ -8931,6 +8931,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     }catch(e){ out.textContent = 'تعذّر الاتصال — تأكد من الإنترنت وحاول مرة ثانية.'; }
     advBusy = false; btn.disabled = false;
   });
+  // 22 ديسمبر (أبو مالك «نعم»): لو تساوت درجة الطقس ← الأعلى خضرة، بعدها الأقرب (كان الترتيب عشوائي)
   // 18 ديسمبر (أبو مالك «كلهم ابدأ»، تجربة dalil_lab_advwk): «وين أحسن طلعة هالويكند؟» — يرتّب أماكنك المحفوظة وأقرب الفياض الخضرا
   // حسب جو الخميس والجمعة والسبت (مطر، رعد، ريح، حرارة). بدون ذكاء اصطناعي ولا حد أسئلة — طلب توقعات وحد لكل الأماكن
   (function(){ let on = false; try{ on = localStorage.getItem('dalil_lab_advwk') === '1'; }catch(e){} if(!on) return;
@@ -8979,7 +8980,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
         let j = await (await fetch(u)).json(); if(!Array.isArray(j)) j = [j];
         const R = C.map((c, n)=>{ const d = j[n] && j[n].daily; if(!d) return null; let best = null;
           days.forEach(k=>{ const r = score(d, k); if(!best || r.sc > best.sc) best = {...r, k}; }); return best ? {...c, ...best} : null; }).filter(Boolean)
-          .sort((a, b)=>b.sc - a.sc || (a.kind === 'f' ? -1 : 1) || (a.km || 0) - (b.km || 0));
+          .sort((a, b)=>b.sc - a.sc || (b.kind === 'f' ? (b.pct || 0) : -1) - (a.kind === 'f' ? (a.pct || 0) : -1) || (a.km || 0) - (b.km || 0));
         const M = ['🥇', '🥈', '🥉'];
         out.innerHTML = R.slice(0, 6).map((r, n)=>'<div style="padding:8px 0;border-top:' + (n ? '1px solid var(--line)' : '0') + '"><b>' + (M[n] || '·') + ' ' + escapeHtml(r.name) + '</b>'
           + (r.kind === 'f' ? ' <span style="color:#2F6F22;font-weight:700">🌱 فيضة خضرا' + (r.pct != null ? ' ' + r.pct + '٪' : '') + '</span>' : '')
