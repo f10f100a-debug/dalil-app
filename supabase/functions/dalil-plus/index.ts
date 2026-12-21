@@ -58,9 +58,10 @@ async function saveTx(sb: any, t: any, renew: any = null, kind = "app") {
   };
   if (renew) row.auto_renew = renew.autoRenewStatus === 1;
   // ما نرجّع تاريخ الانتهاء للوراء لو وصلت معاملة أقدم بعد الأحدث
-  const { data: old } = await sb.from("plus_subs").select("expires_at,revoked").eq("original_tx", row.original_tx).maybeSingle();
-  // 21 ديسمبر (مراجعة): الاسترداد ما ينعكس بإعادة إيصال قديم من التطبيق — بس إشعار أبل (REFUND_REVERSED) يفكّه
-  if (kind === "app" && old?.revoked) row.revoked = true;
+  const { data: old } = await sb.from("plus_subs").select("expires_at,revoked,revoked_purchase").eq("original_tx", row.original_tx).maybeSingle();
+  if (row.revoked) row.revoked_purchase = Number(t.purchaseDate) || null;
+  // 21 ديسمبر (مراجعة): الاسترداد ما ينعكس بإعادة إيصال قديم من التطبيق — بس إشعار أبل (REFUND_REVERSED) أو شراء أحدث (اشترك من جديد) يفكّه
+  if (kind === "app" && old?.revoked && !row.revoked && (Number(t.purchaseDate) || 0) <= (Number(old.revoked_purchase) || Infinity)) { row.revoked = true; row.revoked_purchase = old.revoked_purchase; }
   if (old?.expires_at && row.expires_at && new Date(old.expires_at) > new Date(row.expires_at as string) && !row.revoked) delete row.expires_at;
   const { error } = await sb.from("plus_subs").upsert(row, { onConflict: "original_tx" });
   if (error) throw error;
