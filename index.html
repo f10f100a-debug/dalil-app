@@ -9662,7 +9662,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
 window.__openGuide=function(){try{location.href='guide/';return false}catch(e){return true}};</script>
 <script>
 // 22 ديسمبر (تجربة dalil_lab_narrow، أبو مالك «نعم»): الآيفون القديم أحياناً يوسّع إطار الخريطة أكثر من الشاشة ← نثبّت عرضه على عرض الشاشة
-(function(){try{if(localStorage.getItem('dalil_lab_narrow')!=='1')return;const st=document.createElement('style');st.textContent='#trackMapFrame{width:1px;min-width:100%}';document.head.appendChild(st)}catch(e){}})();
+(function(){try{if(localStorage.getItem('dalil_lab_narrow')!=='1')return;const st=document.createElement('style');st.textContent='@media (max-width:400px){html:not(.car) body #trackMapFrame{width:1px!important;min-width:100%!important;max-width:100%!important}}';document.head.appendChild(st)}catch(e){}})();
 </script>
 <script>
 // 15 ديسمبر (تجربة dalil_lab_plus، أبو مالك «نعم»): اشتراك دليل بلس — الشراء من أبل (التطبيق 1.13) والتحقق من السيرفر (dalil-plus)
