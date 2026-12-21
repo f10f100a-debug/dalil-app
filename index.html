@@ -8986,7 +8986,9 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
           + (r.kind === 'f' ? ' <span style="color:#2F6F22;font-weight:700">🌱 فيضة خضرا' + (r.pct != null ? ' ' + r.pct + '٪' : '') + '</span>' : '')
           + (r.km != null ? ' <span style="color:var(--text-faint)">· ' + Math.round(r.km) + ' كم</span>' : '')
           + '<div style="font-size:13px;margin-top:2px">' + label(r.sc) + ' — <b>' + advDayLabel(r.k) + '</b>: ' + escapeHtml(r.txt) + ' · عظمى ' + r.tx + '° · صغرى ' + r.tn + '°</div></div>').join('')
-          + '<small>ترتيب آلي من توقعات الطقس لأيام الخميس والجمعة والسبت — التوقعات تتغيّر، والإنذارات الرسمية من المركز الوطني للأرصاد.</small>';
+          + '<small>اخترنا لك الفياض الخضرا اللي خلال 200 كم منك وأماكنك المحفوظة، ورتّبناها حسب جو الخميس والجمعة والسبت (رعد، مطر، ريح، حر، برد). وإذا تساوى الجو، الأكثر خضرة ثم الأقرب.'
+          + (function(){ try{ const m = String(faydData && faydData.asof || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? ' نسبة الخضرة من صورة ' + (+m[3]) + ' ' + ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][+m[2] - 1] + '.' : ''; }catch(e){ return ''; } })()
+          + '<br>التوقعات تتغيّر، والإنذارات الرسمية من المركز الوطني للأرصاد.</small>';
       }catch(e){ out.textContent = 'تعذّر الحين — حاول بعد شوي.'; }
       btn.disabled = false;
     });
