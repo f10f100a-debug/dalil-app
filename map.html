@@ -1944,6 +1944,9 @@ function updateFaydCard(){const el=$('#navFayd'),b=$('#satNav');if(!el||!b)retur
     const fyL=true;
     if(fyL&&FYDENS&&r&&r[2]>0&&!r[5]&&!D.farm.has(hit)&&window.__springLvl){const s0=D.sites[hit],kd=/^(روضة|فيضة|خبراء|قاع)/.exec(s0[0]);
       window.__springLvl({lat:s0[1],lng:s0[2]}).then(L=>{if(!L)return fyShow(t);fyShow(['','🌱 خضرة خفيفة','🌿 خضرة متوسطة','🌿 خضرة كثيفة'][L.k]+(r[3]?' · '+r[3]+'٪ من '+(kd?'ال'+kd[1]:'المكان')+' أخضر':'')+' · صورة '+fyDate(L.asof))}).catch(()=>fyShow(t));return}
+    // 22 ديسمبر (تجربة dalil_lab_fyaround، أبو مالك «ايه»): فيضة ما فيها خضرة بس طبقة الربيع شافت عشب حولها ← نقول «حولها» بدل ما نتضارب مع «بدايات أولى»
+    let AR=false;try{AR=localStorage.getItem('dalil_lab_fyaround')==='1'}catch(_){}
+    if(AR&&r&&!r[2]&&!r[5]&&!D.farm.has(hit)&&window.__springLvl){const s1=D.sites[hit];window.__springLvl({lat:s1[1],lng:s1[2]}).then(L=>fyShow(L&&L.k>=1?t+' · 🌱 حولها عشب خفيف متفرق':t)).catch(()=>fyShow(t));return}
     fyShow(t)}).catch(()=>{})}
 // 23 نوفمبر (تجربة dalil_lab_sprmap): الطبقة هي الأساس هنا — زر كوبرنيكس صار «صورة أحدث»
 try{if(localStorage.getItem('dalil_lab_sprmap')!=='0'){const b=document.getElementById('satNav');if(b)b.textContent='🛰️ صورة أحدث من القمر — الدوائر الغامقة مزارع'}}catch(e){}
