@@ -9684,6 +9684,7 @@ window.__openGuide=function(){try{location.href='guide/';return false}catch(e){r
     state:()=>st,
     products:()=>call('products',{ids:IDS}),
     async buy(id){const r=await call('buy',{id,tok});if(r.ok&&r.state==='done'&&r.jws){const s=await sync(r.jws);return Object.assign({},r,{plus:!!(s&&s.plus)})}return r},
+    async buy1(id){const r=await call('buy1',{id,tok});if(r.ok&&r.state==='done'&&r.jws&&r.jws.length){const s=await sync(r.jws);return Object.assign({},r,{plus:!!(s&&s.plus)})}return r},
     async restore(){const r=await call('restore');if(r.ok){const s=r.jws&&r.jws.length?await sync(r.jws):await refresh();return {ok:true,plus:!!(s&&s.plus)}}return r},
     manage:()=>call('manage'),
     refresh};
