@@ -109,24 +109,30 @@ async function gSave(sb: any, token: string, s: any, kind: string) {
   if (!li) throw new Error("product");
   const st = String(s.subscriptionState || "");
   const pend = st === "SUBSCRIPTION_STATE_PENDING" || st === "SUBSCRIPTION_STATE_PENDING_PURCHASE_CANCELED";
+  // مراجعة 21 ديسمبر: الحالة نفسها تقرر (ملغي = يبقى لين نهاية المدة؛ معلّق/موقوف/منتهي/مسترد = ما فيه دخول)
+  const live = st === "SUBSCRIPTION_STATE_ACTIVE" || st === "SUBSCRIPTION_STATE_IN_GRACE_PERIOD" || st === "SUBSCRIPTION_STATE_CANCELED";
   const row: Record<string, unknown> = {
     original_tx: "g:" + token, product: li.productId,
     // قوقل هو المرجع: لو انسحب الاشتراك (استرداد) تاريخ الانتهاء يرجع للوراء، وينتهي الاشتراك
     expires_at: !pend && li.expiryTime ? new Date(li.expiryTime).toISOString() : null,
-    revoked: false, env: s.testPurchase ? "GoogleTest" : "Google", family: false,
-    trial: !!(li.offerPhase && li.offerPhase.freeTrial),
-    auto_renew: li.autoRenewingPlan ? li.autoRenewingPlan.autoRenewEnabled !== false : null,
+    revoked: !live, env: s.testPurchase ? "GoogleTest" : "Google", family: false,
+    trial: !!(li.offerPhase && li.offerPhase.freeTrial) || !!(li.offerDetails && li.offerDetails.offerId === "trial-2w"),
+    auto_renew: li.autoRenewingPlan ? li.autoRenewingPlan.autoRenewEnabled === true && st !== "SUBSCRIPTION_STATE_CANCELED" : null,
     last_tx: String(s.latestOrderId || ""), last_kind: kind, updated_at: new Date().toISOString(),
   };
   const { error } = await sb.from("plus_subs").upsert(row, { onConflict: "original_tx" });
   if (error) throw error;
   // قوقل يرجّع المبلغ لو الشراء ما تأكد خلال 3 أيام — نأكده من السيرفر
   if (s.acknowledgementState === "ACKNOWLEDGEMENT_STATE_PENDING" && !pend) {
+    let why = "";
     try {
       const at = await gAccess();
-      await fetch(GAPI + "/" + encodeURIComponent(li.productId) + "/tokens/" + encodeURIComponent(token) + ":acknowledge",
+      const r = await fetch(GAPI + "/" + encodeURIComponent(li.productId) + "/tokens/" + encodeURIComponent(token) + ":acknowledge",
         { method: "POST", headers: { authorization: "Bearer " + at, "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(10000) });
-    } catch { /* يتأكد بالمرة الجاية */ }
+      if (!r.ok) why = "http " + r.status;
+    } catch (e) { why = String((e as Error).message); }
+    // مراجعة 21 ديسمبر: لو التأكيد فشل (مثلاً صلاحية ناقصة) لازم نعرف — وإلا قوقل يرجّع المبلغ بعد 3 أيام
+    if (why) await sb.from("client_errors").insert({ msg: "plus gack: " + why.slice(0, 120), src: "dalil-plus" }).then(() => {}, () => {});
   }
   const acc = s.externalAccountIdentifiers && s.externalAccountIdentifiers.obfuscatedExternalAccountId;
   if (acc && UUID.test(acc)) await sb.from("plus_tokens").upsert({ tok: String(acc).toLowerCase(), original_tx: row.original_tx }, { onConflict: "tok,original_tx" });
@@ -145,7 +151,8 @@ async function gRefresh(sb: any, ids: string[]) {
   if (!g.length || !Deno.env.get("GPLAY_SA")) return;
   const { data } = await sb.from("plus_subs").select("original_tx,expires_at,updated_at").in("original_tx", g);
   const now = Date.now();
-  const stale = (data || []).filter((r: any) => (!r.expires_at || new Date(r.expires_at).getTime() < now + 12 * 3600e3) && new Date(r.updated_at).getTime() < now - 30 * 60e3).slice(0, 3);
+  const stale = (data || []).filter((r: any) => (!r.expires_at || new Date(r.expires_at).getTime() < now + 12 * 3600e3) && new Date(r.updated_at).getTime() < now - 30 * 60e3
+    && !(r.expires_at && new Date(r.expires_at).getTime() < now - 30 * 864e5)).slice(0, 3);
   for (const r of stale) {
     try { const tk = r.original_tx.slice(2), s = await gGet(tk); if (s) await gSave(sb, tk, s, "refresh"); } catch { /* نحاول بعدين */ }
   }
@@ -194,15 +201,24 @@ Deno.serve(async (req) => {
 
   // إشعارات قوقل بلاي (Pub/Sub push): نتحقق من الاشتراك عند قوقل نفسه، فالإشعار المزوّر ما يغيّر شي
   if (body?.message && typeof body.message.data === "string") {
+    // مراجعة 21 ديسمبر: الرابط في اشتراك Pub/Sub فيه ?k=<GPLAY_PUSH_KEY> — بدونه نرفض بصمت (بدون تسجيل أخطاء)
+    const pk = Deno.env.get("GPLAY_PUSH_KEY");
+    if (!pk || new URL(req.url).searchParams.get("k") !== pk) return json(req, { ok: false }, 403);
+    let n: any = null;
+    try { n = JSON.parse(new TextDecoder().decode(b64u(body.message.data))); } catch { return json(req, { ok: true }); }
+    if (!n || n.packageName !== BUNDLE) return json(req, { ok: true });
     try {
-      const n = JSON.parse(new TextDecoder().decode(b64u(body.message.data)));
+      const v = n.voidedPurchaseNotification && n.voidedPurchaseNotification.purchaseToken;
+      if (v && /^[\w.\-]{10,400}$/.test(v)) await sb.from("plus_subs").update({ revoked: true, last_kind: "rtdn/voided", updated_at: new Date().toISOString() }).eq("original_tx", "g:" + v);
       const t = n.subscriptionNotification && n.subscriptionNotification.purchaseToken;
-      if (n.packageName === BUNDLE && t && /^[\w.\-]{10,400}$/.test(t)) {
+      if (t && /^[\w.\-]{10,400}$/.test(t)) {
         const s = await gGet(t);
         if (s) await gSave(sb, t, s, "rtdn/" + String(n.subscriptionNotification.notificationType || ""));
       }
     } catch (e) {
+      // خطأ مؤقت (قوقل/الشبكة) ← 500 عشان Pub/Sub يعيد الإرسال
       await sb.from("client_errors").insert({ msg: "plus rtdn: " + String((e as Error).message).slice(0, 200), src: "dalil-plus" }).then(() => {}, () => {});
+      return json(req, { ok: false }, 500);
     }
     return json(req, { ok: true });
   }

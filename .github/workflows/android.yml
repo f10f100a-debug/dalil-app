@@ -442,7 +442,6 @@ jobs:
           import android.content.Intent;
           import android.net.Uri;
           import android.webkit.JavascriptInterface;
-          import com.android.billingclient.api.AcknowledgePurchaseParams;
           import com.android.billingclient.api.BillingClient;
           import com.android.billingclient.api.BillingClientStateListener;
           import com.android.billingclient.api.BillingFlowParams;
@@ -466,7 +465,7 @@ jobs:
           public class DalilPay extends Plugin implements PurchasesUpdatedListener {
               private BillingClient bc;
               private final Map<String, ProductDetails> cache = new HashMap<>();
-              private final List<Runnable> waiting = new ArrayList<>();
+              private final List<Object[]> waiting = new ArrayList<>();   // {rid, cmd, Runnable}
               private boolean connecting = false;
               private String buyRid = null;
 
@@ -496,23 +495,37 @@ jobs:
               }
 
               // الاتصال بمتجر قوقل مرة وحدة، والطلبات اللي تجي وقت الاتصال تنتظر
+              // مراجعة 21 ديسمبر: كل طلب ينتظر يحفظ رقمه، ولو الاتصال فشل (جوال بدون Play) كلهم ياخذون رد — ما يعلق أحد
               private synchronized void ready(Runnable r, String rid, String cmd) {
                   if (bc.isReady()) { r.run(); return; }
-                  waiting.add(r);
+                  waiting.add(new Object[]{ rid, cmd, r });
                   if (connecting) return;
                   connecting = true;
                   bc.startConnection(new BillingClientStateListener() {
                       @Override public void onBillingSetupFinished(BillingResult br) {
-                          List<Runnable> w;
+                          List<Object[]> w;
                           synchronized (DalilPay.this) { connecting = false; w = new ArrayList<>(waiting); waiting.clear(); }
-                          if (br.getResponseCode() == BillingClient.BillingResponseCode.OK) { for (Runnable x : w) x.run(); }
-                          else reply(rid, cmd, err("setup:" + br.getResponseCode()));
+                          boolean ok = br.getResponseCode() == BillingClient.BillingResponseCode.OK;
+                          for (Object[] x : w) {
+                              if (ok) ((Runnable) x[2]).run(); else reply((String) x[0], (String) x[1], err("setup:" + br.getResponseCode()));
+                          }
                       }
                       @Override public void onBillingServiceDisconnected() { synchronized (DalilPay.this) { connecting = false; } }
                   });
               }
 
+              // مراجعة 21 ديسمبر: الجسر يقبل بس من صفحة دليل نفسها (مو أي صفحة تنفتح داخل التطبيق)
               private void handle(String msg) {
+                  getActivity().runOnUiThread(() -> {
+                      String u = null;
+                      try { u = getBridge().getWebView().getUrl(); } catch (Exception e) { }
+                      String h = null;
+                      try { h = u == null ? null : Uri.parse(u).getHost(); } catch (Exception e) { }
+                      if (h == null || !(h.equals("dalilbarr.com") || h.equals("f10f100a-debug.github.io") || h.equals("localhost"))) return;
+                      handle2(msg);
+                  });
+              }
+              private void handle2(String msg) {
                   String rid = "", cmd = "";
                   try {
                       final JSONObject b = new JSONObject(msg);
@@ -521,7 +534,7 @@ jobs:
                       switch (cmd) {
                           case "products": { JSONArray ids = b.optJSONArray("ids"); ready(() -> products(R, C, ids), R, C); break; }
                           case "buy": { String id = b.optString("id"), tok = b.optString("tok"); ready(() -> buy(R, C, id, tok), R, C); break; }
-                          case "restore": case "ents": ready(() -> owned(R, C), R, C); break;
+                          case "restore": case "ents": ready(() -> owned(R, C, false), R, C); break;
                           case "manage": manage(R, C, b.optString("id")); break;
                           default: reply(R, C, err("cmd"));
                       }
@@ -615,7 +628,7 @@ jobs:
                           for (Purchase p : ps) if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) pend = true;
                           o.put("ok", true); o.put("state", g.length() > 0 ? "done" : pend ? "pending" : "cancel"); o.put("gp", g);
                       } else if (c == BillingClient.BillingResponseCode.USER_CANCELED) { o.put("ok", true); o.put("state", "cancel"); }
-                      else if (c == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) { owned(rid, cmd); return; }
+                      else if (c == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) { owned(rid, cmd, true); return; }
                       else { o.put("ok", false); o.put("err", "code:" + c + " " + br.getDebugMessage()); }
                       reply(rid, cmd, o);
                   } catch (Exception e) { reply(rid, cmd, err("json")); }
@@ -633,14 +646,19 @@ jobs:
               }
 
               // الاشتراكات الفعّالة على حساب قوقل بالجوال (للاسترجاع والتحقق اليومي)
-              private void owned(String rid, String cmd) {
+              private void owned(String rid, String cmd, boolean fromBuy) {
                   bc.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(), (br, ps) -> {
                       try {
                           if (br.getResponseCode() != BillingClient.BillingResponseCode.OK) { reply(rid, cmd, err("code:" + br.getResponseCode())); return; }
-                          JSONObject o = new JSONObject(); o.put("ok", true); o.put("state", "done"); o.put("gp", gp(ps)); reply(rid, cmd, o);
+                          JSONArray g = gp(ps);
+                          // مراجعة 21 ديسمبر: «مشترك من قبل» بس ما لقينا الاشتراك ← مو «تم الدفع»
+                          if (fromBuy && g.length() == 0) { reply(rid, cmd, err("owned")); return; }
+                          JSONObject o = new JSONObject(); o.put("ok", true); o.put("state", "done"); o.put("gp", g); reply(rid, cmd, o);
                       } catch (Exception e) { reply(rid, cmd, err("json")); }
                   });
               }
+
+              @Override protected void handleOnDestroy() { try { if (bc != null) bc.endConnection(); } catch (Exception e) { } super.handleOnDestroy(); }
 
               private void manage(String rid, String cmd, String id) {
                   getActivity().runOnUiThread(() -> {
