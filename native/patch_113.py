@@ -78,7 +78,13 @@ final class DalilPay: NSObject, WKScriptMessageHandler {
             guard let id = b["id"] as? String, let ts = b["tok"] as? String, let tok = UUID(uuidString: ts) else { reply(["ok": false, "err": "args"]); return }
             do {
                 guard let p = try await Product.products(for: [id]).first else { reply(["ok": false, "err": "noproduct"]); return }
-                let r = try await p.purchase(options: [.appAccountToken(tok)])
+                // 21 ديسمبر (بناء 71): iOS الجديد (27) يرجّع «انلغى» بدون نافذة لو الشراء مو مربوط بشاشة التطبيق ← confirmIn
+                let r: Product.PurchaseResult = try await Task { @MainActor () throws -> Product.PurchaseResult in
+                    if #available(iOS 17.0, *), let sc = self.web?.window?.windowScene {
+                        return try await p.purchase(confirmIn: sc, options: [.appAccountToken(tok)])
+                    }
+                    return try await p.purchase(options: [.appAccountToken(tok)])
+                }.value
                 switch r {
                 case .success(let v):
                     if case .verified(let t) = v { await t.finish() }
