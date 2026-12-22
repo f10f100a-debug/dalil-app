@@ -8978,7 +8978,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       try{
         if(typeof loadFayd === 'function') await loadFayd();
         if(pos && faydData && faydSites && Array.isArray(faydData.rows)){
-          let F = faydData.rows.map(r=>{ const s0 = faydSites[r[0]]; return s0 && r[2] > 0 && r[5] !== 13 && !(r[5] > 0 && r[5] !== 5) ? {name:s0[0], lat:s0[1], lng:s0[2], pct:r[3], kind:'f', km:haversine(pos.lat, pos.lng, s0[1], s0[2]) / 1000} : null; })
+          // 22 ديسمبر 23:06 (أبو مالك «فيضة الشفلحية ليه مادخلت»): 13 = من طبقة الربيع الدقيقة (مو «تحتاج تأكيد») — تدخل مع العادية واللي أكدها الميدان
+          let F = faydData.rows.map(r=>{ const s0 = faydSites[r[0]]; return s0 && r[2] > 0 && (!r[5] || r[5] === 5 || r[5] === 13) ? {name:s0[0], lat:s0[1], lng:s0[2], pct:r[3], kind:'f', km:haversine(pos.lat, pos.lng, s0[1], s0[2]) / 1000} : null; })
             .filter(r=>r && r.km <= 200);
           F = F.slice().sort((a, b)=>a.km - b.km).slice(0, 14).concat(F.slice().sort((a, b)=>(b.pct || 0) - (a.pct || 0)).slice(0, 6)).filter((r, i, A)=>A.indexOf(r) === i);
           C = C.concat(F);
