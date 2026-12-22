@@ -8973,7 +8973,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       for(let i = (wd(0) === 'Sat' && hr >= 12) ? 1 : 0; i < 8; i++){ if(WK.includes(wd(i))) days.push(i); else if(days.length) break; }
       const pos = state.pos;
       let C = windPlaces().filter(p=>p.key !== 'here' && validLatLng(p.lat, p.lng)).map(p=>({name:p.name, lat:p.lat, lng:p.lng, kind:'p'}));
-      if(pos) C = C.map(p=>({...p, km:haversine(pos.lat, pos.lng, p.lat, p.lng) / 1000})).filter(p=>p.km <= 400).sort((a, b)=>a.km - b.km);
+      if(pos) C = C.map(p=>({...p, km:haversine(pos.lat, pos.lng, p.lat, p.lng) / 1000})).filter(p=>p.km <= 400 && p.km >= 10).sort((a, b)=>a.km - b.km);
+      // 22 ديسمبر (أبو مالك «كيف يصير بيتنا افضل طلعه»): الأماكن المحفوظة اللي أقل من 10 كم منك (البيت والحارة) مو طلعة — تنشال، والباقي بعد الفياض الخضرا بنفس درجة الجو
       C = C.slice(0, 8);
       btn.disabled = true; out.textContent = '🏕️ نقرأ جو الويكند لأماكنك والفياض الخضرا…';
       try{
@@ -8989,7 +8990,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
           + '&timezone=Asia%2FRiyadh&forecast_days=8&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max';
         let j = await (await fetch(u)).json(); if(!Array.isArray(j)) j = [j];
         const tier = sc=>sc >= 90 ? 3 : sc >= 70 ? 2 : sc >= 50 ? 1 : 0, bkt = km=>km == null ? 0 : km <= 50 ? 0 : km <= 100 ? 1 : 2;
-        const val = r=>(r.kind === 'f' ? (r.pct || 0) : 30) - bkt(r.km) * 20;
+        const val = r=>r.kind === 'f' ? (r.pct || 0) - bkt(r.km) * 20 : -100 - (r.km || 0) / 1000;
         const R = C.map((c, n)=>{ const d = j[n] && j[n].daily; if(!d) return null; let best = null;
           days.forEach(k=>{ const r = score(d, k); if(!best || r.sc > best.sc) best = {...r, k}; }); return best ? {...c, ...best} : null; }).filter(Boolean)
           .sort((a, b)=>tier(b.sc) - tier(a.sc) || val(b) - val(a) || (a.km || 0) - (b.km || 0));
@@ -9000,7 +9001,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
           + (r.kind === 'f' ? ' <span style="color:#2F6F22;font-weight:700">🌱 ' + lvW(r.pct) + '</span>' + (r.pct != null ? ' <span style="color:var(--text-faint);font-size:12px">(' + r.pct + '٪ من الفيضة أخضر)</span>' : '') : '')
           + (r.km != null ? ' <span style="color:var(--text-faint)">· ' + Math.round(r.km) + ' كم منك</span>' + (top.length > 1 && r.km === nearK ? ' <span style="color:#8a5a1c;font-weight:700">📍 الأقرب لك</span>' : '') : '')
           + '<div style="font-size:13px;margin-top:2px">' + label(r.sc) + ' — <b>' + advDayLabel(r.k) + '</b>: ' + escapeHtml(r.txt) + ' · عظمى ' + r.tx + '° · صغرى ' + r.tn + '°</div></div>').join('')
-          + '<small>اخترنا لك الفياض الخضرا اللي خلال 200 كم منك وأماكنك المحفوظة، ورتّبناها بالجو أول (الخميس والجمعة والسبت: رعد، مطر، ريح، حر، برد)، بعدين الأقرب لك، بعدين الأكثر خضرة — والأبعد يتقدم بس لو خضرته أعلى بوضوح.'
+          + '<small>اخترنا لك الفياض الخضرا اللي خلال 200 كم منك، ومعها أماكنك المحفوظة اللي أبعد من 10 كم (بعد الفياض). رتّبناها بالجو أول (الخميس والجمعة والسبت: رعد، مطر، ريح، حر، برد)، بعدين الأقرب لك، بعدين الأكثر خضرة — والأبعد يتقدم بس لو خضرته أعلى بوضوح.'
           + (function(){ try{ const m = String(faydData && faydData.asof || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? ' نسبة الخضرة من صورة ' + (+m[3]) + ' ' + ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][+m[2] - 1] + '.' : ''; }catch(e){ return ''; } })()
           + '<br>التوقعات تتغيّر، والإنذارات الرسمية من المركز الوطني للأرصاد.</small>';
       }catch(e){ out.textContent = 'تعذّر الحين — حاول بعد شوي.'; }
