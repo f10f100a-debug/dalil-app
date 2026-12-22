@@ -3365,4 +3365,21 @@ document.head.appendChild(st)}catch(e){}})();
   hook();
 })();
 </script>
+<script>
+// 23 ديسمبر (تجربة dalil_lab_brsheet): جاي من «مسار البر» بقائمة المكان (br=1) ← يضغط زر مسار البر مرة وحدة لما يتحدد موقعك (نفس الزر وقفله)
+(function(){
+  let on=false;try{on=localStorage.getItem('dalil_lab_brsheet')==='1'&&new URLSearchParams(location.search).get('br')==='1'}catch(e){}
+  if(!on)return;
+  try{const u=new URL(location.href);u.searchParams.delete('br');history.replaceState(history.state,'',u.toString())}catch(e){}
+  let n=0;
+  const t=setInterval(()=>{
+    n++;
+    try{
+      const btn=document.getElementById('brNav');
+      if(btn&&!btn.hidden&&typeof targetPoint!=='undefined'&&targetPoint&&typeof gps!=='undefined'&&gps){clearInterval(t);btn.click();return}
+    }catch(e){clearInterval(t);return}
+    if(n>60)clearInterval(t);
+  },500);
+})();
+</script>
 </body></html>
