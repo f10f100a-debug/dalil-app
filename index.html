@@ -8989,7 +8989,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
           + '&timezone=Asia%2FRiyadh&forecast_days=8&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max';
         let j = await (await fetch(u)).json(); if(!Array.isArray(j)) j = [j];
         const tier = sc=>sc >= 90 ? 3 : sc >= 70 ? 2 : sc >= 50 ? 1 : 0, bkt = km=>km == null ? 0 : km <= 50 ? 0 : km <= 100 ? 1 : 2;
-        const val = r=>r.kind === 'f' ? (r.pct || 0) - bkt(r.km) * 20 : -100 - (r.km || 0) / 1000;
+        const val = r=>r.kind === 'f' ? (r.pct || 0) - bkt(r.km) * 30 : -100 - (r.km || 0) / 1000;
+        // 22 ديسمبر 23:13 (أبو مالك «نعم»): خصم المسافة 30 لكل فئة بدل 20 — الطلعة الأسبوعية غالباً قريبة
         const R = C.map((c, n)=>{ const d = j[n] && j[n].daily; if(!d) return null; let best = null;
           days.forEach(k=>{ const r = score(d, k); if(!best || r.sc > best.sc) best = {...r, k}; }); return best ? {...c, ...best} : null; }).filter(Boolean)
           .sort((a, b)=>tier(b.sc) - tier(a.sc) || val(b) - val(a) || (a.km || 0) - (b.km || 0));
