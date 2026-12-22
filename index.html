@@ -9739,7 +9739,7 @@ window.__openGuide=function(){try{location.href='guide/';return false}catch(e){r
 // 18 ديسمبر (أبو مالك «ابدأ»، تجربة paywall/plus): قائمة الفياض لغير المشترك = فياض منطقته المجانية (50 كم) بس.
 // القفل بس على آيفون فيه الشراء (DalilApp 1.13+) — الأندرويد والمتصفح والآيفون القديم مفتوحين
 (function(){
-  const buy=()=>(()=>{try{if(localStorage.getItem('dalil_pw_force')==='1')return true}catch(e){}const ua=navigator.userAgent,m=ua.match(/DalilApp\/(\d+)\.(\d+)/);return !!m&&!/Android/i.test(ua)&&(+m[1]>1||+m[2]>=13)&&!(+((ua.match(/OS (\d+)_/)||[])[1]||99)<15)&&false/*PLUS_OFF*/})();
+  const buy=()=>(()=>{try{if(localStorage.getItem('dalil_pw_force')==='1')return true}catch(e){}const ua=navigator.userAgent,m=ua.match(/DalilApp\/(\d+)\.(\d+)/);return !!m&&!/Android/i.test(ua)&&(+m[1]>1||+m[2]>=13)&&!(+((ua.match(/OS (\d+)_/)||[])[1]||99)<15)&&(false/*PLUS_OFF*/||localStorage.getItem('dalil_lab_paywall')==='1')})();
   window.__pwOpen=function(){try{localStorage.setItem('dalil_plus_open',String(Date.now()))}catch(e){}
     const t=document.querySelector('.tab[data-screen="track"]');if(t)t.click();
     const ping=()=>{try{const f=document.getElementById('trackMapFrame');if(f&&f.contentWindow)f.contentWindow.postMessage({type:'DALIL_PLUS_OPEN'},location.origin)}catch(e){}};setTimeout(ping,400);setTimeout(ping,1500)};
