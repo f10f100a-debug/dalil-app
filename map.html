@@ -3015,6 +3015,22 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     const line=cs=>{for(let i=1;i<cs.length;i++){const a=M(p,{lng:cs[i-1][0],lat:cs[i-1][1]}),b=M(p,{lng:cs[i][0],lat:cs[i][1]});const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?-(a[0]*dx+a[1]*dy)/L:0;t=Math.max(0,Math.min(1,t));const x=a[0]+t*dx,y=a[1]+t*dy,d=Math.hypot(x,y);if(d<best)best=d}};
     segs(geom);return best}
   function feats(layer){const out=[];try{const S=gl.getStyle().sources||{};for(const k of Object.keys(S)){if(!/^vt-/.test(k))continue;try{out.push(...gl.querySourceFeatures(k,{sourceLayer:layer}))}catch(e){}}}catch(e){}return out}
+  // 23 ديسمبر (أبو مالك: «كيف وهي سبخة او ماء فيها!؟» ← «نعم»): الماء والسبخة والقاع — نفس الطبقة الزرقاء «الماء اللي تجمّع بالسنين» + ماء/مستنقع الخريطة + سبخة/قاع مسمّى قريب
+  function inPoly(p,g){const ring=r=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];if(((yi>p.lat)!==(yj>p.lat))&&(p.lng<(xj-xi)*(p.lat-yi)/((yj-yi)||1e-12)+xi))c=!c}return c};
+    const poly=pl=>pl.length>0&&ring(pl[0])&&!pl.slice(1).some(ring);if(!g)return false;if(g.type==='Polygon')return poly(g.coordinates);if(g.type==='MultiPolygon')return g.coordinates.some(poly);return false}
+  const HT={};
+  // بلاطة الطبقة الزرقاء (زوم 12، ~34 م للبكسل): بيانات = فيها ماء، false = ما فيها ماء، undefined = ما قدرنا نجيبها (بدون نت)
+  async function histTile(x,y){const k=x+'/'+y;if(HT[k]!==undefined)return HT[k];try{const r=await fetch('https://storage.googleapis.com/global-surface-water/tiles2021/occurrence/12/'+x+'/'+y+'.png');if(r.ok){const bm=await createImageBitmap(await r.blob());const cv=document.createElement('canvas');cv.width=cv.height=256;const c2=cv.getContext('2d',{willReadFrequently:true});c2.drawImage(bm,0,0,256,256);HT[k]=c2.getImageData(0,0,256,256).data}else if(r.status===404||r.status===403)HT[k]=false}catch(e){}return HT[k]}
+  function px12(q){const Z=4096*256,la=q.lat*Math.PI/180;return{X:(q.lng+180)/360*Z,Y:(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*Z,mpp:156543.03*Math.cos(la)/4096}}
+  // أقرب ماء (متر) خلال rad حول النقطة من الطبقة الزرقاء؛ ok=false لو ما قدرنا نقرأ
+  async function histNear(q,rad){const{X,Y,mpp}=px12(q),R=Math.ceil(rad/mpp),need=new Set();for(let dy=-R;dy<=R;dy+=R||1)for(let dx=-R;dx<=R;dx+=R||1)need.add(Math.floor((X+dx)/256)+'/'+Math.floor((Y+dy)/256));
+    await Promise.all([...need].map(k=>{const a=k.split('/');return histTile(+a[0],+a[1])}));
+    let near=1e9,ok=false;for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const d=Math.hypot(dx,dy)*mpp;if(d>rad)continue;const x=Math.floor(X+dx),y=Math.floor(Y+dy),T=HT[Math.floor(x/256)+'/'+Math.floor(y/256)];if(T===undefined)continue;ok=true;if(!T)continue;if(T[((y&255)*256+(x&255))*4+3]>20&&d<near)near=d}
+    return{ok,near}}
+  // ماء أو مستنقع بالخريطة عند النقطة
+  function mapWet(q){for(const f of feats('water'))if(inPoly(q,f.geometry))return{n:(f.properties&&f.properties.name)||''};for(const f of feats('cover'))if(f.properties&&f.properties.kind==='wetland'&&inPoly(q,f.geometry))return{n:''};return null}
+  // سبخة/قاع/خبراء/غدير مسمّى قريب (مو أسماء الشعبان ولا الفياض)
+  function namedWet(q){let best=null;for(const f of feats('dalil')){const pr=f.properties||{},k=pr.kind,n=String(pr.name||'');if(k!=='سبخة'&&k!=='تجمع مياه')continue;if(k==='تجمع مياه'&&/^(شعيب|وادي|شعبان|شعب |تلعة|وديان|شعاب|فيضة|فياض|روضة|رياض)/.test(n))continue;const g=f.geometry;let d=1e9;if(g&&g.type==='Point'){const v=M(q,{lng:g.coordinates[0],lat:g.coordinates[1]});d=Math.hypot(v[0],v[1])}else d=distTo(q,g);if(!best||d<best.d)best={d,n:n||k}}return best}
   // التضاريس عند نقطة: أقرب وادي + الميلان من أقرب خطين كنتور مختلفين
   function terrain(p,W,C){let wd=1e9,wn='';for(const f of W){const d=distTo(p,f.geometry);if(d<wd){wd=d;wn=(f.properties&&f.properties.name)||''}}
     // نتأكد إن بيانات الخريطة نازلة حول المكان نفسه (خط كنتور خلال 3 كم) قبل ما نقول «مستوية» أو «ما فيه وادي»
@@ -3042,6 +3058,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     await new Promise(res=>{let done=false;const f=()=>{if(!done){done=true;res()}};try{gl.once('idle',f)}catch(e){}setTimeout(f,3500)});
     if(!sh)return;
     const W=feats('wadi').concat(feats('waterway')),C=feats('contour');const t=terrain(p,W,C);
+    const wP=histNear(p,300).catch(()=>({ok:false,near:1e9})),mw=mapWet(p),nw=namedWet(p);
     let wx=null;try{wx=await weather(p)}catch(e){wx=null}if(!sh)return;
     const why=[];let rainNear=false,door='',s;
     if(wx&&wx[0]&&wx[0].hourly){const h=wx[0].hourly,I=nightOf(h);
@@ -3066,10 +3083,17 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     else if(t.slope>12)why.splice(1,0,'⛰️ الأرض مايلة كثير (~'+Math.round(t.slope)+'٪)');
     else if(t.slope>6)why.splice(1,0,'↗️ ميلان واضح (~'+Math.round(t.slope)+'٪)');
     else why.splice(1,0,'✅ الأرض مستوية تقريباً');
+    const wt=await wP;if(!sh)return;const wet=!!mw||(wt.ok&&wt.near<=50);
+    if(wet){s=Math.min(s,15);why.unshift('❌ '+(mw?'المكان داخل ماء أو مستنقع':'هذا قاع أو سبخة يتجمّع فيه الماء بعد المطر')+((mw&&mw.n)||(nw&&nw.d<=1500&&nw.n)?' ('+((mw&&mw.n)||nw.n)+')':'')+' — لا تنصب فيه')}
+    else{if(wt.ok&&wt.near<=300){s-=35;why.unshift('⚠️ على حافة قاع أو سبخة يتجمّع فيه الماء ('+Math.round(wt.near)+' م) — ابعد عنه، خصوصاً لو فيه مطر')}
+      if(nw&&nw.d<=1000){s-=nw.d<=400?25:12;why.unshift('⚠️ قريب من '+nw.n+' ('+Math.round(nw.d)+' م) — ماء يتجمّع وقت المطر')}
+      if(!wt.ok)why.push('❔ ما قدرت أتأكد من السبخة والقاع (يحتاج نت)')}
     s=Math.max(0,Math.min(100,Math.round(s)));
     // مكان أنسب قريب (التضاريس بس): 250/500/800 م × 8 جهات
-    let alt=null;if(s<80&&t.has){const base=tScore(t,rainNear);let best=null;for(const r of[250,500,800])for(let k=0;k<8;k++){const a=k*Math.PI/4,q={lat:p.lat+r*Math.cos(a)/111320,lng:p.lng+r*Math.sin(a)/(111320*Math.cos(p.lat*Math.PI/180))};const tq=terrain(q,W,C);if(!tq.has||tq.wd<200)continue;const sq=tScore(tq,rainNear)-r/200;if(!best||sq>best.s)best={s:sq,q,r,dir:dirName(k*45)}}
-      if(best&&best.s>=base+15)alt={lat:best.q.lat,lng:best.q.lng,d:best.r,dir:best.dir}}
+    let alt=null;if(s<80&&t.has){const base=wet?40:tScore(t,rainNear);const cand=[];for(const r of[250,500,800])for(let k=0;k<8;k++){const a=k*Math.PI/4,q={lat:p.lat+r*Math.cos(a)/111320,lng:p.lng+r*Math.sin(a)/(111320*Math.cos(p.lat*Math.PI/180))};const tq=terrain(q,W,C);if(!tq.has||tq.wd<200)continue;cand.push({s:tScore(tq,rainNear)-r/200,q,r,dir:dirName(k*45)})}
+      cand.sort((x,y)=>y.s-x.s);
+      // المكان الأنسب ما يكون داخل ماء/سبخة ولا على حافتها (150 م)
+      for(const c of cand){if(c.s<base+15)break;if(mapWet(c.q))continue;const nq=namedWet(c.q);if(nq&&nq.d<=400)continue;let hw=null;try{hw=await histNear(c.q,150)}catch(e){}if(!sh)return;if(!hw||(hw.ok?hw.near<=150:wt.ok))continue;alt={lat:c.q.lat,lng:c.q.lng,d:c.r,dir:c.dir};break}}
     paint(b,{s,why,door,alt})}
   setInterval(()=>{try{const nb=document.getElementById('satImgBtn')||document.getElementById('brNav')||document.getElementById('satNav');if(!nb)return;
     if(!bt){bt=document.createElement('button');bt.type='button';bt.className='sat-nav';bt.id='campBtn';bt.onclick=e=>{e.stopPropagation();if(window.__pwLocked&&window.__pwLocked()){window.__pwSheet();return}open()};nb.after(bt)}
