@@ -1030,10 +1030,14 @@ if(BR_ON)(function(){let on=false;try{on=localStorage.getItem('dalil_lab_brkeep'
   window.__rtOn=1;
   const KEY='dalil_rt_v1',MAXAGE=6*3600e3,GAP=4*60e3,MINM=25,CAP=1500;
   let T={};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o&&o.t&&Date.now()-o.t<MAXAGE&&o.T)T=o.T}catch(e){}
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),T}))}catch(e){}};
+  // 22 ديسمبر: الرسالة الفاضية (فتح التطبيق قبل وصول المواقع/عضو غاب) تخفي المسار بس؛ المسح النهائي بعد 30 د فاضية
+  const EMPTYMAX=30*60e3;let live=false,emptySince=0;
+  try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o&&o.e){emptySince=o.e;if(Date.now()-o.e>EMPTYMAX){T={};emptySince=0;localStorage.removeItem(KEY)}}}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),T,e:emptySince}))}catch(e){}};
   const okC=c=>/^#[0-9A-Fa-f]{6}$/.test(c)?c:'#7A4E14';
   const dm=(a,b)=>{try{return distanceMeters({lat:a[0],lng:a[1]},{lat:b[0],lng:b[1]})}catch(e){return 0}};
   function fc(){const solid=[],gap=[],now=Date.now();
+    if(!live)return{type:'FeatureCollection',features:[]};
     for(const k in T){const m=T[k],P=m.p.filter(q=>now-q[2]<MAXAGE);m.p=P;let seg=[];
       for(let i=0;i<P.length;i++){const q=P[i];if(i&&q[2]-P[i-1][2]>GAP){if(seg.length>1)solid.push({c:m.c,g:seg});gap.push({c:m.c,g:[[P[i-1][1],P[i-1][0]],[q[1],q[0]]]});seg=[]}seg.push([q[1],q[0]])}
       if(seg.length>1)solid.push({c:m.c,g:seg})}
@@ -1048,12 +1052,15 @@ if(BR_ON)(function(){let on=false;try{on=localStorage.getItem('dalil_lab_brkeep'
   wrap();setTimeout(wrap,3000);
   window.addEventListener('message',e=>{try{if(e.origin!==location.origin||!e.data||e.data.type!=='DALIL_ROOM_UPDATE')return;wrap();
     const ms=(Array.isArray(e.data.marks)?e.data.marks:[]).filter(m=>m&&!m.car&&Number.isFinite(+m.lat)&&Number.isFinite(+m.lng));
-    if(!ms.length&&!e.data.rally){if(Object.keys(T).length){T={};try{localStorage.removeItem(KEY)}catch(_){}draw()}return}
+    if(!ms.length&&!e.data.rally){if(live){live=false;draw()}if(!emptySince){emptySince=Date.now();save()}wipe();return}
+    const wake=!live;live=true;if(emptySince){emptySince=0;save()}
     const now=Date.now();let ch=false;
     for(const m of ms){if(m.stale)continue;const k=String(m.name||'')+'|'+okC(String(m.color)),q=[+(+m.lat).toFixed(6),+(+m.lng).toFixed(6),now];
       const r=T[k]||(T[k]={c:okC(String(m.color)),p:[]}),last=r.p[r.p.length-1];
       if(!last||dm(last,q)>=MINM){r.p.push(q);if(r.p.length>CAP)r.p.splice(0,r.p.length-CAP);ch=true}}
-    if(ch){save();draw()}}catch(err){}});
+    if(ch){save();draw()}else if(wake)draw()}catch(err){}});
+  function wipe(){if(emptySince&&Date.now()-emptySince>EMPTYMAX&&Object.keys(T).length){T={};try{localStorage.removeItem(KEY)}catch(_){}draw()}}
+  setInterval(wipe,60e3);
   const t0=setInterval(()=>{if(typeof glReady!=='undefined'&&glReady){clearInterval(t0);draw()}},1000);
 })();
 (function(){let on=false;try{on=BR_ON&&localStorage.getItem('dalil_lab_mytracks')==='1'}catch(e){}if(!on)return;
