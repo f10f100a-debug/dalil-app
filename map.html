@@ -466,7 +466,7 @@ async function probeRadar(p,quiet){const el=$('#navRain');if(!el)return;if(!quie
     if(r.dbz!=null&&r.dbz>=55){const l2=await lightningAtPoint(p.lat,p.lng).catch(()=>null);if(targetPoint!==p)return;
       if(l2===false){el.textContent='⚠️ الرادار: قراءة قوية جدًا ('+r.dbz+' dBZ) بدون برق — غالبًا تشويش رادار وليس بردًا';return}}
     const tl=r.time?' '+new Date(r.time*1000).toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'}):'';
-    el.textContent=r.dbz==null?(lt?'⚡ عاصفة رعدية نشطة هنا (برق من القمر الصناعي) — غالبًا خارج تغطية الرادار':'☀️ الرادار'+tl+(FYC()?': ما فيه مطر الحين':': لا مطر هنا')):r.dbz<=20?'🌫️ الرادار'+tl+': صدى ضعيف هنا — غالبًا يتبخر قبل يوصل الأرض':(r.dbz>=45?'⛈️ ':'🌧️ ')+'الرادار'+tl+': '+rvClass(r.dbz)+' هنا ('+r.dbz+' dBZ)'}catch(e){el.textContent='تعذّر قراءة الرادار — تأكد من الاتصال';if(window.parent!==window&&parent.__dalilReport)parent.__dalilReport('probe: '+(e&&e.message),'map')}}
+    el.textContent=r.dbz==null?(lt?'⚡ عاصفة رعدية نشطة هنا (برق من القمر الصناعي) — غالبًا خارج تغطية الرادار':((()=>{try{return localStorage.getItem('dalil_lab_maptidy')==='1'}catch(e){return false}})()?'📡 الرادار الآن'+(tl?' ('+tl.trim()+')':'')+': ما فيه مطر هنا':'☀️ الرادار'+tl+(FYC()?': ما فيه مطر الحين':': لا مطر هنا'))):r.dbz<=20?'🌫️ الرادار'+tl+': صدى ضعيف هنا — غالبًا يتبخر قبل يوصل الأرض':(r.dbz>=45?'⛈️ ':'🌧️ ')+'الرادار'+tl+': '+rvClass(r.dbz)+' هنا ('+r.dbz+' dBZ)'}catch(e){el.textContent='تعذّر قراءة الرادار — تأكد من الاتصال';if(window.parent!==window&&parent.__dalilReport)parent.__dalilReport('probe: '+(e&&e.message),'map')}}
 // قراءة المطر حول وسط الخريطة (~60 كم) من نفس صورة الرادار المعروضة: إذا أغلبه ضعيف ننبّه إنه غالبًا ما يوصل الأرض
 // 13 نوفمبر (مقارنة أسبوعين بالمطارات): حائل والقصيم ورفحاء والدوادمي الرادار فيها يفوّت أغلب المطر ويقلّل شدته
 const RADAR_WEAK=[[26.5,28.8,40.5,43.5,'حائل'],[25.3,27.3,42.8,44.9,'القصيم'],[28.8,30.3,42.6,44.6,'رفحاء'],[23.8,25.3,43.4,45.1,'الدوادمي']];
@@ -3334,6 +3334,35 @@ document.head.appendChild(st)}catch(e){}})();
     const sub=c&&c.closest('.lp-row')&&c.closest('.lp-row').nextElementSibling;
     if(sub&&sub.classList.contains('lp-sub'))sub.textContent='نظرة سريعة على الخضرة · دقة 250 م · للربيع الدقيق استخدم زر 🌱 الربيع'}
   ren();
+})();
+</script>
+<script>
+// 22 ديسمبر (تجربة dalil_lab_maptidy، أبو مالك «الآن» + «اصلح»): سطر «متوقع مطر» تحت «الرادار الآن: ما فيه مطر هنا» من توقعات الأسبوع نفسها
+(function(){try{if(localStorage.getItem('dalil_lab_maptidy')!=='1')return}catch(e){return}
+  let W1=null,W2=null,at=0,busy=null;
+  const ymd=o=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh'}).format(new Date(Date.now()+(o||0)*864e5));
+  const wd=d=>new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{weekday:'long',timeZone:'Asia/Riyadh'}).format(new Date(d+'T12:00:00+03:00'));
+  const dn=d=>d===ymd()?'اليوم':d===ymd(1)?'بكرة':wd(d)+' '+(+d.slice(8));
+  function load(){if(busy)return busy;if(W1&&Date.now()-at<36e5)return Promise.resolve();
+    busy=Promise.all([fetch('data/rain-week.json?h='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null),fetch('data/rain-wk2.json?t='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null)])
+      .then(a=>{W1=a[0];W2=a[1];at=Date.now();busy=null});return busy}
+  function cell(D,la,ln){if(!D||!D.cells)return null;const i=Math.floor((la-D.lat0)/D.r),j=Math.floor((ln-D.lng0)/D.r);for(const c of D.cells)if(c[0]===i&&c[1]===j)return c;return null}
+  function text(p){const t=ymd();
+    const c1=cell(W1,p.lat,p.lng);if(c1&&W1.days)for(let d=0;d<W1.days.length;d++){const day=W1.days[d];if(day<t)continue;const k=2+d*3,m=c1[k]/10,a=c1[k+1];
+      if(m>=1&&a>=2)return '🌧️ متوقع مطر هنا: '+dn(day)+' (تقريباً '+(m>=10?Math.round(m):m.toFixed(1))+' ملم)'}
+    const c2=cell(W2,p.lat,p.lng);if(c2&&W2.days){let b=-1,bp=0;for(let d=0;d<W2.days.length;d++){const v=Math.min(90,c2[5+d]||0);if(v>bp){bp=v;b=d}}
+      if(b>=0&&bp>=35)return '🔭 احتمال مطر هنا: '+dn(W2.days[b])+' ('+(bp>=60?'عالي':'متوسط')+' '+bp+'٪)'}
+    if(c2&&W2.days){const w=Math.min(90,c2[2]||0);if(w>=20)return '🔭 الأسبوع الجاي ('+(+W2.days[0].slice(8))+'–'+(+W2.days[W2.days.length-1].slice(8))+'): احتمال مطر هنا '+(w>=60?'عالي':w>=35?'متوسط':'ضعيف')+' '+w+'٪'}
+    return ''}
+  let el=null;
+  function upd(){const r=document.getElementById('navRain');if(!r)return;
+    if(!el){el=document.createElement('div');el.id='navRainFc';el.className='nav-rain';el.hidden=true;r.parentNode.insertBefore(el,r.nextSibling)}
+    const p=typeof targetPoint!=='undefined'?targetPoint:null;
+    if(r.hidden||!p||!String(r.textContent).startsWith('📡 الرادار الآن')){el.hidden=true;return}
+    load().then(()=>{if((typeof targetPoint!=='undefined'?targetPoint:null)!==p||r.hidden){el.hidden=true;return}const s=text(p);el.textContent=s;el.hidden=!s}).catch(()=>{el.hidden=true})}
+  function hook(){const r=document.getElementById('navRain');if(!r){setTimeout(hook,1000);return}
+    new MutationObserver(upd).observe(r,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});upd()}
+  hook();
 })();
 </script>
 </body></html>
