@@ -2224,7 +2224,7 @@ body.wkc .wk-panel:not(.open) .wk-leg{display:none}body.wkc .wk-panel{padding:6p
       (W2ON
         // 23 نوفمبر (أبو مالك: «مثل زر الربيع»): سطر واحد للـ14 يوم يسحب يمين ويسار — الأسبوع الجاي بإطار متقطع
         ?'<div class="wk-days wk-one">'+D.days.map((d,i)=>wkHidden(i)?'':'<button type="button" data-d="'+i+'" class="'+(i===day?'on':'')+(i>=3?' far':'')+'">'+esc(dayName(d,i))+'</button>').join('')+
-          (W2&&W2.days?'<i class="wk-sep"></i>'+W2.days.map((d,k)=>'<button type="button" data-d="'+(8+k)+'" class="wk2d'+(day===8+k?' on':'')+'">'+esc(new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{weekday:'narrow',timeZone:'Asia/Riyadh'}).format(new Date(d+'T12:00:00+03:00')))+' '+(+d.slice(8))+'</button>').join('')+'<button type="button" data-d="7" class="wk2d wk2all'+(day===7?' on':'')+'">🔭 الأسبوع كامل</button>':'')+'</div>'
+          (W2&&W2.days?'<i class="wk-sep"></i>'+W2.days.map((d,k)=>'<button type="button" data-d="'+(8+k)+'" class="wk2d'+(day===8+k?' on':'')+'">'+esc(new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{weekday:((()=>{try{return localStorage.getItem('dalil_lab_maptidy')==='1'}catch(e){return false}})()?'long':'narrow'),timeZone:'Asia/Riyadh'}).format(new Date(d+'T12:00:00+03:00')))+' '+(+d.slice(8))+'</button>').join('')+'<button type="button" data-d="7" class="wk2d wk2all'+(day===7?' on':'')+'">🔭 الأسبوع كامل</button>':'')+'</div>'
         :'<div class="wk-days">'+D.days.map((d,i)=>wkHidden(i)?'':'<button type="button" data-d="'+i+'" class="'+(i===day?'on':'')+(i>=3?' far':'')+'">'+esc(dayName(d,i))+'</button>').join('')+'</div>')+(day>=7?'<div class="wk-leg">احتمال المطر <i style="background:#8FB6EA"></i>ضعيف <i style="background:#4F86D6"></i>متوسط <i style="background:#2457A6"></i>عالي · '+(day===7?'للأيام 8–14 كاملة':'لهذا اليوم')+'</div>':
       '<div class="wk-leg">ملم <i style="background:#CFE8FB"></i>1 <i style="background:#8CC4F2"></i>3 <i style="background:#4A90D9"></i>7 <i style="background:#2457A6"></i>15 <i style="background:#5B1F86;box-shadow:inset 0 0 0 20px rgba(239,228,207,.25)"></i>25+ · الباهت: النماذج مختلفة · 🟡 رعد</div>');
     bar.querySelector('.wk-x:not(.wk-play)').onclick=e=>{e.stopPropagation();btn.click()};
@@ -3318,5 +3318,22 @@ document.head.appendChild(st)}catch(e){}})();
     ['wlab-f','wlab-l','wlab-c'].forEach(id=>{if(gl.getLayoutProperty(id,'visibility')!==v)gl.setLayoutProperty(id,'visibility',v)});
     if(gl.getPaintProperty('water-now','raster-opacity')!==0)gl.setPaintProperty('water-now','raster-opacity',0);
   }catch(e){}},1000)})();
+</script>
+<script>
+// 22 ديسمبر (تجربة dalil_lab_maptidy، أبو مالك «اصلح … افعل ماتراه مناسباً»): ملاحظات صور X للخريطة
+(function(){try{if(localStorage.getItem('dalil_lab_maptidy')!=='1')return}catch(e){return}
+  const st=document.createElement('style');st.textContent=
+   '#sprLegend[style*="z-index: 30"]{z-index:59!important}'
+  +'body.full.has-target .badge{right:66px}'
+  +'body.full #layersPanel .lp-head{background:#FFFFFF!important}'
+  +':is(html[data-theme=dark],html[data-theme=red]) body.full #layersPanel .lp-head{background:#1F1B16!important}'
+  +'#layersPanel .lp-g{display:block;height:40px;border-radius:11px;font-size:13px;font-weight:700;font-family:inherit;box-shadow:none;padding:0 8px;line-height:normal}';
+  document.head.appendChild(st);
+  function ren(){const c=document.getElementById('lpNdvi');const sp=c&&c.parentNode&&c.parentNode.querySelector('span');
+    if(sp&&sp.firstChild&&sp.firstChild.nodeType===3)sp.firstChild.nodeValue='خضرة عامة (صورة خشنة) ';
+    const sub=c&&c.closest('.lp-row')&&c.closest('.lp-row').nextElementSibling;
+    if(sub&&sub.classList.contains('lp-sub'))sub.textContent='نظرة سريعة على الخضرة · دقة 250 م · للربيع الدقيق استخدم زر 🌱 الربيع'}
+  ren();
+})();
 </script>
 </body></html>
