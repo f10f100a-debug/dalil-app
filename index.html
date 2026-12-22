@@ -8972,11 +8972,9 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       const WK = ['Thu', 'Fri', 'Sat'], days = []; let hr = 0; try{ hr = +new Intl.DateTimeFormat('en-US', {hour:'numeric', hour12:false, timeZone:'Asia/Riyadh'}).format(new Date()); }catch(e){}
       for(let i = (wd(0) === 'Sat' && hr >= 12) ? 1 : 0; i < 8; i++){ if(WK.includes(wd(i))) days.push(i); else if(days.length) break; }
       const pos = state.pos;
-      let C = windPlaces().filter(p=>p.key !== 'here' && validLatLng(p.lat, p.lng)).map(p=>({name:p.name, lat:p.lat, lng:p.lng, kind:'p'}));
-      if(pos) C = C.map(p=>({...p, km:haversine(pos.lat, pos.lng, p.lat, p.lng) / 1000})).filter(p=>p.km <= 400 && p.km >= 10).sort((a, b)=>a.km - b.km);
-      // 22 ديسمبر (أبو مالك «كيف يصير بيتنا افضل طلعه»): الأماكن المحفوظة اللي أقل من 10 كم منك (البيت والحارة) مو طلعة — تنشال، والباقي بعد الفياض الخضرا بنفس درجة الجو
-      C = C.slice(0, 8);
-      btn.disabled = true; out.textContent = '🏕️ نقرأ جو الويكند لأماكنك والفياض الخضرا…';
+      // 22 ديسمبر 23:00 (أبو مالك «المحفوظه في اماكني لا تحسبها»): القائمة = الفياض الخضرا بس، أماكني ما تدخل
+      let C = [];
+      btn.disabled = true; out.textContent = '🏕️ نقرأ جو الويكند للفياض الخضرا القريبة…';
       try{
         if(typeof loadFayd === 'function') await loadFayd();
         if(pos && faydData && faydSites && Array.isArray(faydData.rows)){
@@ -8985,7 +8983,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
           F = F.slice().sort((a, b)=>a.km - b.km).slice(0, 14).concat(F.slice().sort((a, b)=>(b.pct || 0) - (a.pct || 0)).slice(0, 6)).filter((r, i, A)=>A.indexOf(r) === i);
           C = C.concat(F);
         }
-        if(!C.length){ out.textContent = pos ? 'احفظ أماكنك (المخيم، المقناص…) أو انتظر الفياض تخضر قريب منك — وبعدها نرتّبها لك.' : 'فعّل الموقع أو احفظ أماكنك عشان نرتّبها لك.'; btn.disabled = false; return; }
+        if(!C.length){ out.textContent = pos ? 'ما فيه فياض خضرا خلال 200 كم منك الحين.' : 'فعّل الموقع عشان نرتّب لك الفياض الخضرا القريبة منك.'; btn.disabled = false; return; }
         const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + C.map(c=>c.lat.toFixed(3)).join(',') + '&longitude=' + C.map(c=>c.lng.toFixed(3)).join(',')
           + '&timezone=Asia%2FRiyadh&forecast_days=8&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max';
         let j = await (await fetch(u)).json(); if(!Array.isArray(j)) j = [j];
@@ -9001,7 +8999,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
           + (r.kind === 'f' ? ' <span style="color:#2F6F22;font-weight:700">🌱 ' + lvW(r.pct) + '</span>' + (r.pct != null ? ' <span style="color:var(--text-faint);font-size:12px">(' + r.pct + '٪ من الفيضة أخضر)</span>' : '') : '')
           + (r.km != null ? ' <span style="color:var(--text-faint)">· ' + Math.round(r.km) + ' كم منك</span>' + (top.length > 1 && r.km === nearK ? ' <span style="color:#8a5a1c;font-weight:700">📍 الأقرب لك</span>' : '') : '')
           + '<div style="font-size:13px;margin-top:2px">' + label(r.sc) + ' — <b>' + advDayLabel(r.k) + '</b>: ' + escapeHtml(r.txt) + ' · عظمى ' + r.tx + '° · صغرى ' + r.tn + '°</div></div>').join('')
-          + '<small>اخترنا لك الفياض الخضرا اللي خلال 200 كم منك، ومعها أماكنك المحفوظة اللي أبعد من 10 كم (بعد الفياض). رتّبناها بالجو أول (الخميس والجمعة والسبت: رعد، مطر، ريح، حر، برد)، بعدين الأقرب لك، بعدين الأكثر خضرة — والأبعد يتقدم بس لو خضرته أعلى بوضوح.'
+          + '<small>اخترنا لك الفياض الخضرا اللي خلال 200 كم منك. رتّبناها بالجو أول (الخميس والجمعة والسبت: رعد، مطر، ريح، حر، برد)، بعدين الأقرب لك، بعدين الأكثر خضرة — والأبعد يتقدم بس لو خضرته أعلى بوضوح.'
           + (function(){ try{ const m = String(faydData && faydData.asof || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? ' نسبة الخضرة من صورة ' + (+m[3]) + ' ' + ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][+m[2] - 1] + '.' : ''; }catch(e){ return ''; } })()
           + '<br>التوقعات تتغيّر، والإنذارات الرسمية من المركز الوطني للأرصاد.</small>';
       }catch(e){ out.textContent = 'تعذّر الحين — حاول بعد شوي.'; }
