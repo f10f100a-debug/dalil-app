@@ -3291,16 +3291,17 @@ st.textContent=B.split(',').map(x=>x+':not([hidden])').join(',')+'{display:flex;
 document.head.appendChild(st)}catch(e){}})();
 // 22 ديسمبر (تجربة dalil_lab_water، أبو مالك «على جوالي»): ماء الغدران والخباري المحسوب من صور 10 م (حائل والقصيم) داخل زر «السيول»
 // يطلع مع طبقة السيول نفسها، والطبقة الخشنة (250 م) تنخفي وقت التجربة. البيانات: data/water-lab.json
+// (13:20 «نعم») البيانات بدون ماء المدن والأحواض الصناعية، والنقاط مجمّعة (pts ~1 كم) وتنخفي من زوم 10 لما يبين شكل الماء
 (function(){try{if(localStorage.getItem('dalil_lab_water')!=='1')return}catch(e){return}
   let asof='';document.addEventListener('click',e=>{try{if(!e.target.closest('#quick [data-q=water]'))return;setTimeout(()=>{const s=document.getElementById('status');if(s&&/^مياه السيول: الأزرق الفاتح/.test(s.textContent))s.textContent='مياه السيول: الأزرق الفاتح أماكن يتجمّع فيها الماء عادة، والأزرق الغامق ماء واقف بالغدران والخباري شافته صور القمر'+(asof?' (لين '+asof+')':'')+' — حائل والقصيم بس بالتجربة'},0)}catch(_){}});
   let st=0;const iv=setInterval(()=>{try{if(!hasGL()||!glOk()||!gl.getLayer('water-now'))return;
     if(st===0){st=1;fetch('data/water-lab.json?h='+Math.floor(Date.now()/36e5)).then(r=>r.json()).then(j=>{
-      const pts={type:'FeatureCollection',features:(j.features||[]).map(f=>{const r=f.geometry.coordinates[0];let x=0,y=0;r.forEach(p=>{x+=p[0];y+=p[1]});return{type:'Feature',properties:f.properties,geometry:{type:'Point',coordinates:[x/r.length,y/r.length]}}})};
+      const pts={type:'FeatureCollection',features:j.pts?j.pts.map(p=>({type:'Feature',properties:{ha:p[2]},geometry:{type:'Point',coordinates:[p[0],p[1]]}})):(j.features||[]).map(f=>{const r=f.geometry.coordinates[0];let x=0,y=0;r.forEach(p=>{x+=p[0];y+=p[1]});return{type:'Feature',properties:f.properties,geometry:{type:'Point',coordinates:[x/r.length,y/r.length]}}})};
       try{const a=String(j.asof||'');if(a.length>=3){const mo=+a.slice(0,-2),d=+a.slice(-2);asof=d+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][mo-1]}}catch(_){}
       gl.addSource('wlab',{type:'geojson',data:j});gl.addSource('wlab-p',{type:'geojson',data:pts});
       gl.addLayer({id:'wlab-f',type:'fill',source:'wlab',minzoom:10,layout:{visibility:'none'},paint:{'fill-color':'#1565ff','fill-opacity':.85}});
       gl.addLayer({id:'wlab-l',type:'line',source:'wlab',minzoom:10,layout:{visibility:'none'},paint:{'line-color':'#0b3fb3','line-width':1.2}});
-      gl.addLayer({id:'wlab-c',type:'circle',source:'wlab-p',maxzoom:11,layout:{visibility:'none'},paint:{'circle-color':'#1565ff','circle-radius':['interpolate',['linear'],['zoom'],5,2.5,10,5],'circle-stroke-color':'#fff','circle-stroke-width':1,'circle-opacity':['interpolate',['linear'],['zoom'],10,1,11,0],'circle-stroke-opacity':['interpolate',['linear'],['zoom'],10,1,11,0]}});
+      gl.addLayer({id:'wlab-c',type:'circle',source:'wlab-p',maxzoom:10,layout:{visibility:'none'},paint:{'circle-color':'#1565ff','circle-radius':['interpolate',['linear'],['zoom'],5,2.5,9.9,5],'circle-stroke-color':'#fff','circle-stroke-width':1}});
       st=2}).catch(()=>{st=0})}
     if(st!==2)return;
     const v=gl.getLayoutProperty('water-hist','visibility')||'none';
