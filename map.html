@@ -466,7 +466,7 @@ async function probeRadar(p,quiet){const el=$('#navRain');if(!el)return;if(!quie
     if(r.dbz!=null&&r.dbz>=55){const l2=await lightningAtPoint(p.lat,p.lng).catch(()=>null);if(targetPoint!==p)return;
       if(l2===false){el.textContent='⚠️ الرادار: قراءة قوية جدًا ('+r.dbz+' dBZ) بدون برق — غالبًا تشويش رادار وليس بردًا';return}}
     const tl=r.time?' '+new Date(r.time*1000).toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'}):'';
-    el.textContent=r.dbz==null?(lt?'⚡ عاصفة رعدية نشطة هنا (برق من القمر الصناعي) — غالبًا خارج تغطية الرادار':((()=>{try{return localStorage.getItem('dalil_lab_maptidy')==='1'}catch(e){return false}})()?'📡 الرادار الآن'+(tl?' ('+tl.trim()+')':'')+': ما فيه مطر هنا':'☀️ الرادار'+tl+(FYC()?': ما فيه مطر الحين':': لا مطر هنا'))):r.dbz<=20?'🌫️ الرادار'+tl+': صدى ضعيف هنا — غالبًا يتبخر قبل يوصل الأرض':(r.dbz>=45?'⛈️ ':'🌧️ ')+'الرادار'+tl+': '+rvClass(r.dbz)+' هنا ('+r.dbz+' dBZ)'}catch(e){el.textContent='تعذّر قراءة الرادار — تأكد من الاتصال';if(window.parent!==window&&parent.__dalilReport)parent.__dalilReport('probe: '+(e&&e.message),'map')}}
+    el.textContent=r.dbz==null?(lt?'⚡ عاصفة رعدية نشطة هنا (برق من القمر الصناعي) — غالبًا خارج تغطية الرادار':(true?'📡 الرادار الآن'+(tl?' ('+tl.trim()+')':'')+': ما فيه مطر هنا':'☀️ الرادار'+tl+(FYC()?': ما فيه مطر الحين':': لا مطر هنا'))):r.dbz<=20?'🌫️ الرادار'+tl+': صدى ضعيف هنا — غالبًا يتبخر قبل يوصل الأرض':(r.dbz>=45?'⛈️ ':'🌧️ ')+'الرادار'+tl+': '+rvClass(r.dbz)+' هنا ('+r.dbz+' dBZ)'}catch(e){el.textContent='تعذّر قراءة الرادار — تأكد من الاتصال';if(window.parent!==window&&parent.__dalilReport)parent.__dalilReport('probe: '+(e&&e.message),'map')}}
 // قراءة المطر حول وسط الخريطة (~60 كم) من نفس صورة الرادار المعروضة: إذا أغلبه ضعيف ننبّه إنه غالبًا ما يوصل الأرض
 // 13 نوفمبر (مقارنة أسبوعين بالمطارات): حائل والقصيم ورفحاء والدوادمي الرادار فيها يفوّت أغلب المطر ويقلّل شدته
 const RADAR_WEAK=[[26.5,28.8,40.5,43.5,'حائل'],[25.3,27.3,42.8,44.9,'القصيم'],[28.8,30.3,42.6,44.6,'رفحاء'],[23.8,25.3,43.4,45.1,'الدوادمي']];
@@ -1956,7 +1956,7 @@ function updateFaydCard(){const el=$('#navFayd'),b=$('#satNav');if(!el||!b)retur
     if(fyL&&FYDENS&&r&&r[2]>0&&!r[5]&&!D.farm.has(hit)&&window.__springLvl){const s0=D.sites[hit],kd=/^(روضة|فيضة|خبراء|قاع)/.exec(s0[0]);
       window.__springLvl({lat:s0[1],lng:s0[2]}).then(L=>{if(!L)return fyShow(t);fyShow(['','🌱 خضرة خفيفة','🌿 خضرة متوسطة','🌿 خضرة كثيفة'][L.k]+(r[3]?' · '+r[3]+'٪ من '+(kd?'ال'+kd[1]:'المكان')+' أخضر':'')+' · صورة '+fyDate(L.asof))}).catch(()=>fyShow(t));return}
     // 22 ديسمبر (تجربة dalil_lab_fyaround، أبو مالك «ايه»): فيضة ما فيها خضرة بس طبقة الربيع شافت عشب حولها ← نقول «حولها» بدل ما نتضارب مع «بدايات أولى»
-    let AR=false;try{AR=localStorage.getItem('dalil_lab_fyaround')==='1'}catch(_){}
+    let AR=false;try{AR=true}catch(_){}
     if(AR&&r&&!r[2]&&!r[5]&&!D.farm.has(hit)&&window.__springLvl){const s1=D.sites[hit];window.__springLvl({lat:s1[1],lng:s1[2]}).then(L=>fyShow(L&&L.k>=1?t+' · 🌱 حولها عشب خفيف متفرق':t)).catch(()=>fyShow(t));return}
     fyShow(t)}).catch(()=>{})}
 // 23 نوفمبر (تجربة dalil_lab_sprmap): الطبقة هي الأساس هنا — زر كوبرنيكس صار «صورة أحدث»
@@ -2224,7 +2224,7 @@ body.wkc .wk-panel:not(.open) .wk-leg{display:none}body.wkc .wk-panel{padding:6p
       (W2ON
         // 23 نوفمبر (أبو مالك: «مثل زر الربيع»): سطر واحد للـ14 يوم يسحب يمين ويسار — الأسبوع الجاي بإطار متقطع
         ?'<div class="wk-days wk-one">'+D.days.map((d,i)=>wkHidden(i)?'':'<button type="button" data-d="'+i+'" class="'+(i===day?'on':'')+(i>=3?' far':'')+'">'+esc(dayName(d,i))+'</button>').join('')+
-          (W2&&W2.days?'<i class="wk-sep"></i>'+W2.days.map((d,k)=>'<button type="button" data-d="'+(8+k)+'" class="wk2d'+(day===8+k?' on':'')+'">'+esc(new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{weekday:((()=>{try{return localStorage.getItem('dalil_lab_maptidy')==='1'}catch(e){return false}})()?'long':'narrow'),timeZone:'Asia/Riyadh'}).format(new Date(d+'T12:00:00+03:00')))+' '+(+d.slice(8))+'</button>').join('')+'<button type="button" data-d="7" class="wk2d wk2all'+(day===7?' on':'')+'">🔭 الأسبوع كامل</button>':'')+'</div>'
+          (W2&&W2.days?'<i class="wk-sep"></i>'+W2.days.map((d,k)=>'<button type="button" data-d="'+(8+k)+'" class="wk2d'+(day===8+k?' on':'')+'">'+esc(new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{weekday:(true?'long':'narrow'),timeZone:'Asia/Riyadh'}).format(new Date(d+'T12:00:00+03:00')))+' '+(+d.slice(8))+'</button>').join('')+'<button type="button" data-d="7" class="wk2d wk2all'+(day===7?' on':'')+'">🔭 الأسبوع كامل</button>':'')+'</div>'
         :'<div class="wk-days">'+D.days.map((d,i)=>wkHidden(i)?'':'<button type="button" data-d="'+i+'" class="'+(i===day?'on':'')+(i>=3?' far':'')+'">'+esc(dayName(d,i))+'</button>').join('')+'</div>')+(day>=7?'<div class="wk-leg">احتمال المطر <i style="background:#8FB6EA"></i>ضعيف <i style="background:#4F86D6"></i>متوسط <i style="background:#2457A6"></i>عالي · '+(day===7?'للأيام 8–14 كاملة':'لهذا اليوم')+'</div>':
       '<div class="wk-leg">ملم <i style="background:#CFE8FB"></i>1 <i style="background:#8CC4F2"></i>3 <i style="background:#4A90D9"></i>7 <i style="background:#2457A6"></i>15 <i style="background:#5B1F86;box-shadow:inset 0 0 0 20px rgba(239,228,207,.25)"></i>25+ · الباهت: النماذج مختلفة · 🟡 رعد</div>');
     bar.querySelector('.wk-x:not(.wk-play)').onclick=e=>{e.stopPropagation();btn.click()};
@@ -3321,7 +3321,7 @@ document.head.appendChild(st)}catch(e){}})();
 </script>
 <script>
 // 22 ديسمبر (تجربة dalil_lab_maptidy، أبو مالك «اصلح … افعل ماتراه مناسباً»): ملاحظات صور X للخريطة
-(function(){try{if(localStorage.getItem('dalil_lab_maptidy')!=='1')return}catch(e){return}
+(function(){try{}catch(e){return}
   const st=document.createElement('style');st.textContent=
    '#sprLegend[style*="z-index: 30"]{z-index:59!important}'
   +'body.full.has-target .badge{right:66px}'
@@ -3338,7 +3338,7 @@ document.head.appendChild(st)}catch(e){}})();
 </script>
 <script>
 // 22 ديسمبر (تجربة dalil_lab_maptidy، أبو مالك «الآن» + «اصلح»): سطر «متوقع مطر» تحت «الرادار الآن: ما فيه مطر هنا» من توقعات الأسبوع نفسها
-(function(){try{if(localStorage.getItem('dalil_lab_maptidy')!=='1')return}catch(e){return}
+(function(){try{}catch(e){return}
   let W1=null,W2=null,at=0,busy=null;
   const ymd=o=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh'}).format(new Date(Date.now()+(o||0)*864e5));
   const wd=d=>new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{weekday:'long',timeZone:'Asia/Riyadh'}).format(new Date(d+'T12:00:00+03:00'));

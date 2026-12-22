@@ -2494,7 +2494,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(++taps < 5) return; taps = 0;
       let box = document.getElementById('labBox'); if(box){ box.remove(); return; }
       box = document.createElement('div'); box.id = 'labBox'; box.style.cssText = 'margin-top:10px;text-align:right;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;line-height:1.9';
-      const LABS = [['dalil_lab_locwait', '⏳ «نحدد موقعك…» بدل «نحتاج موقعك» لما الموقع شغّال وننتظر أول قراءة (مثل الرجوع من الخريطة)'], ['dalil_lab_brsheet', '🛣️ «مسار البر» بقائمة المكان: يفتح الخريطة ويرسم الطرق والدروب لين المكان (يحتاج تجربة مسار البر)'], ['dalil_lab_barrtidy', '🌱 صفحة البر أرتب: بحث واحد يتسكّر بعد الاختيار، المربعات والفياض ما تنكسر بالشاشات الصغيرة، عدد البقع مضبوط والأسماء المتشابهة مرقّمة، الطيور بأرقام الأشهر بدون الأسماء العلمية، ومسافة الأحداث بدون فاصلة'], ['dalil_lab_maptidy', '🗺️ الخريطة أرتب: مفتاح ألوان الربيع فوق الأزرار، زر خرائط Google بحجمه، أيام الأمطار بأسمائها، المسطرة ما تدخل تحت الأزرار، ورأس الطبقات واضح'], ['dalil_lab_cmptidy', '🧭 البوصلة والأماكن والأجواء أوضح: الإحداثيات باهتة لين يتحدد موقعك بدقة، قمر بالليل بدل الشمس، أزرار نوع الإحداثية، عناوين الترحيب بالليلي، خانة البحث بالأماكن، و«متى المطر؟» والأسبوع الجاي والرياح بالأجواء'], ['dalil_lab_roomtrail', '🚙 غرفة الرحلة: مسار كل واحد من الربع + مسار البر لأي واحد'], ['dalil_lab_advwk', '🏕️ المستشار: «وين أحسن طلعة هالويكند؟» — أماكنك والفياض الخضرا حسب الجو'], ['dalil_lab_fqmap', '🍄 مناطق الفقع على الخريطة (مع طبقة الربيع)'], ['dalil_lab_plus', '⭐ اشتراك دليل بلس الحقيقي (يحتاج نسخة الآيفون 1.13 — بالتجربة ما يخصم فلوس)'], ['dalil_lab_mapmem', '🗺️ الخريطة أخف على الجوال (ما تطيح عند التكبير، ولو طاحت ترجعك لنفس المكان)'], ['dalil_lab_camp', '⛺ وين أنصب؟ تقييم مكان التخييم (الأودية، الميلان، ريح الليلة وباب الخيمة، الصغرى، ومكان أنسب قريب)'], ['dalil_lab_water', '💧 ماء الغدران والخباري (حائل والقصيم) داخل زر «السيول»'], ['dalil_lab_fyalias', '🏷️ فياض بنفس الاسم: البقع اللي حددتها جنب الشفلحية تنكتب «فيضة الشفلحية»'], ['dalil_lab_fyaround', '🌱 «حولها عشب خفيف» بدل «بداية ربيع» للفياض اللي العشب حولها مو داخلها'], ['dalil_lab_satimg', '🛰️ صورة النقطة داخل دليل (أحدث صور القمر للنقطة — طبيعي والخضرة)'], ['dalil_lab_paywall', '👁️ معاينة «غير مشترك»: الربيع والفياض بدائرة 50 كم حول منطقتك والباقي مقفل + شاشة دليل بلس (آيفون 1.13 بس)'], ['dalil_lab_brpre', '🛣️ مسار البر: الدروب تنزل لحالها وعندك نت (حولك ~100 كم + طريقك للوجهة) + يرسم خط متقطع لو أقرب درب لين 25 كم'], ['dalil_lab_fontsz', '🔠 حجم الكتابة: عادي / كبير / كبير جدًا (يطلع أول الإعدادات)'], ['dalil_lab_satlink', '📡 زر «صورة القمر» لأي نقطة بالخريطة (يفتح صورة آخر أسبوعين للنقطة نفسها)'], ['dalil_lab_springlab', '🌱 طبقة ربيع تجريبية (صور أحدث مع تصحيح المبالغة)'], ['dalil_lab_navpeek', '🧭 أثناء التوجيه: اسحب البطاقة لتحت تصير شريط رفيع (المسافة والوقت) والخريطة تبان كاملة'], ['dalil_lab_wxifs', '🌡️ حرارة الليل أدق: من نموذج أدق للبر (يطفّي تصحيح المحطات)'], ['dalil_lab_brkeep', '🛣️ مسار البر ما يختفي لما تختار نقطة ثانية (وقت التوجيه يسألك أول)'], ['dalil_lab_cmpkeep', '🧭 «بالبوصلة» من الخريطة بدون ما يضيع مسار البر المرسوم'], ['dalil_lab_eta', '⏱️ وقت الوصول بمسار البر: يحسب كل جزء باقي حسب نوع طريقه (بدل سرعتك الحين لكل المسافة) — ما يتقلب 22 د ثم 52 د'], ['dalil_lab_mytracks', '🛤️ دروبي: رحلاتك المسجّلة («ابدأ التسجيل») على دروب مو مرسومة تطلع بالخريطة ويستخدمها مسار البر — كلها بجوالك'], ['dalil_lab_wxobs', '🌡️ الأجواء أدق: حرارة مصححة بالرصد، «صحو» بدل الغيم الخفيف، واسم مكانك فوق الحرارة'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
+      const LABS = [['dalil_lab_brsheet', '🛣️ «مسار البر» بقائمة المكان: يفتح الخريطة ويرسم الطرق والدروب لين المكان (يحتاج تجربة مسار البر)'], ['dalil_lab_roomtrail', '🚙 غرفة الرحلة: مسار كل واحد من الربع + مسار البر لأي واحد'], ['dalil_lab_advwk', '🏕️ المستشار: «وين أحسن طلعة هالويكند؟» — أماكنك والفياض الخضرا حسب الجو'], ['dalil_lab_fqmap', '🍄 مناطق الفقع على الخريطة (مع طبقة الربيع)'], ['dalil_lab_plus', '⭐ اشتراك دليل بلس الحقيقي (يحتاج نسخة الآيفون 1.13 — بالتجربة ما يخصم فلوس)'], ['dalil_lab_mapmem', '🗺️ الخريطة أخف على الجوال (ما تطيح عند التكبير، ولو طاحت ترجعك لنفس المكان)'], ['dalil_lab_camp', '⛺ وين أنصب؟ تقييم مكان التخييم (الأودية، الميلان، ريح الليلة وباب الخيمة، الصغرى، ومكان أنسب قريب)'], ['dalil_lab_water', '💧 ماء الغدران والخباري (حائل والقصيم) داخل زر «السيول»'], ['dalil_lab_fyalias', '🏷️ فياض بنفس الاسم: البقع اللي حددتها جنب الشفلحية تنكتب «فيضة الشفلحية»'], ['dalil_lab_satimg', '🛰️ صورة النقطة داخل دليل (أحدث صور القمر للنقطة — طبيعي والخضرة)'], ['dalil_lab_paywall', '👁️ معاينة «غير مشترك»: الربيع والفياض بدائرة 50 كم حول منطقتك والباقي مقفل + شاشة دليل بلس (آيفون 1.13 بس)'], ['dalil_lab_brpre', '🛣️ مسار البر: الدروب تنزل لحالها وعندك نت (حولك ~100 كم + طريقك للوجهة) + يرسم خط متقطع لو أقرب درب لين 25 كم'], ['dalil_lab_fontsz', '🔠 حجم الكتابة: عادي / كبير / كبير جدًا (يطلع أول الإعدادات)'], ['dalil_lab_satlink', '📡 زر «صورة القمر» لأي نقطة بالخريطة (يفتح صورة آخر أسبوعين للنقطة نفسها)'], ['dalil_lab_springlab', '🌱 طبقة ربيع تجريبية (صور أحدث مع تصحيح المبالغة)'], ['dalil_lab_navpeek', '🧭 أثناء التوجيه: اسحب البطاقة لتحت تصير شريط رفيع (المسافة والوقت) والخريطة تبان كاملة'], ['dalil_lab_wxifs', '🌡️ حرارة الليل أدق: من نموذج أدق للبر (يطفّي تصحيح المحطات)'], ['dalil_lab_brkeep', '🛣️ مسار البر ما يختفي لما تختار نقطة ثانية (وقت التوجيه يسألك أول)'], ['dalil_lab_cmpkeep', '🧭 «بالبوصلة» من الخريطة بدون ما يضيع مسار البر المرسوم'], ['dalil_lab_eta', '⏱️ وقت الوصول بمسار البر: يحسب كل جزء باقي حسب نوع طريقه (بدل سرعتك الحين لكل المسافة) — ما يتقلب 22 د ثم 52 د'], ['dalil_lab_mytracks', '🛤️ دروبي: رحلاتك المسجّلة («ابدأ التسجيل») على دروب مو مرسومة تطلع بالخريطة ويستخدمها مسار البر — كلها بجوالك'], ['dalil_lab_wxobs', '🌡️ الأجواء أدق: حرارة مصححة بالرصد، «صحو» بدل الغيم الخفيف، واسم مكانك فوق الحرارة'], ['dalil_lab_barroute', '🛣️ مسار البر: يوصلك على الطرق والدروب الترابية (بدون نت)'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
       const get = k=>{ try{ if(k === 'dalil_lab_icons') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_font') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_home'){ const v = localStorage.getItem(k); return v === '1' || (v !== '0' && Date.now() >= Date.parse('2026-11-17T17:30:00+03:00')); } return ['dalil_lab_layout', 'dalil_lab_week', 'dalil_lab_nc', 'dalil_lab_camp', 'dalil_lab_where', 'dalil_lab_coords', 'dalil_lab_style', 'dalil_lab_poi', 'dalil_lab_ruler', 'dalil_lab_rainbar', 'dalil_lab_fastgps', 'dalil_lab_pttwait', 'dalil_lab_wkheavy', 'dalil_lab_xclr', 'dalil_lab_xbig', 'dalil_lab_sprdb', 'dalil_lab_rlfit', 'dalil_lab_pinsave', 'dalil_lab_fylbl', 'dalil_lab_fydens', 'dalil_lab_plink', 'dalil_lab_shrfab', 'dalil_lab_trkshort', 'dalil_lab_mapfollow', 'dalil_lab_fynew', 'dalil_lab_fyshelf', 'dalil_lab_spring', 'dalil_lab_fydot', 'dalil_lab_r2', 'dalil_lab_sproff', 'dalil_lab_nogl', 'dalil_lab_sprunder', 'dalil_lab_wk2', 'dalil_lab_fastboot', 'dalil_lab_fyfix', 'dalil_lab_blobs', 'dalil_lab_early2', 'dalil_lab_barrback', 'dalil_lab_trim', 'dalil_lab_names5', 'dalil_lab_bigarrow', 'dalil_lab_tour', 'dalil_lab_pushctx'].includes(k) ? localStorage.getItem(k) !== '0' : k === 'dalil_lab_mapfull' && /iPhone|iPad|iPod|DalilApp\/|Android/i.test(navigator.userAgent || '') ? localStorage.getItem(k) !== '0' : localStorage.getItem(k) === '1'; }catch(e){ return false; } };
@@ -3424,7 +3424,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     (code >= 71 && code <= 77) ? 'snow' : code >= 95 ? 'storm' : 'partly';
   // 22 ديسمبر (تجربة dalil_lab_cmptidy، أبو مالك «اصلح»): «صحو» بالليل (6م–6ص) قمر بدل الشمس — t نص الساعة من التوقعات «YYYY-MM-DDTHH:mm»
   ICONS.moon = ICONS.moon || '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>';
-  const WX_NIGHT = (k, t) => { if(k !== 'sun' || !(()=>{try{return localStorage.getItem('dalil_lab_cmptidy')==='1'}catch(e){return false}})()) return k; const h = t ? Number(String(t).slice(11, 13)) : new Date().getHours(); return (h >= 18 || h < 6) ? 'moon' : k; };
+  const WX_NIGHT = (k, t) => { if(k !== 'sun' || !true) return k; const h = t ? Number(String(t).slice(11, 13)) : new Date().getHours(); return (h >= 18 || h < 6) ? 'moon' : k; };
   function setWeatherBadge(code, temp){
     if(!Number.isFinite(temp)) return;
     document.getElementById('cpWeatherIcon').innerHTML = ico(WEATHER_ICON_BY_CODE(code));
@@ -3859,7 +3859,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     }
     const dir = r.brg != null ? directionWord(r.brg) : '', km = r.km != null ? iso(r.km >= 10 ? Math.round(r.km) : r.km.toFixed(1)) + ' كم' : '';
     const etaTxt = m => m < 60 ? iso(m) + ' دقيقة' : iso(Math.floor(m/60)) + ' س ' + (m%60 ? iso(m%60) + ' د' : '');
-    let icon = ((()=>{try{return localStorage.getItem('dalil_lab_cmptidy')==='1'}catch(e){return false}})() && (new Date().getHours() >= 18 || new Date().getHours() < 6)) ? '🌙' : '☀️', t = 'لا أمطار حولك', sub = 'الرادار لا يظهر مطرًا خلال ' + iso(150) + ' كم من موقعك', cls = '', showStrip = false;
+    let icon = (true && (new Date().getHours() >= 18 || new Date().getHours() < 6)) ? '🌙' : '☀️', t = 'لا أمطار حولك', sub = 'الرادار لا يظهر مطرًا خلال ' + iso(150) + ' كم من موقعك', cls = '', showStrip = false;
     // البرد يُذكر فقط إذا فيه برق (وإلا غالبًا تشويش رادار)، والبرق يحوّل الوصف لعاصفة رعدية
     const what = r.dbz >= 55 ? (r.storm ? 'عاصفة رعدية مع احتمال برد' : r.ltKnown ? 'مطر غزير' : dbzWord(r.dbz)) : r.storm ? (r.dbz >= 35 ? 'عاصفة رعدية' : dbzWord(r.dbz) + ' مع برق') : dbzWord(r.dbz);
     const mvTxt = r.motion ? ' · يتحرك نحو ' + directionWord(r.motion.brg) + ' ' + iso(r.motion.kmh) + ' كم/س' : '';
@@ -3888,7 +3888,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     // شفافية: عمر صورة الرادار اللي انبنى عليها الكلام (RainViewer يتأخر عادة 5–15 د)
     const age = r.time ? Math.max(0, Math.round((Date.now() / 1000 - r.time) / 60)) : null;
     const ageTxt = age == null ? '' : ' · صورة الرادار ' + (age < 2 ? 'الحين' : 'قبل\u00A0' + iso(age) + '\u00A0د');
-    card.innerHTML = `<span class="sx">${icon}</span><span><em class="st-src">📡 الرادار ${(()=>{try{return localStorage.getItem('dalil_lab_cmptidy')==='1'}catch(e){return false}})() ? 'الآن' : 'الحين'}</em><b>${t}</b><small>${sub}${ageTxt}</small></span>`;
+    card.innerHTML = `<span class="sx">${icon}</span><span><em class="st-src">📡 الرادار ${true ? 'الآن' : 'الحين'}</em><b>${t}</b><small>${sub}${ageTxt}</small></span>`;
     try{ if(RAIN_OUT.data) renderRainOutlook(); }catch(e){}   // جملة «متى المطر؟» تتبع الرادار
     strip.hidden = !showStrip; strip.className = 'storm-strip ' + cls;
     if(showStrip) strip.innerHTML = `<span class="sx">${icon}</span><span><b>${t}</b><small>${sub}</small></span>`;
@@ -4132,7 +4132,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const card = document.getElementById('rainCard'), badge = document.getElementById('cpRainBadge');
     const j = RAIN_OUT.data; if(!card || !j){ return; }
     const {wins, html} = rainOutlookHtml(j, 'مكانك');
-    card.innerHTML = html + (!wins.length ? '' : '<div class="rc-note">' + ((()=>{try{return localStorage.getItem('dalil_lab_cmptidy')==='1'}catch(e){return false}})() ? 'خلال الـ48 ساعة الجاية' : 'الـ 48 ساعة الجاية') + ' · كل ما غمق اللون زاد الاحتمال · الخط الأصفر = رعد. مرجّح = اتفقت 3 نماذج (الأوروبي والأمريكي والألماني)، محتمل = اثنين، ضعيف = واحد. القريب (أول ساعتين) من الرادار فوق.</div>');
+    card.innerHTML = html + (!wins.length ? '' : '<div class="rc-note">' + (true ? 'خلال الـ48 ساعة الجاية' : 'الـ 48 ساعة الجاية') + ' · كل ما غمق اللون زاد الاحتمال · الخط الأصفر = رعد. مرجّح = اتفقت 3 نماذج (الأوروبي والأمريكي والألماني)، محتمل = اثنين، ضعيف = واحد. القريب (أول ساعتين) من الرادار فوق.</div>');
     card.hidden = false;
     // أيقونة البوصلة: مطر محتمل أو مرجّح خلال 48 ساعة
     const soon = wins.find(w=>w.lv >= 2 && w.start.getTime() - Date.now() < 48 * 3600e3);
@@ -4750,8 +4750,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     setText('plSegNear', near.length ? String(near.length) : '');
     document.getElementById('filterChips').hidden = !q && placesTab === 'near';
     if(!q && placesTab === 'near'){
-      setText('placesCount', near.length ? 'أقرب ' + near.length + ((()=>{try{return localStorage.getItem('dalil_lab_cmptidy')==='1'}catch(e){return false}})() ? ' مكان خلال ' : ' من المواقع البرية خلال ') + NEARBY_KM + ' كم' : '');
-      list.innerHTML = (!state.pos && geoWatchId !== null && (()=>{try{return localStorage.getItem('dalil_lab_locwait')==='1'}catch(e){return false}})()
+      setText('placesCount', near.length ? 'أقرب ' + near.length + (true ? ' مكان خلال ' : ' من المواقع البرية خلال ') + NEARBY_KM + ' كم' : '');
+      list.innerHTML = (!state.pos && geoWatchId !== null && true
         ? `<div class="pl-empty"><span class="cp-ic">${ico('pin')}</span><b>⏳ نحدد موقعك…</b><span>ثواني ونعرض لك المواقع البرية حولك.</span></div>`
         : !state.pos
         ? `<div class="pl-empty"><span class="cp-ic">${ico('pin')}</span><b>نحتاج موقعك</b><span>فعّل الموقع عشان نعرض لك المواقع البرية حولك.</span></div>`
@@ -7258,7 +7258,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     }).catch(()=>'');
   }
   window.DalilBridge = {
-    toast, escapeHtml, ico, fmtDist:m=>(()=>{try{return localStorage.getItem('dalil_lab_barrtidy')==='1'}catch(e){return false}})() && m >= 10000 ? iso(Math.round(m / 1000)) + ' كم' : fmtDist(m), haversine, nearestRegion,
+    toast, escapeHtml, ico, fmtDist:m=>true && m >= 10000 ? iso(Math.round(m / 1000)) + ' كم' : fmtDist(m), haversine, nearestRegion,
     getPos: ()=>state.pos,
     myRegion: ()=>refreshMyRegion(),
     bearing, directionWord,
@@ -7563,12 +7563,12 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const max = Math.max(...green.map(r=>r.g), 60);
     const shelf = (key, cls, title, sub, items, cardFn)=>{
       if(!items.length) return '';
-      const open = !!fyShelfOpen[key], lim = 3, cap = (()=>{try{return localStorage.getItem('dalil_lab_barrtidy')==='1'}catch(e){return false}})() ? 80 : 40, show = items.slice(0, open ? cap : lim);
-      return `<div class="fs-shelf ${cls}"><div class="fs-h"><h3>${title} <span class="fs-n">${(()=>{try{return localStorage.getItem('dalil_lab_barrtidy')==='1'}catch(e){return false}})() ? Math.min(cap, items.length) : items.length}</span></h3>${items.length > lim ? `<button type="button" class="fs-all" data-fs-more="${key}">${open ? 'أقل' : 'الكل (' + Math.min(cap, items.length) + ') ‹'}</button>` : ''}</div>${sub ? `<div class="fs-sub">${sub}</div>` : ''}${show.map(cardFn).join('')}</div>`;
+      const open = !!fyShelfOpen[key], lim = 3, cap = true ? 80 : 40, show = items.slice(0, open ? cap : lim);
+      return `<div class="fs-shelf ${cls}"><div class="fs-h"><h3>${title} <span class="fs-n">${true ? Math.min(cap, items.length) : items.length}</span></h3>${items.length > lim ? `<button type="button" class="fs-all" data-fs-more="${key}">${open ? 'أقل' : 'الكل (' + Math.min(cap, items.length) + ') ‹'}</button>` : ''}</div>${sub ? `<div class="fs-sub">${sub}</div>` : ''}${show.map(cardFn).join('')}</div>`;
     };
     const join = a=>a.filter(Boolean).join(' · ');
     const gCard = (r, k)=>`<button type="button" class="fs-card" data-fy-i="${r.i}"><span class="fs-rk">${k + 1}</span><span class="fs-t"><b>${noKm(fyNm(r))}</b><span>${join([escapeHtml(r.region), kmT(r), dens(r), r.d ? fmt(r.d) + (r.stale ? ' (قديمة)' : '') : ''])}</span>${r.field ? '<em class="ok">✓ أكدها الميدان</em>' : r.nearRep ? '<em>🌱 بلاغ قريب — القمر لسه ما أكده</em>' : nearFarm && nearFarm.has(r.i) ? '<em>🚜 مزرعة قريبة — تأكد إن الأخضر ربيع</em>' : ''}<i class="fs-bar"><i style="width:${Math.max(6, Math.min(100, r.pct != null ? r.pct : r.g / max * 100))}%"></i></i></span><span class="fs-tag${r.chk ? ' w' : ''}">${r.chk ? 'تحتاج تأكيد' : (r.lay ? '🛰️ ' : '') + FY_ST[r.st][0]}</span>${bell(r)}</button>`;
-    const eCard = r=>`<button type="button" class="fs-card" data-fy-i="${r.i}"><span class="fs-dot"></span><span class="fs-t"><b>${noKm(fyNm(r))}</b><span>${join([escapeHtml(r.region), kmT(r), img(r)])}</span></span><span class="fs-tag">${sprMapOn() && nearFarm && nearFarm.has(r.i) ? '🚜 ' : ''}${(()=>{ try{ if(localStorage.getItem('dalil_lab_fyaround') === '1') return 'حولها عشب خفيف'; }catch(e){} return SL ? 'بداية ربيع' : 'بداية'; })()}</span></button>`;
+    const eCard = r=>`<button type="button" class="fs-card" data-fy-i="${r.i}"><span class="fs-dot"></span><span class="fs-t"><b>${noKm(fyNm(r))}</b><span>${join([escapeHtml(r.region), kmT(r), img(r)])}</span></span><span class="fs-tag">${sprMapOn() && nearFarm && nearFarm.has(r.i) ? '🚜 ' : ''}${(()=>{ try{ if(true) return 'حولها عشب خفيف'; }catch(e){} return SL ? 'بداية ربيع' : 'بداية'; })()}</span></button>`;
     const xCard = r=>`<button type="button" class="fs-card" data-fn-i="${r.i}"><span class="fs-dot"></span><span class="fs-t"><b>${escapeHtml(fnName(r).replace(/^خضرة جديدة · /, '').replace(/ (فيضة|روضة|فياض) /, ' '))}</b><span>${join([r.ha >= 100 ? (r.ha / 100).toFixed(1) + ' كم²' : Math.round(r.ha) + ' هكتار', r.pct < 35 ? 'بقع متفرقة' : 'تغطي أغلب المكان', kmT(r)])}</span></span>${r.nd != null ? `<span class="fs-tag">${r.nd < 22 ? (SL ? 'بداية ربيع' : 'خفيفة') : r.nd < 30 ? (SL ? 'متوسط' : 'متوسطة') : (SL ? 'كثيف' : 'كثيفة')}</span>` : ''}</button>`;
     const pCard = r=>`<button type="button" class="fs-card" data-fy-i="${r.i}"><span class="fs-dot"></span><span class="fs-t"><b>${fyNm(r)}</b><span>${join([escapeHtml(r.region), kmT(r)])}</span></span><span class="fs-tag">${LV_AR[r.repLv || 1] || 'بداية'}</span></button>`;
     const farmN = Array.isArray(faydData.farm) ? faydData.farm.length : 0;
@@ -7597,7 +7597,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       else{ if(FY_GROUPS[faydFilter]) L = L.filter(r=>FY_GROUPS[faydFilter].includes(r.region)); L.sort((a, b)=>b.ha - a.ha); }
       const bLv = r=>r.d >= 50 && r.f >= 55 ? 'كثيف' : 'متوسط';
       // 23 ديسمبر (تجربة dalil_lab_barrtidy): الأسماء المتشابهة بالقائمة تنرقّم ١، ٢…
-      if((()=>{try{return localStorage.getItem('dalil_lab_barrtidy')==='1'}catch(e){return false}})()){ const c = {}, k = {}; L.forEach(r=>{ const n = noKm(r.name); c[n] = (c[n] || 0) + 1; }); L.forEach(r=>{ const n = noKm(r.name); if(c[n] > 1){ k[n] = (k[n] || 0) + 1; r._sx = ' ' + (['١','٢','٣','٤','٥','٦','٧','٨','٩'][k[n] - 1] || k[n]); } }); }
+      if(true){ const c = {}, k = {}; L.forEach(r=>{ const n = noKm(r.name); c[n] = (c[n] || 0) + 1; }); L.forEach(r=>{ const n = noKm(r.name); if(c[n] > 1){ k[n] = (k[n] || 0) + 1; r._sx = ' ' + (['١','٢','٣','٤','٥','٦','٧','٨','٩'][k[n] - 1] || k[n]); } }); }
       const bCard = r=>`<button type="button" class="fs-card" data-blob-i="${r.i}"><span class="fs-dot" style="background:#2E8B3E"></span><span class="fs-t"><b>بقعة ربيع · ${noKm(escapeHtml(r.name))}${r._sx || ''}</b><span>${join([(r.ha >= 1000 ? (r.ha / 100).toFixed(0) + ' كم²' : r.ha + ' هكتار'), r.region ? escapeHtml(r.region) : '', kmT(r)])}</span></span><span class="fs-tag">🛰️ ${bLv(r)}</span></button>`;
       h += shelf('b', 'fs-x', '🌿 بقع ربيع كبيرة', 'برا الفياض المسجلة — من طبقة الربيع' + (blobs.asof ? ' (صورة ' + fmt(blobs.asof) + ')' : ''), L, bCard);
     }
@@ -7714,7 +7714,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       const all = []; for(const [r, l] of Object.entries(W.top || {})) for(const x of l) all.push({x, r}); all.sort((a, b)=>b.x[1] - a.x[1]);
       c.innerHTML = `<h3><span>🔭 الأسبوع الجاي</span><small>${fd(W.from)} – ${fd(W.to)}</small></h3>`
         + (me == null ? '' : `<div class="wk2-me">${me >= 15 ? 'عندك: ' + lv(me) : 'عندك: ما فيه إشارة مطر يُذكر حتى الآن'}</div>`)
-        + (all.length ? ((()=>{try{return localStorage.getItem('dalil_lab_cmptidy')==='1'}catch(e){return false}})() ? all.filter((a, i)=>all.findIndex(b=>b.x[0] === a.x[0]) === i) : all).slice(0, 3).map(a=>`<div class="wk2-row"><span>${escapeHtml(a.x[0])} <small style="color:var(--muted,#8A7A65)">${escapeHtml(a.r)}</small></span>${lv(a.x[1])}</div>`).join('') : '<div class="wk2-note">ما فيه إشارة مطر يُذكر على المملكة في الأسبوع الثاني.</div>')
+        + (all.length ? (true ? all.filter((a, i)=>all.findIndex(b=>b.x[0] === a.x[0]) === i) : all).slice(0, 3).map(a=>`<div class="wk2-row"><span>${escapeHtml(a.x[0])} <small style="color:var(--muted,#8A7A65)">${escapeHtml(a.r)}</small></span>${lv(a.x[1])}</div>`).join('') : '<div class="wk2-note">ما فيه إشارة مطر يُذكر على المملكة في الأسبوع الثاني.</div>')
         + `<div class="wk2-note">تقدير بعيد من ${W.members || 50} تشغيل للنموذج الأوروبي — يتغير مع الأيام. التفاصيل بالملم تطلع لما يدخل الأسبوع الأول.</div><button type="button" class="wk2-go" id="wk2Go">🗺️ شوف الأسبوع الجاي على الخريطة</button>`;
       c.hidden = false;
       document.getElementById('wk2Go').onclick = ()=>{ const p = state.pos || {lat:25.5, lng:44}; location.href = 'map.html?v=20261115-4&back=weather&view=spring&wk=2&lat=' + p.lat.toFixed(4) + '&lng=' + p.lng.toFixed(4) + '&z=6&label=' + encodeURIComponent('الأسبوع الجاي'); };
@@ -7941,7 +7941,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       const b = v.b;
       return `<div class="br-row"><div class="br-top">${brIcon(b.id)}<div class="br-nm"><b>${escapeHtml(b.id)}</b>${b.protected ? '<span class="br-tag prot">🛡️ نوع محمي</span>' : ''}${v.weak ? '<span class="br-tag weak">⚠️ تقريبي</span>' : ''}<small>${escapeHtml(b.sci)}</small></div><span class="fy-pill ${v.st[1]}">${v.st[0]}</span></div>
         <div class="br-bar">${v.S.months.map((sh, m)=>`<i class="${cls(b, m, sh)}"${b.kind === 'resident' && sh >= 5 ? ` style="opacity:${Math.min(1, .35 + sh / 14)}"` : ''}></i>`).join('')}<span class="br-now" style="right:${nowPct}%"></span></div>
-        <div class="br-mo">${BR_MON.map((x, mi)=>`<span>${(()=>{try{return localStorage.getItem('dalil_lab_barrtidy')==='1'}catch(e){return false}})() ? mi + 1 : x[0]}</span>`).join('')}</div>
+        <div class="br-mo">${BR_MON.map((x, mi)=>`<span>${true ? mi + 1 : x[0]}</span>`).join('')}</div>
         <div class="br-ln">${v.ln}${v.weak ? '<br><small style="color:var(--text-faint)">مشاهداته قليلة' + (north && !v.useN ? ' في الشمال، والمواعيد من المملكة والخليج' : '') + '، فالمواعيد تقريبية.</small>' : ''}</div>
         ${b.types ? `<div class="br-types">${b.types.map(x=>`<span>${escapeHtml(x.name)}${x.n < 50 ? ' · نادر' : ''}</span>`).join('')}</div>${north ? '<div class="br-ln" style="color:var(--text-faint)">⚠️ مشاهدات القطا في الشمال قليلة.</div>' : ''}` : ''}
       </div>`;
@@ -9376,7 +9376,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       const pct = Math.min(100, Math.round(d.max / 60 * 100));
       const tag = d.max >= 50 || d.gmax >= 65 ? '<span class="wd-tag wd-c3">خطرة</span>' : d.max >= 35 ? '<span class="wd-tag wd-c2">قوية</span>' : d.max < 20 && d.gmax < 30 ? '<span class="wd-tag wd-c0">هادئ</span>' : '';
       const dustTag = d.dust >= 500 ? '<span class="wd-tag wd-c2">غبار محتمل</span>' : '';
-      const hours = d.hours.map(x=>`<div class="wd-h${i === 0 && x.hour === nowH ? ' now' : ''}"><div class="t">${escapeHtml(hourLabel(x.hour))}</div>${windArrow(x.dir)}<small class="dn">${escapeHtml((()=>{try{return localStorage.getItem('dalil_lab_cmptidy')==='1'}catch(e){return false}})() ? ['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'][Math.round(((x.dir % 360) + 360) % 360 / 45) % 8] : windShort(x.dir))}</small><span class="v ${windClass(x.v)}">${iso(Math.round(x.v))}</span><span class="g">هبّات ${iso(Math.round(x.g))}</span></div>`).join('');
+      const hours = d.hours.map(x=>`<div class="wd-h${i === 0 && x.hour === nowH ? ' now' : ''}"><div class="t">${escapeHtml(hourLabel(x.hour))}</div>${windArrow(x.dir)}<small class="dn">${escapeHtml(true ? ['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'][Math.round(((x.dir % 360) + 360) % 360 / 45) % 8] : windShort(x.dir))}</small><span class="v ${windClass(x.v)}">${iso(Math.round(x.v))}</span><span class="g">هبّات ${iso(Math.round(x.g))}</span></div>`).join('');
       return `<div class="wd-day">
         <button type="button" class="wd-row" data-wind-day="${i}" aria-expanded="${windOpenDay === i}">
           <span class="wd-name"><b>${escapeHtml(dayLabel(d.day, i))}</b><small>${i > 2 ? 'تقريبي' : ''}</small></span>
@@ -9575,7 +9575,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   // 23 ديسمبر (تجربة dalil_lab_locwait): الإذن ممنوح والمراقبة بدأت ← نعيد رسم «حولي» عشان يطلع «نحدد موقعك…» بدل «نحتاج موقعك»
   (function(){
     let on = false;
-    try{ on = localStorage.getItem('dalil_lab_locwait') === '1'; }catch(e){}
+    try{ on = true; }catch(e){}
     if(!on || !navigator.permissions || !navigator.permissions.query) return;
     navigator.permissions.query({name:'geolocation'}).then(st=>{
       if(st.state === 'granted') setTimeout(()=>{ try{ if(!state.pos) renderPlaces(); }catch(e){} }, 0);
@@ -9833,7 +9833,7 @@ window.__openGuide=function(){try{location.href='guide/';return false}catch(e){r
 </script>
 <script>
 // 22 ديسمبر (تجربة dalil_lab_cmptidy، أبو مالك «نعم»): ملاحظات صور X — الإحداثيات باهتة + «يحدد موقعك» لين الدقة ≤200 م، أيقونة الجو تبين، أزرار نوع الإحداثية أقصر
-(function(){let on=false;try{on=localStorage.getItem('dalil_lab_cmptidy')==='1'}catch(e){}if(!on)return;
+(function(){let on=false;try{on=true}catch(e){}if(!on)return;
   const st=document.createElement('style');
   st.textContent='#h2Strip [data-h2="wx"] svg{width:18px;height:18px;display:block}.cp-loc.lab-acc #coordValue{opacity:.45}.cp-loc.lab-acc #cpLocMeta{display:none}.cp-loc.lab-acc::after{content:"⏳ يحدد موقعك";font-size:12.5px;font-weight:700;color:#8A6A2E;white-space:nowrap;align-self:center}#tourOv [data-tour]:not([data-tour="go"]){color:#2A2418!important}#placeSearch{-webkit-appearance:none;appearance:none}#placeSearch::-webkit-search-decoration,#placeSearch::-webkit-search-results-decoration{-webkit-appearance:none;display:none}html.lab-night #h2Strip [data-h2="wx"] svg:has(path[d^="M12 2.5v2"]),html.lab-night #cpWeatherIcon svg:has(path[d^="M12 2.5v2"]){display:none}html.lab-night #h2Strip [data-h2="wx"] span:has(> svg path[d^="M12 2.5v2"])::before,html.lab-night #cpWeatherIcon:has(> svg path[d^="M12 2.5v2"])::before{content:"🌙";font-size:15px;line-height:1}';
   document.head.appendChild(st);
@@ -9861,7 +9861,7 @@ window.__openGuide=function(){try{location.href='guide/';return false}catch(e){r
 // 23 ديسمبر (تجربة dalil_lab_barrtidy، صور X لصفحة البر، أبو مالك «افعل ماتراه مناسباً»): بحث الربيع يتسكّر بعد الاختيار،
 // المربعات وبطاقات الفياض ما تنكسر بالشاشات الضيقة، والأسماء العلمية للطيور تنخفي
 (function(){
-  let on=false;try{on=localStorage.getItem('dalil_lab_barrtidy')==='1'}catch(e){}
+  let on=false;try{on=true}catch(e){}
   if(!on)return;
   const st=document.createElement('style');
   st.textContent='.br-nm small{display:none!important}'
