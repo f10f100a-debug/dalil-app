@@ -5610,6 +5610,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const b = document.getElementById('placeSheetBr');
     if(!on || !b) return;
     b.hidden = false;
+    // أيقونة درب متعرّج متقطع (بدل سهم البوصلة) — للسطر هذا بس
+    try{ const ic = b.querySelector('.cp-ic'); if(ic) ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5" stroke-dasharray="2.5 2.6"/></svg>'; }catch(e){}
     try{ const sm = document.querySelector('#placeSheetGmaps small'); if(sm) sm.textContent = 'طريق السيارة على الإسفلت'; }catch(e){}
     b.addEventListener('click', ()=>{
       const place = findPlace(sheetPlaceId);
