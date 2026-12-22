@@ -2703,6 +2703,8 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   // 23 نوفمبر (أبو مالك: «الأسماء تصير باهتة»): الطبقة — خصوصًا «صورة القمر» — كانت فوق الأسماء والطرق والأودية.
   // الحين تحت الأودية والطرق والأسماء (فوق لون الأرض والتضاريس) — مثل خرائط القمر الصناعي المعروفة
   function sprBefore(){try{const st=gl.getStyle(),L=(st&&st.layers)||[];const w=L.find(l=>/^waterway@/.test(l.id));return w?w.id:(gl.getLayer('slot:waterway')?'slot:waterway':null)}catch(e){return null}}   // 24 نوفمبر: getStyle() يرجع فاضي قبل ما يجهز النمط (خطأ عند جهاز)
+  // 22 ديسمبر (مراجعة الوكيل، أبو مالك «بدون اخطاء»): سكربت القفل (paywall) يحتاجها عشان ينزّل الغطا تحت الرادار والسيول
+  window.__sprBefore=sprBefore;
   function layerSet(list,pre,u,minz,want,cap){const bb=gl.getBounds(),zz=gl.getZoom(),ct=gl.getCenter();const before=sprBefore()||['fayd-halo','fayd-new','fayd-field','spring-reports'].find(id=>gl.getLayer(id));
     const inV=c=>c[0]<bb.getNorth()&&c[0]+.25>bb.getSouth()&&c[1]<bb.getEast()&&c[1]+.25>bb.getWest();
     const vis=want&&zz>=minz?list.filter(inV).sort((a,b)=>Math.hypot(a[0]+.125-ct.lat,a[1]+.125-ct.lng)-Math.hypot(b[0]+.125-ct.lat,b[1]+.125-ct.lng)).slice(0,cap):[];
@@ -3144,7 +3146,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     try{if(gl.getSource('pw-mask'))gl.getSource('pw-mask').setData(world);else{gl.addSource('pw-mask',{type:'geojson',data:world});gl.addLayer({id:'pw-mask',type:'fill',source:'pw-mask',paint:{'fill-color':dark()?'#2A251E':'#EFE6D3','fill-opacity':.82}});gl.addLayer({id:'pw-edge',type:'line',source:'pw-mask',paint:{'line-color':'#2F6B3A','line-width':2,'line-dasharray':[2,2],'line-opacity':.7}})}}catch(e){}
     for(const id of FL){if(!gl.getLayer(id))continue;if(!(id in OF))OF[id]=strip(gl.getFilter(id));const w=['within',poly];try{gl.setFilter(id,OF[id]?['all',OF[id],w]:w)}catch(e){}}}
   function place(){try{if(!gl.getLayer('pw-mask'))return;const vis=LP.ndvi?'visible':'none';gl.setLayoutProperty('pw-mask','visibility',vis);gl.setLayoutProperty('pw-edge','visibility',vis);
-      const L=gl.getStyle().layers;let top=-1;L.forEach((l,i)=>{if(/^(spr-|sps-|sprt-)/.test(l.id))top=i});const b=sprBefore();if(b)gl.moveLayer('pw-mask',b);gl.moveLayer('pw-edge',b||undefined);
+      const L=gl.getStyle().layers;let top=-1;L.forEach((l,i)=>{if(/^(spr-|sps-|sprt-)/.test(l.id))top=i});const b=(window.__sprBefore?window.__sprBefore():null)||(()=>{const i=L.findIndex(l=>/^(rain-|water-|clouds-|lightning)/.test(l.id)||l.id==='slot:dalil');return i>=0?L[i].id:null})();if(b)gl.moveLayer('pw-mask',b);gl.moveLayer('pw-edge',b||undefined);
       if(gl.getLayer('ndvi')){if(ndviPrev===undefined)ndviPrev=gl.getLayoutProperty('ndvi','visibility')||'visible';gl.setLayoutProperty('ndvi','visibility','none')}}catch(e){}}
   function unapply(){try{try{if(pkCard){pkCard.remove();pkCard=null}const x=document.getElementById('pwX');if(x)x.remove()}catch(e){}for(const id of ['pw-edge','pw-mask'])if(gl.getLayer(id))gl.removeLayer(id);if(gl.getSource('pw-mask'))gl.removeSource('pw-mask');
       for(const id in OF){if(gl.getLayer(id))gl.setFilter(id,OF[id]);delete OF[id]}

@@ -7701,6 +7701,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   // 18 ديسمبر (مراجعة): الخريطة/الاشتراك يطلبون إعادة رسم القائمة (بعد اختيار المنطقة أو الاشتراك)
   window.__fyRerender = ()=>{ try{ renderFayd(); }catch(e){} };
   window.addEventListener('dalilplus', ()=>{ try{ renderFayd(); }catch(e){} });
+  // 22 ديسمبر (مراجعة الوكيل): قائمة الفقع كمان تتحدّث بعد الاشتراك (كان يبقى زر 🔒 لين يسكّر ويفتح)
+  window.addEventListener('dalilplus', ()=>{ try{ if(typeof renderFq === 'function') renderFq(); }catch(e){} });
   function renderFayd(){
     fyShelfLayout();
     const card = document.getElementById('faydCard');
@@ -9719,7 +9721,7 @@ window.__openGuide=function(){try{location.href='guide/';return false}catch(e){r
   function paintCard(){const c=document.getElementById('plusCard');if(!c)return;const P=window.DalilPlus,nat=P.native(),on=P.isPlus(),s=P.state()||{};
     const stEl=c.querySelector('.pc-st'),bt=c.querySelector('.pc-bt'),ms=c.querySelector('.pc-ms');
     const plan=s.product==='dalil.plus.monthly'?'الشهري':s.product==='dalil.plus.yearly'?'السنوي':'';
-    stEl.textContent=on?(s.trial?'🎁 فترة مجانية':'✅ مشترك')+(plan?' — '+plan:'')+(s.exp?' · لين '+fmt(s.exp):''):'الربيع والفياض مجاناً بدائرة 50 كم حول منطقة تختارها. مع دليل بلس تشوفها بكل المملكة، وصورة النقطة من القمر، ومستشار الطلعة بدون حد أسئلة، ومؤشر الفقع بكل المملكة.';
+    stEl.textContent=on?(s.trial?'🎁 فترة مجانية':'✅ مشترك')+(plan?' — '+plan:'')+(s.exp?(new Date(s.exp).getTime()<Date.now()?' · يتجدد تلقائياً':' · لين '+fmt(s.exp)):''):'الربيع والفياض مجاناً بدائرة 50 كم حول منطقة تختارها. مع دليل بلس تشوفها بكل المملكة، وصورة النقطة من القمر، ومستشار الطلعة بدون حد أسئلة، ومؤشر الفقع بكل المملكة.';
     const b=(t,cls,fn)=>{const x=document.createElement('button');x.type='button';x.className='cp-btn '+cls;x.textContent=t;x.onclick=fn;return x};
     bt.innerHTML='';
     if(!nat){bt.appendChild(Object.assign(document.createElement('div'),{textContent:AND?'الاشتراك يتوفر بتحديث تطبيق دليل الجاي على الأندرويد.':'الاشتراك من تطبيق دليل على الآيفون (الإصدار 1.13 أو أحدث).',style:'font-size:13px;color:#6B5E4A'}));return}
