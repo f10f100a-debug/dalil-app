@@ -9714,7 +9714,7 @@ window.__openGuide=function(){try{location.href='guide/';return false}catch(e){r
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!payBusy&&(!st||Date.now()-st.at>3600e3))refresh()});
   // 16 ديسمبر (أبو مالك: «ليش ما نضع بالإعدادات الاشتراك» ← «نعم»): بطاقة دليل بلس بأعلى الإعدادات — الحالة، اشترك/إدارة، استرجاع
   function plusCard(){const sc=document.getElementById('screen-settings');if(!sc||document.getElementById('plusCard'))return;
-    const c=document.createElement('div');c.id='plusCard';c.className='ev-push';c.style.cssText='display:block;padding:14px;border:1.5px solid #2F5D3A;background:#F1F5EE';
+    const c=document.createElement('div');c.id='plusCard';c.className='ev-push';c.style.cssText='display:block;padding:14px;border:1.5px solid #2F5D3A;background:#F1F5EE;color:#2A2418';
     c.innerHTML='<b style="display:block;font-size:17px;margin-bottom:4px">⭐ دليل بلس</b><div class="pc-st" style="font-size:14px;color:#4A4234;margin-bottom:10px"></div><div class="pc-bt" style="display:flex;flex-direction:column;gap:8px"></div><div class="pc-ms" style="font-size:13.5px;font-weight:700;margin-top:8px;color:#2F5D3A"></div>';
     sc.insertBefore(c,sc.firstChild);paintCard();}
   const fmt=d=>{try{return new Date(d).toLocaleDateString('ar-u-nu-latn-ca-gregory',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
