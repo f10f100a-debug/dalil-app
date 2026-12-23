@@ -2592,7 +2592,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
 })();
 // 22 ديسمبر (تجربة dalil_lab_fyalias، أبو مالك «نعم»): كتابة «فيضة الشفلحية» على البقعتين اللي حددهن — تنضاف لنفس طبقة أسماء الفياض (fy-lbl) فتطلع بنفس الشكل والزوم، + نقطة — تنشال لما تنضاف النقطتين لقائمة الفياض
 (function(){try{if(localStorage.getItem('dalil_lab_fyalias')!=='1')return}catch(e){return}
-  const P=[[27.7549,42.7881,'فيضة الشفلحية'],[27.7667,42.7867,'فيضة الشفلحية'],[27.84663,42.62047,'فيضة نعمة']];let lb=false;
+  const P=[[27.7549,42.7881,'فيضة الشفلحية'],[27.7667,42.7867,'فيضة الشفلحية'],[27.84663,42.62047,'فيضة نعمة']];let lb=false;let hz=0;
   const iv=setInterval(()=>{try{if(!hasGL()||!glOk())return;
     if(!lb){const src=gl.getSource('fy-lbl'),d=src&&src.serialize&&src.serialize().data;
       if(d&&d.features){P.forEach(a=>d.features.push({type:'Feature',properties:{n:a[2],gr:1,k:-9999},geometry:{type:'Point',coordinates:[a[1],a[0]]}}));src.setData(d);lb=true}}
@@ -2600,7 +2600,10 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     if(!gl.getSource('fyalias'))gl.addSource('fyalias',{type:'geojson',data:{type:'FeatureCollection',features:P.map(a=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:[a[1],a[0]]}}))}});
     if(!gl.getLayer('fyalias-pt'))gl.addLayer({id:'fyalias-pt',type:'circle',source:'fyalias',layout:{visibility:'none'},paint:{'circle-color':'#4FA83A','circle-radius':['interpolate',['linear'],['zoom'],5,3.5,10,6.5,14,8],'circle-stroke-color':'#fff','circle-stroke-width':1.5}});
     const v=gl.getLayoutProperty('fayd-pts','visibility')||'none';if(gl.getLayoutProperty('fyalias-pt','visibility')!==v)gl.setLayoutProperty('fyalias-pt','visibility',v);
-  }catch(e){}},1000)})();
+  }catch(e){}
+  // 23 ديسمبر (أبو مالك «نعم»): الاسم القديم «فيضة نعمة» مطبوع بالخريطة الأساسية (مصنّف سبخة ⚠️) — نخفيه بالتجربة، واسم «فيضة نعيمة» الأخضر يبقى
+  try{if(hasGL()&&glOk()&&(++hz%10===1)){const st=gl.getStyle();(st&&st.layers||[]).forEach(l=>{if(l['source-layer']!=='dalil')return;const f=gl.getFilter(l.id);if(f&&JSON.stringify(f).indexOf('فيضة نعمة')>=0)return;gl.setFilter(l.id,f?['all',f,['!=',['get','name'],'فيضة نعمة']]:['!=',['get','name'],'فيضة نعمة'])})}}catch(e){}
+  },1000)})();
 // 11 ديسمبر (أبو مالك: «الفياض تطلع على 20 كيلو زوم»): تجربة dalil_lab_fylbl — من بعيد أسماء أكثف الفياض بس وبخط أصغر، والباقي يطلع لما تقرّب
 (function(){let on=true;try{on=localStorage.getItem('dalil_lab_fylbl')!=='0'}catch(e){}if(!on)return;   // 13 ديسمبر «عمم»
   let n=0;const FYDD=new Set();const iv=setInterval(()=>{try{if(++n>90){clearInterval(iv);return}if(!hasGL()||!glOk())return;let ok=0;
