@@ -3032,6 +3032,12 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   function mapWet(q){for(const f of feats('water'))if(inPoly(q,f.geometry))return{n:(f.properties&&f.properties.name)||''};for(const f of feats('cover'))if(f.properties&&f.properties.kind==='wetland'&&inPoly(q,f.geometry))return{n:''};return null}
   // سبخة/قاع/خبراء/غدير مسمّى قريب (مو أسماء الشعبان ولا الفياض)
   function namedWet(q){let best=null;for(const f of feats('dalil')){const pr=f.properties||{},k=pr.kind,n=String(pr.name||'');if(k!=='سبخة'&&k!=='تجمع مياه')continue;if(k==='تجمع مياه'&&/^(شعيب|وادي|شعبان|شعب |تلعة|وديان|شعاب|فيضة|فياض|روضة|رياض)/.test(n))continue;const g=f.geometry;let d=1e9;if(g&&g.type==='Point'){const v=M(q,{lng:g.coordinates[0],lat:g.coordinates[1]});d=Math.hypot(v[0],v[1])}else d=distTo(q,g);if(!best||d<best.d)best={d,n:n||k}}return best}
+  // 23 ديسمبر (صورة أبو مالك: 96 «ممتاز» وسط حي سكني ← «نعم دون اخطاء»): البلد والأحياء — مساحات العمران بالخريطة + أسماء المدن والقرى والأحياء بنصف قطر حسب حجمها
+  function settled(q){let ins=false,d=1e9,n='',nd=1e9;
+    for(const f of feats('landuse')){const k=f.properties&&f.properties.kind;if(k!=='urban')continue;if(inPoly(q,f.geometry)){ins=true;d=0;break}const x=distTo(q,f.geometry);if(x<d)d=x}
+    const RR={city:5000,town:2500,suburb:1500,village:800,neighborhood:600,quarter:600,hamlet:400};
+    for(const f of feats('places')){const pr=f.properties||{},r=RR[pr.kind],g=f.geometry;if(!r||!g||g.type!=='Point')continue;const v=M(q,{lng:g.coordinates[0],lat:g.coordinates[1]}),x=Math.hypot(v[0],v[1])-r;if(x<=0){ins=true;d=0}else if(x<d)d=x;if(x<nd&&pr.name){nd=x;n=String(pr.name)}}
+    return{inside:ins||d<=300,d,n:nd<=1000?n:''}}
   // التضاريس عند نقطة: أقرب وادي + الميلان من أقرب خطين كنتور مختلفين
   function terrain(p,W,C){let wd=1e9,wn='';for(const f of W){const d=distTo(p,f.geometry);if(d<wd){wd=d;wn=(f.properties&&f.properties.name)||''}}
     // نتأكد إن بيانات الخريطة نازلة حول المكان نفسه (خط كنتور خلال 3 كم) قبل ما نقول «مستوية» أو «ما فيه وادي»
@@ -3089,12 +3095,15 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     else{if(wt.ok&&wt.near<=300){s-=35;why.unshift('⚠️ على حافة قاع أو سبخة يتجمّع فيه الماء ('+Math.round(wt.near)+' م) — ابعد عنه، خصوصاً لو فيه مطر')}
       if(nw&&nw.d<=1000){s-=nw.d<=400?25:12;why.unshift('⚠️ قريب من '+nw.n+' ('+Math.round(nw.d)+' م) — ماء يتجمّع وقت المطر')}
       if(!wt.ok)why.push('❔ ما قدرت أتأكد من السبخة والقاع (يحتاج نت)')}
+    const tw=settled(p);
+    if(tw.inside){s=Math.min(s,10);why.unshift('❌ هذا داخل حي سكني أو جنب مباني'+(tw.n?' ('+tw.n+')':'')+' — مو مكان تخييم')}
+    else if(tw.d<=1000){s-=tw.d<=600?25:12;why.unshift('⚠️ قريب من مباني أو بلد'+(tw.n?' ('+tw.n+')':'')+' — '+Math.round(tw.d)+' م')}
     s=Math.max(0,Math.min(100,Math.round(s)));
     // مكان أنسب قريب (التضاريس بس): 250/500/800 م × 8 جهات
-    let alt=null;if(s<80&&t.has){const base=wet?40:tScore(t,rainNear);const cand=[];for(const r of[250,500,800])for(let k=0;k<8;k++){const a=k*Math.PI/4,q={lat:p.lat+r*Math.cos(a)/111320,lng:p.lng+r*Math.sin(a)/(111320*Math.cos(p.lat*Math.PI/180))};const tq=terrain(q,W,C);if(!tq.has||tq.wd<200)continue;cand.push({s:tScore(tq,rainNear)-r/200,q,r,dir:dirName(k*45)})}
+    let alt=null;if(s<80&&t.has){const base=(wet||tw.inside)?40:tScore(t,rainNear);const cand=[];for(const r of[250,500,800])for(let k=0;k<8;k++){const a=k*Math.PI/4,q={lat:p.lat+r*Math.cos(a)/111320,lng:p.lng+r*Math.sin(a)/(111320*Math.cos(p.lat*Math.PI/180))};const tq=terrain(q,W,C);if(!tq.has||tq.wd<200)continue;cand.push({s:tScore(tq,rainNear)-r/200,q,r,dir:dirName(k*45)})}
       cand.sort((x,y)=>y.s-x.s);
       // المكان الأنسب ما يكون داخل ماء/سبخة ولا على حافتها (150 م)
-      for(const c of cand){if(c.s<base+15)break;if(mapWet(c.q))continue;const nq=namedWet(c.q);if(nq&&nq.d<=400)continue;let hw=null;try{hw=await histNear(c.q,150)}catch(e){}if(!sh)return;if(!hw||(hw.ok?hw.near<=150:wt.ok))continue;alt={lat:c.q.lat,lng:c.q.lng,d:c.r,dir:c.dir};break}}
+      for(const c of cand){if(c.s<base+15)break;if(mapWet(c.q))continue;if(settled(c.q).inside)continue;const nq=namedWet(c.q);if(nq&&nq.d<=400)continue;let hw=null;try{hw=await histNear(c.q,150)}catch(e){}if(!sh)return;if(!hw||(hw.ok?hw.near<=150:wt.ok))continue;alt={lat:c.q.lat,lng:c.q.lng,d:c.r,dir:c.dir};break}}
     paint(b,{s,why,door,alt})}
   setInterval(()=>{try{const nb=document.getElementById('satImgBtn')||document.getElementById('brNav')||document.getElementById('satNav');if(!nb)return;
     if(!bt){bt=document.createElement('button');bt.type='button';bt.className='sat-nav';bt.id='campBtn';bt.onclick=e=>{e.stopPropagation();if(window.__pwLocked&&window.__pwLocked()){window.__pwSheet();return}open()};nb.after(bt)}
