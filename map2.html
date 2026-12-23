@@ -459,6 +459,7 @@ $('list').onclick = async e => {
   else if(d){
     const r = REGIONS.find(x => x.id === d.dataset.del), c = await caches.open(OFFLINE_CACHE);
     for(const k of (await regionKeys(c, r)).flat()) await c.delete(k);
+    try{ const h=JSON.parse(localStorage.getItem('dalil_maps_had')||'{}')||{}; delete h[r.id]; localStorage.setItem('dalil_maps_had',JSON.stringify(h)); }catch(_){}   // 24 ديسمبر: حذفها بنفسه = مو «انمسحت»
     saved.delete(r.id); outdated.delete(r.id); delete useUrls[r.id]; renderList(); updateStatus();
   }
 };

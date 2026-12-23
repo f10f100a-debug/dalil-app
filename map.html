@@ -1776,6 +1776,24 @@ function showSaveCard(r,upd){
   $('#scSave').onclick=()=>{try{const v=JSON.parse(localStorage.getItem('dalil_spring_regs')||'null');if(Array.isArray(v)&&!v.includes(r.id)){v.push(r.id);localStorage.setItem('dalil_spring_regs',JSON.stringify(v))}}catch(e){}const url='map2.html?back='+encodeURIComponent(isEmbedded?'index.html?screen=track':'map.html'+location.search);if(isEmbedded)window.parent.location.href=url;else location.href=url};
   $('#scLater').onclick=()=>{const o=readSnooze();o[r.id]=Date.now()+86400000;try{localStorage.setItem(SNOOZE_KEY,JSON.stringify(o))}catch(e){}$('#saveCard').hidden=true};
 }
+// 24 ديسمبر (تجربة dalil_lab_mapgone، أبو مالك «نعم»): الآيفون مسح خرائط المناطق المحفوظة (الذاكرة المؤقتة) وأماكني باقية —
+// نتذكر المناطق المحفوظة (dalil_maps_had)، ولو اختفى ملفها: بطاقة واضحة «انمسحت» + سطر تشخيص مرة باليوم (بدون موقع)
+function mapGone(){try{if(localStorage.getItem('dalil_lab_mapgone')!=='1')return}catch(e){return}
+  let had={};try{had=JSON.parse(localStorage.getItem('dalil_maps_had')||'{}')||{}}catch(e){had={}}
+  const ids=new Set(REGIONS.map(r=>r.id)),gone=Object.keys(had).filter(id=>ids.has(id)&&!savedRegions.has(id));
+  for(const id of savedRegions)had[id]=had[id]||Date.now();
+  try{localStorage.setItem('dalil_maps_had',JSON.stringify(had))}catch(e){}
+  if(!gone.length)return;
+  const day=new Date().toISOString().slice(0,10);let sent='';try{sent=localStorage.getItem('dalil_mapgone_sent')||''}catch(e){}
+  if(sent!==day){try{localStorage.setItem('dalil_mapgone_sent',day)}catch(e){}
+    const go=(per,mb)=>{try{const m={s:'mapgone',gone:gone,had:Object.keys(had).length,saved:[...savedRegions],per:per,mb:mb,ua:(navigator.userAgent.match(/DalilApp\/[\d.]+|DalilAndroid\/[\d.]+|OS [\d_]+/g)||[]).join(' ')};
+      const b=JSON.stringify({msg:JSON.stringify(m).slice(0,300),src:'mapgone',ver:'lab',page:'map'});navigator.sendBeacon&&navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err',new Blob([b],{type:'text/plain'}))}catch(e){}};
+    Promise.all([navigator.storage&&navigator.storage.persisted?navigator.storage.persisted().catch(()=>null):null,navigator.storage&&navigator.storage.estimate?navigator.storage.estimate().then(e=>Math.round((e.usage||0)/1048576)).catch(()=>null):null]).then(v=>go(v[0],v[1]),()=>go(null,null))}
+  const names={};for(const r of REGIONS)if(gone.includes(r.id))names[r.name]=r;
+  const fix=()=>{const c=$('#saveCard'),t=$('#scTitle');if(!c||c.hidden||!t)return;const m=/^خريطة منطقة (.+) غير محفوظة في جوالك$/.exec(t.textContent||'');const r=m&&names[m[1]];if(!r)return;
+    t.textContent='انمسحت خريطة '+r.name+' المحفوظة من جوالك';
+    $('#scText').textContent='الآيفون نظّف ذاكرة التطبيق ومسحها (أماكنك ما تأثرت). نزّلها من جديد قبل تطلع البر ('+Math.max(1,Math.round(((r.vt||0)+(r.hs||0))/1048576))+' ميجا، ويُفضّل على واي فاي).'};
+  try{new MutationObserver(fix).observe($('#saveCard'),{attributes:true,attributeFilter:['hidden'],childList:true,characterData:true,subtree:true})}catch(e){}fix()}
 // محرك الرسم ما اشتغل (الآيفون رفض WebGL): لا نلمسه — الصفحة تعيد التحميل بنفسها (glFail)
 function glOk(){try{return !!gl}catch(e){return false}}
 function syncEngine(){
@@ -1863,6 +1881,7 @@ if(ANDROID_UA)try{let last=0,iv=[];const day=new Date().toISOString().slice(0,10
 gl.on('load',async()=>{
   try{REGIONS=(await(await fetch('data/maps.json?v=2')).json()).regions||[]}catch(e){REGIONS=[]}
   await Promise.all(REGIONS.map(attachSaved));
+  try{mapGone()}catch(e){}
   glReady=true;try{sessionStorage.removeItem(GL_RETRY)}catch(e){}gl.on('error',e=>{if(e&&e.sourceId&&/^radar-/.test(e.sourceId)){radarErr[e.sourceId]=(radarErr[e.sourceId]||0)+1;radarRetry(e.sourceId)}});
   gl.on('sourcedata',e=>{if(e&&e.tile&&e.sourceId&&/^radar-/.test(e.sourceId)){radarTilesOk[e.sourceId]=(radarTilesOk[e.sourceId]||0)+1;if(e.sourceId===radarShown&&$('#rainTime').dataset.weak){radarNetMsg(false)}}});
   gl.addSource('ndvi',{type:'raster',tiles:['ndvi://{z}/{x}/{y}'],tileSize:256,minzoom:1,maxzoom:9});
