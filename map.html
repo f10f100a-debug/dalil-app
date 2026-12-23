@@ -3043,18 +3043,23 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   // 23 ديسمبر (صورة أبو مالك: نقطة داخل دائرة محورية ← «نعم»): المزارع من مساحات الزراعة بالخريطة
   function farmNear(q){let d=1e9;for(const f of feats('landuse')){if(!(f.properties&&f.properties.kind==='farm'))continue;if(inPoly(q,f.geometry))return 0;const x=distTo(q,f.geometry);if(x<d)d=x}if(FGR){const r=FGR.near(q,250);if(r===0)return 0;if(r<d)d=r}return d}
   // 23 ديسمبر: طبقة المزارع (خريطة الأراضي الزراعية 2021، ~27 م) — تمسك الدوائر المحورية اللي مو مسجّلة بالخريطة
-  const FBASE='https://raw.githubusercontent.com/f10f100a-debug/dalil-app/farms-data/',FRES=0.00025;let FIDX,FGR=null;
-  async function farmIdx(){if(FIDX)return FIDX;try{const r=await fetch(FBASE+'index.json');if(!r.ok)return null;const j=await r.json();FIDX=new Set(j.c||[])}catch(e){return null}return FIDX}
-  async function farmGrid(p,R){const idx=await farmIdx();if(!idx)return null;
+  const FBASE='https://raw.githubusercontent.com/f10f100a-debug/dalil-app/farms-data/',FRES=0.00025;let FIDX,FGR=null,BGR=null;const BBASE='https://raw.githubusercontent.com/f10f100a-debug/dalil-app/built-data/',BIDX={};
+  async function farmIdx(base){if(base){if(BIDX[base])return BIDX[base];try{const r=await fetch(base+'index.json');if(!r.ok)return null;const j=await r.json();BIDX[base]=new Set(j.c||[])}catch(e){return null}return BIDX[base]}if(FIDX)return FIDX;try{const r=await fetch(FBASE+'index.json');if(!r.ok)return null;const j=await r.json();FIDX=new Set(j.c||[])}catch(e){return null}return FIDX}
+  async function farmGrid(p,R,base){const idx=await farmIdx(base);if(!idx)return null;const UB=base||FBASE;
     const dLa=R/111320,dLo=R/(111320*Math.cos(p.lat*Math.PI/180)),S=p.lat-dLa,N=p.lat+dLa,Wl=p.lng-dLo,E=p.lng+dLo,W=Math.ceil((E-Wl)/FRES),H=Math.ceil((N-S)/FRES),g=new Uint8Array(W*H);
     for(let cs=Math.floor(S*2)/2;cs<N;cs+=.5)for(let cw=Math.floor(Wl*2)/2;cw<E;cw+=.5){const k=cs.toFixed(2)+'_'+cw.toFixed(2);if(!idx.has(k))continue;
-      const r=await fetch(FBASE+k+'.png');if(!r.ok)return null;const bm=await createImageBitmap(await r.blob());
+      const r=await fetch(UB+k+'.png');if(!r.ok)return null;const bm=await createImageBitmap(await r.blob());
       const x0=Math.max(0,Math.floor((Wl-cw)/FRES)),x1=Math.min(2000,Math.ceil((E-cw)/FRES)),y0=Math.max(0,Math.floor((cs+.5-N)/FRES)),y1=Math.min(2000,Math.ceil((cs+.5-S)/FRES)),cw2=x1-x0,ch2=y1-y0;
       if(cw2<=0||ch2<=0){if(bm.close)bm.close();continue}
       const cv=document.createElement('canvas');cv.width=cw2;cv.height=ch2;const c2=cv.getContext('2d',{willReadFrequently:true});c2.drawImage(bm,x0,y0,cw2,ch2,0,0,cw2,ch2);if(bm.close)bm.close();const d=c2.getImageData(0,0,cw2,ch2).data;
       for(let yy=y0;yy<y1;yy++){const gy=Math.floor((N-(cs+.5-(yy+.5)*FRES))/FRES);if(gy<0||gy>=H)continue;for(let xx=x0;xx<x1;xx++){if(d[((yy-y0)*cw2+(xx-x0))*4]<128)continue;const gx=Math.floor((cw+(xx+.5)*FRES-Wl)/FRES);if(gx>=0&&gx<W)g[gy*W+gx]=1}}}
     return{near(q,rad){const gx=Math.floor((q.lng-Wl)/FRES),gy=Math.floor((N-q.lat)/FRES),mx=FRES*111320*Math.cos(q.lat*Math.PI/180),my=FRES*111320,Rx=Math.ceil(rad/mx),Ry=Math.ceil(rad/my);let best=1e9;
-      for(let dy=-Ry;dy<=Ry;dy++){const y=gy+dy;if(y<0||y>=H)continue;for(let dx=-Rx;dx<=Rx;dx++){const x=gx+dx;if(x<0||x>=W||!g[y*W+x])continue;const dd=Math.hypot(dx*mx,dy*my);if(dd<best)best=dd}}return best<=rad?best:1e9}}}
+      for(let dy=-Ry;dy<=Ry;dy++){const y=gy+dy;if(y<0||y>=H)continue;for(let dx=-Rx;dx<=Rx;dx++){const x=gx+dx;if(x<0||x>=W||!g[y*W+x])continue;const dd=Math.hypot(dx*mx,dy*my);if(dd<best)best=dd}}return best<=rad?best:1e9},
+      pts(q,rad){const gx=Math.floor((q.lng-Wl)/FRES),gy=Math.floor((N-q.lat)/FRES),mx=FRES*111320*Math.cos(q.lat*Math.PI/180),my=FRES*111320,Rx=Math.ceil(rad/mx),Ry=Math.ceil(rad/my),o=[];
+      for(let dy=-Ry;dy<=Ry;dy++){const y=gy+dy;if(y<0||y>=H)continue;for(let dx=-Rx;dx<=Rx;dx++){const x=gx+dx;if(x<0||x>=W||!g[y*W+x])continue;const dd=Math.hypot(dx*mx,dy*my);if(dd<=rad)o.push({d:dd,lat:N-(y+.5)*FRES,lng:Wl+(x+.5)*FRES})}}return o.sort((a,b)=>a.d-b.d)}}}
+  // 23 ديسمبر: أقرب مبنى/حوش (طبقة المباني 2021، فئة 50) — نتجاهل بكسلات الإسفلت نفسه (الطرق تطلع «مباني» بالطبقة)
+  function builtNear(q,rad){if(!BGR)return 1e9;rad=rad||220;const P=BGR.pts(q,rad);if(!P.length)return 1e9;const A=[];for(const f of feats('roads')){const c=f.properties&&f.properties.class;if(c==='motorway'||c==='trunk'||c==='primary'||c==='secondary'||c==='tertiary'||c==='minor'||c==='rail')A.push(f.geometry)}
+    for(const pt of P.slice(0,400)){let onR=false;for(const g of A){if(distTo(pt,g)<=35){onR=true;break}}if(!onR)return pt.d}return 1e9}
   // التضاريس عند نقطة: أقرب وادي + الميلان من أقرب خطين كنتور مختلفين
   function terrain(p,W,C){let wd=1e9,wn='';for(const f of W){const d=distTo(p,f.geometry);if(d<wd){wd=d;wn=(f.properties&&f.properties.name)||''}}
     // نتأكد إن بيانات الخريطة نازلة حول المكان نفسه (خط كنتور خلال 3 كم) قبل ما نقول «مستوية» أو «ما فيه وادي»
@@ -3083,7 +3088,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     if(!sh)return;
     const W=feats('wadi').concat(feats('waterway')),C=feats('contour');const t=terrain(p,W,C);
     const wP=histNear(p,300).catch(()=>({ok:false,near:1e9})),mw=mapWet(p),nw=namedWet(p);
-    FGR=null;const fgP=farmGrid(p,1100).catch(()=>null);
+    FGR=null;BGR=null;const fgP=farmGrid(p,1100).catch(()=>null),bgP=farmGrid(p,1100,BBASE).catch(()=>null);
     let wx=null;try{wx=await weather(p)}catch(e){wx=null}if(!sh)return;
     const why=[];let rainNear=false,door='',s;
     if(wx&&wx[0]&&wx[0].hourly){const h=wx[0].hourly,I=nightOf(h);
@@ -3116,10 +3121,13 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     const tw=settled(p);
     if(tw.inside){s=Math.min(s,10);why.unshift('❌ هذا داخل حي سكني أو جنب مباني'+(tw.n?' ('+tw.n+')':'')+' — مو مكان تخييم')}
     else if(tw.d<=1000){s-=tw.d<=600?25:12;why.unshift('⚠️ قريب من مباني أو بلد'+(tw.n?' ('+tw.n+')':'')+' — '+Math.round(tw.d)+' م')}
-    FGR=await fgP;if(!sh)return;
+    FGR=await fgP;BGR=await bgP;if(!sh)return;
     const fm=farmNear(p);
     if(fm===0){s=Math.min(s,10);why.unshift('❌ هذي مزرعة (ملك خاص) — مو مكان تخييم')}
     else if(fm<=200){s-=20;why.unshift('⚠️ قريب من مزرعة ('+Math.round(fm)+' م) — ابعد عنها')}
+    const bd=(tw.inside||fm===0)?1e9:builtNear(p);
+    if(bd<=50){s=Math.min(s,10);why.unshift('❌ داخل حوش أو جنب مباني (ملك خاص) — مو مكان تخييم')}
+    else if(bd<=200){s-=15;why.unshift('⚠️ فيه مباني قريبة ('+Math.round(bd)+' م) — غالباً حوش أو استراحة، ابعد عنها')}
     const rd=roadNear(p),ra=Math.min(rd.big,rd.asph),onRoad=ra<=30||rd.dirt<=15;
     if(ra<=30){s=Math.min(s,10);why.unshift('❌ النقطة '+(ra<8?'على طريق الإسفلت نفسه':'جنب طريق إسفلت ('+Math.round(ra)+' م)')+' — مو مكان تخييم')}
     else{if(rd.big<300){s-=30;why.unshift('⚠️ قريب من طريق سريع ('+Math.round(rd.big)+' م) — إزعاج وخطر سيارات بالليل')}else if(rd.asph<150){s-=15;why.unshift('⚠️ قريب من طريق إسفلت ('+Math.round(rd.asph)+' م)')}
@@ -3127,10 +3135,10 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     if(rd.rail<200){s-=20;why.unshift('🚆 قريب من سكة القطار ('+Math.round(rd.rail)+' م)')}
     s=Math.max(0,Math.min(100,Math.round(s)));
     // مكان أنسب قريب (التضاريس بس): 250/500/800 م × 8 جهات
-    let alt=null;if(s<80&&t.has){const base=(wet||tw.inside||onRoad||fm===0)?40:tScore(t,rainNear);const cand=[];for(const r of[250,500,800])for(let k=0;k<8;k++){const a=k*Math.PI/4,q={lat:p.lat+r*Math.cos(a)/111320,lng:p.lng+r*Math.sin(a)/(111320*Math.cos(p.lat*Math.PI/180))};const tq=terrain(q,W,C);if(!tq.has||tq.wd<200)continue;cand.push({s:tScore(tq,rainNear)-r/200,q,r,dir:dirName(k*45)})}
+    let alt=null;if(s<80&&t.has){const base=(wet||tw.inside||onRoad||fm===0||bd<=50)?40:tScore(t,rainNear);const cand=[];for(const r of[250,500,800])for(let k=0;k<8;k++){const a=k*Math.PI/4,q={lat:p.lat+r*Math.cos(a)/111320,lng:p.lng+r*Math.sin(a)/(111320*Math.cos(p.lat*Math.PI/180))};const tq=terrain(q,W,C);if(!tq.has||tq.wd<200)continue;cand.push({s:tScore(tq,rainNear)-r/200,q,r,dir:dirName(k*45)})}
       cand.sort((x,y)=>y.s-x.s);
       // المكان الأنسب ما يكون داخل ماء/سبخة ولا على حافتها (150 م)
-      for(const c of cand){if(c.s<base+15)break;if(mapWet(c.q))continue;if(settled(c.q).inside)continue;if(farmNear(c.q)<=200)continue;{const rq=roadNear(c.q);if(Math.min(rq.big,rq.asph)<=150||rq.big<300||rq.dirt<=15||rq.rail<200)continue}const nq=namedWet(c.q);if(nq&&nq.d<=400)continue;let hw=null;try{hw=await histNear(c.q,150)}catch(e){}if(!sh)return;if(!hw||(hw.ok?hw.near<=150:wt.ok))continue;alt={lat:c.q.lat,lng:c.q.lng,d:c.r,dir:c.dir};break}}
+      for(const c of cand){if(c.s<base+15)break;if(mapWet(c.q))continue;if(settled(c.q).inside)continue;if(farmNear(c.q)<=200)continue;if(builtNear(c.q)<=200)continue;{const rq=roadNear(c.q);if(Math.min(rq.big,rq.asph)<=150||rq.big<300||rq.dirt<=15||rq.rail<200)continue}const nq=namedWet(c.q);if(nq&&nq.d<=400)continue;let hw=null;try{hw=await histNear(c.q,150)}catch(e){}if(!sh)return;if(!hw||(hw.ok?hw.near<=150:wt.ok))continue;alt={lat:c.q.lat,lng:c.q.lng,d:c.r,dir:c.dir};break}}
     paint(b,{s,why,door,alt})}
   setInterval(()=>{try{const nb=document.getElementById('satImgBtn')||document.getElementById('brNav')||document.getElementById('satNav');if(!nb)return;
     if(!bt){bt=document.createElement('button');bt.type='button';bt.className='sat-nav';bt.id='campBtn';bt.onclick=e=>{e.stopPropagation();if(window.__pwLocked&&window.__pwLocked()){window.__pwSheet();return}open()};nb.after(bt)}
