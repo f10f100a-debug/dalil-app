@@ -3041,7 +3041,20 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   // 23 ديسمبر (أبو مالك «حتى الطرق صلحتها؟» ← «صلحه»): بُعد أقرب طريق سريع/رئيسي، إسفلت عادي، سكة، ودرب ترابي
   function roadNear(q){const r={big:1e9,asph:1e9,rail:1e9,dirt:1e9};for(const f of feats('roads')){const c=f.properties&&f.properties.class;const k=(c==='motorway'||c==='trunk'||c==='primary')?'big':(c==='secondary'||c==='tertiary'||c==='minor')?'asph':c==='rail'?'rail':(c==='track'||c==='dirt'||c==='path')?'dirt':null;if(!k)continue;const d=distTo(q,f.geometry);if(d<r[k])r[k]=d}return r}
   // 23 ديسمبر (صورة أبو مالك: نقطة داخل دائرة محورية ← «نعم»): المزارع من مساحات الزراعة بالخريطة
-  function farmNear(q){let d=1e9;for(const f of feats('landuse')){if(!(f.properties&&f.properties.kind==='farm'))continue;if(inPoly(q,f.geometry))return 0;const x=distTo(q,f.geometry);if(x<d)d=x}return d}
+  function farmNear(q){let d=1e9;for(const f of feats('landuse')){if(!(f.properties&&f.properties.kind==='farm'))continue;if(inPoly(q,f.geometry))return 0;const x=distTo(q,f.geometry);if(x<d)d=x}if(FGR){const r=FGR.near(q,250);if(r===0)return 0;if(r<d)d=r}return d}
+  // 23 ديسمبر: طبقة المزارع (خريطة الأراضي الزراعية 2021، ~27 م) — تمسك الدوائر المحورية اللي مو مسجّلة بالخريطة
+  const FBASE='https://raw.githubusercontent.com/f10f100a-debug/dalil-app/farms-data/',FRES=0.00025;let FIDX,FGR=null;
+  async function farmIdx(){if(FIDX)return FIDX;try{const r=await fetch(FBASE+'index.json');if(!r.ok)return null;const j=await r.json();FIDX=new Set(j.c||[])}catch(e){return null}return FIDX}
+  async function farmGrid(p,R){const idx=await farmIdx();if(!idx)return null;
+    const dLa=R/111320,dLo=R/(111320*Math.cos(p.lat*Math.PI/180)),S=p.lat-dLa,N=p.lat+dLa,Wl=p.lng-dLo,E=p.lng+dLo,W=Math.ceil((E-Wl)/FRES),H=Math.ceil((N-S)/FRES),g=new Uint8Array(W*H);
+    for(let cs=Math.floor(S*2)/2;cs<N;cs+=.5)for(let cw=Math.floor(Wl*2)/2;cw<E;cw+=.5){const k=cs.toFixed(2)+'_'+cw.toFixed(2);if(!idx.has(k))continue;
+      const r=await fetch(FBASE+k+'.png');if(!r.ok)return null;const bm=await createImageBitmap(await r.blob());
+      const x0=Math.max(0,Math.floor((Wl-cw)/FRES)),x1=Math.min(2000,Math.ceil((E-cw)/FRES)),y0=Math.max(0,Math.floor((cs+.5-N)/FRES)),y1=Math.min(2000,Math.ceil((cs+.5-S)/FRES)),cw2=x1-x0,ch2=y1-y0;
+      if(cw2<=0||ch2<=0){if(bm.close)bm.close();continue}
+      const cv=document.createElement('canvas');cv.width=cw2;cv.height=ch2;const c2=cv.getContext('2d',{willReadFrequently:true});c2.drawImage(bm,x0,y0,cw2,ch2,0,0,cw2,ch2);if(bm.close)bm.close();const d=c2.getImageData(0,0,cw2,ch2).data;
+      for(let yy=y0;yy<y1;yy++){const gy=Math.floor((N-(cs+.5-(yy+.5)*FRES))/FRES);if(gy<0||gy>=H)continue;for(let xx=x0;xx<x1;xx++){if(d[((yy-y0)*cw2+(xx-x0))*4]<128)continue;const gx=Math.floor((cw+(xx+.5)*FRES-Wl)/FRES);if(gx>=0&&gx<W)g[gy*W+gx]=1}}}
+    return{near(q,rad){const gx=Math.floor((q.lng-Wl)/FRES),gy=Math.floor((N-q.lat)/FRES),mx=FRES*111320*Math.cos(q.lat*Math.PI/180),my=FRES*111320,Rx=Math.ceil(rad/mx),Ry=Math.ceil(rad/my);let best=1e9;
+      for(let dy=-Ry;dy<=Ry;dy++){const y=gy+dy;if(y<0||y>=H)continue;for(let dx=-Rx;dx<=Rx;dx++){const x=gx+dx;if(x<0||x>=W||!g[y*W+x])continue;const dd=Math.hypot(dx*mx,dy*my);if(dd<best)best=dd}}return best<=rad?best:1e9}}}
   // التضاريس عند نقطة: أقرب وادي + الميلان من أقرب خطين كنتور مختلفين
   function terrain(p,W,C){let wd=1e9,wn='';for(const f of W){const d=distTo(p,f.geometry);if(d<wd){wd=d;wn=(f.properties&&f.properties.name)||''}}
     // نتأكد إن بيانات الخريطة نازلة حول المكان نفسه (خط كنتور خلال 3 كم) قبل ما نقول «مستوية» أو «ما فيه وادي»
@@ -3070,6 +3083,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     if(!sh)return;
     const W=feats('wadi').concat(feats('waterway')),C=feats('contour');const t=terrain(p,W,C);
     const wP=histNear(p,300).catch(()=>({ok:false,near:1e9})),mw=mapWet(p),nw=namedWet(p);
+    FGR=null;const fgP=farmGrid(p,1100).catch(()=>null);
     let wx=null;try{wx=await weather(p)}catch(e){wx=null}if(!sh)return;
     const why=[];let rainNear=false,door='',s;
     if(wx&&wx[0]&&wx[0].hourly){const h=wx[0].hourly,I=nightOf(h);
@@ -3102,6 +3116,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     const tw=settled(p);
     if(tw.inside){s=Math.min(s,10);why.unshift('❌ هذا داخل حي سكني أو جنب مباني'+(tw.n?' ('+tw.n+')':'')+' — مو مكان تخييم')}
     else if(tw.d<=1000){s-=tw.d<=600?25:12;why.unshift('⚠️ قريب من مباني أو بلد'+(tw.n?' ('+tw.n+')':'')+' — '+Math.round(tw.d)+' م')}
+    FGR=await fgP;if(!sh)return;
     const fm=farmNear(p);
     if(fm===0){s=Math.min(s,10);why.unshift('❌ هذي مزرعة (ملك خاص) — مو مكان تخييم')}
     else if(fm<=200){s-=20;why.unshift('⚠️ قريب من مزرعة ('+Math.round(fm)+' م) — ابعد عنها')}
