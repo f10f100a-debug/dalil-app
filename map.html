@@ -1779,6 +1779,11 @@ function showSaveCard(r,upd){
 // 24 ديسمبر (تجربة dalil_lab_mapgone، أبو مالك «نعم»): الآيفون مسح خرائط المناطق المحفوظة (الذاكرة المؤقتة) وأماكني باقية —
 // نتذكر المناطق المحفوظة (dalil_maps_had)، ولو اختفى ملفها: بطاقة واضحة «انمسحت» + سطر تشخيص مرة باليوم (بدون موقع)
 function mapGone(){try{if(localStorage.getItem('dalil_lab_mapgone')!=='1')return}catch(e){return}
+  // زر «👀 شوف رسالة انمسحت» بالتجارب (map.html?mgtest=1): يعرض الرسالة بس — ما يحذف ولا يسجّل ولا يرسل شي
+  if(/[?&]mgtest=1/.test(location.search)){const r=REGIONS.find(x=>x.id==='hail')||REGIONS[0];if(!r)return;
+    $('#scTitle').textContent='انمسحت خريطة '+r.name+' المحفوظة من جوالك';
+    $('#scText').textContent='الآيفون نظّف ذاكرة التطبيق ومسحها (أماكنك ما تأثرت). نزّلها من جديد قبل تطلع البر ('+Math.max(1,Math.round(((r.vt||0)+(r.hs||0))/1048576))+' ميجا، ويُفضّل على واي فاي).';
+    $('#scSave').hidden=true;$('#scLater').onclick=()=>{$('#saveCard').hidden=true};$('#saveCard').hidden=false;unsavedShown=true;return}
   let had={};try{had=JSON.parse(localStorage.getItem('dalil_maps_had')||'{}')||{}}catch(e){had={}}
   const ids=new Set(REGIONS.map(r=>r.id)),gone=Object.keys(had).filter(id=>ids.has(id)&&!savedRegions.has(id));
   for(const id of savedRegions)had[id]=had[id]||Date.now();
