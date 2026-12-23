@@ -25,6 +25,7 @@ on:
       wbase: { description: "شتاء بشتاء: سنين أجدب ديسمبر مثل 2018-2025 (فاضي = بدون)", type: string, default: "" }
       persist: { description: "الخضرة لازم تثبت بصورتين (1 = تشغيل)", type: string, default: "" }
       hollow: { description: "الكثيف بس بالمنخفضات والفياض (1 = تشغيل)", type: string, default: "" }
+      keep: { description: "23 ديسمبر: قطع تبقى من المنشور (دمج مختار) مفصولة بفواصل", type: string, default: "" }
 permissions: { contents: write, actions: write, issues: write }
 jobs:
   plan:
@@ -90,7 +91,7 @@ jobs:
           if git fetch -q origin spring-data 2>/dev/null; then git archive FETCH_HEAD | tar -x -C prev; fi
       - uses: actions/download-artifact@v4
         with: { path: parts, pattern: "spring-*", run-id: "${{ inputs.from_run || github.run_id }}", github-token: "${{ github.token }}" }
-      - env: { SPRING_NOBACK: "${{ (inputs.target || (github.event_name == 'schedule' && 'spring-lab') || 'spring-data') == 'spring-data' && '1' || '' }}" }   # 12 ديسمبر: حارس «لا ترجع للوراء» للإنتاج بس
+      - env: { SPRING_NOBACK: "${{ (inputs.target || (github.event_name == 'schedule' && 'spring-lab') || 'spring-data') == 'spring-data' && '1' || '' }}", SPRING_KEEP: "${{ inputs.keep }}" }   # 12 ديسمبر: حارس «لا ترجع للوراء» للإنتاج بس
         run: pip install --quiet numpy pillow && python3 tools/fayd/spring_merge.py prev parts outd   # 6 ديسمبر: unc.png يحتاج numpy
       # 5 ديسمبر: spring_shrubs.py (خطوط الكثبان = شجيرات) انلغى نفس اليوم — بالنفود العشب يطلع بنفس ممرات الشجيرات وبنفس الشكل،
       # فقلب ربيع حقيقي (مكان ربيع 1448، 28.030,42.379) بنفسجي. البديل: البلاغ الميداني يتقدّم بالبطاقة، والتفريق بالوقت (دراسة لاحقة)
