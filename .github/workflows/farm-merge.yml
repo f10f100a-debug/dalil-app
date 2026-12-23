@@ -1,0 +1,27 @@
+name: farm-merge
+# 23 ديسمبر: يجمع أجزاء بناء المزارع (المستودع الخاص) ويرفعها لفرع بالخاص — ما يلمس التطبيق
+on:
+  workflow_dispatch:
+    inputs:
+      run: {}
+      branch: { default: "summer-full2" }
+permissions: { contents: read }
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: "s*", repository: f10f100a-debug/dalil-core, run-id: "${{ inputs.run }}", github-token: "${{ secrets.CORE_TOKEN }}" }
+      - run: |
+          mkdir -p out/f && cp parts/*/*.png out/ ; cp parts/*/f/*.png out/f/ ; cat parts/*/log*.txt > out/log.txt
+          python3 -c "
+          import json,glob,os;d={}
+          [d.update(json.load(open(f))) for f in glob.glob('parts/*/part*.json')]
+          json.dump(d,open('out/cells.json','w'),separators=(',',':'))
+          fc=sorted(f[:-4] for f in os.listdir('out/f') if f.endswith('.png'))
+          json.dump({'v':2,'res':0.00025,'cell':0.5,'c':fc},open('out/f/index.json','w'),separators=(',',':'))
+          print('cells',len(d),'final',len(fc))"
+          du -sh out
+          cd out && git init -q && git add . && git -c user.name=p -c user.email=p@p commit -qm summer
+          git push -qf "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/f10f100a-debug/dalil-core" HEAD:refs/heads/${{ inputs.branch }}
