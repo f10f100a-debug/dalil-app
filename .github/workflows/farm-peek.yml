@@ -5,6 +5,7 @@ on:
     inputs:
       pts: {}
       dt: { default: "" }
+      maxc: { default: "" }
 permissions: { contents: write }
 concurrency: { group: farm-peek, cancel-in-progress: false }
 jobs:
@@ -17,7 +18,7 @@ jobs:
         with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
       - run: mv .core/tools tools && rm -rf .core
       - run: pip install -q rasterio numpy pillow
-      - run: echo '${{ inputs.pts }}' > pts.json && DT='${{ inputs.dt }}' python3 tools/farms/s2peek.py pts.json; cat out/log.txt
+      - run: echo '${{ inputs.pts }}' > pts.json && DT='${{ inputs.dt }}' MAXC='${{ inputs.maxc }}' python3 tools/farms/s2peek.py pts.json; cat out/log.txt
       - run: |
           cd out && git init -q && git add . && git -c user.name=p -c user.email=p@p commit -qm peek
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/farm-peek-out
