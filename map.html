@@ -3047,12 +3047,12 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     const r=await fetch(u);if(!r.ok)throw 0;let j=await r.json();if(!Array.isArray(j))j=[j];return j}
   function nightOf(h){const T=h.time||[],idx=[];const now=Date.now();for(let i=0;i<T.length;i++){const hr=+String(T[i]).slice(11,13);const t=new Date(T[i]).getTime();if(t<now-3600e3)continue;if(hr>=18||hr<=9)idx.push(i)}return idx.length?idx:T.map((_,i)=>i)}
   function paint(b,R){const col=R.s>=80?'#3F6B3A':R.s>=60?'#7A8B2E':R.s>=40?'#C08A2B':'#B23A2A',lab=R.s>=80?'مكان ممتاز للتخييم':R.s>=60?'مكان زين':R.s>=40?'مقبول بحذر':'ما ننصح تنصب هنا';
-    b.innerHTML='<h3>⛺ وين أنصب؟</h3><div class="sc"><div class="n" style="background:'+col+'">'+R.s+'</div><div class="lb">'+lab+'</div></div><ul>'+R.why.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(R.door?'<div class="dr">🚪 '+R.door+'</div>':'')+(R.alt?'<button type="button" class="go">📍 فيه مكان أنسب: '+R.alt.d+' م جهة '+R.alt.dir+' — ودّني له</button>':'')+'<div class="nt">تقييم تقريبي من الخرائط والطقس — شوف المكان بعينك، وابعد عن بطون الأودية وقت المطر.</div><button type="button" class="cl">إغلاق</button>';
+    b.innerHTML='<h3>⛺ وين أخيّم؟</h3><div class="sc"><div class="n" style="background:'+col+'">'+R.s+'</div><div class="lb">'+lab+'</div></div><ul>'+R.why.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(R.door?'<div class="dr">🚪 '+R.door+'</div>':'')+(R.alt?'<button type="button" class="go">📍 فيه مكان أنسب: '+R.alt.d+' م جهة '+R.alt.dir+' — ودّني له</button>':'')+'<div class="nt">تقييم تقريبي من الخرائط والطقس — شوف المكان بعينك، وابعد عن بطون الأودية وقت المطر.</div><button type="button" class="cl">إغلاق</button>';
     b.querySelector('.cl').onclick=close;const g=b.querySelector('.go');if(g)g.onclick=()=>{try{targetPoint={lat:R.alt.lat,lng:R.alt.lng};navName.textContent='⛺ مكان أنسب للتخييم';updateNavigation();render0();status.textContent='⛺ مكان أنسب للتخييم — '+R.alt.d+' م من النقطة الأولى';try{probeRadar(targetPoint)}catch(e){}}catch(e){}close()}}
   const render0=()=>{try{window.render?window.render():null}catch(e){}};
   function close(){if(sh){sh.remove();sh=null}}
   async function open(){const p=targetPoint;if(!p)return;if(!st){st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
-    close();sh=document.createElement('div');sh.id='cpSheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','وين أنصب');sh.innerHTML='<div class="b"><h3>⛺ وين أنصب؟</h3><div class="msg">⏳ أقرأ التضاريس والطقس حول المكان…</div><button type="button" class="cl">إغلاق</button></div>';
+    close();sh=document.createElement('div');sh.id='cpSheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','وين أخيّم');sh.innerHTML='<div class="b"><h3>⛺ وين أخيّم؟</h3><div class="msg">⏳ أقرأ التضاريس والطقس حول المكان…</div><button type="button" class="cl">إغلاق</button></div>';
     document.body.appendChild(sh);sh.addEventListener('click',e=>{if(e.target===sh)close()});sh.querySelector('.cl').onclick=close;const b=sh.querySelector('.b');
     // نقرّب الخريطة على المكان عشان تنزل خطوط الكنتور والأودية بدقة
     try{if(z<13)zoomTo(13);const[wx,wy]=world(p.lat,p.lng);cx=wx+innerWidth/2-originX;cy=wy+innerHeight/2-originY;render0()}catch(e){}
@@ -3098,7 +3098,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     paint(b,{s,why,door,alt})}
   setInterval(()=>{try{const nb=document.getElementById('satImgBtn')||document.getElementById('brNav')||document.getElementById('satNav');if(!nb)return;
     if(!bt){bt=document.createElement('button');bt.type='button';bt.className='sat-nav';bt.id='campBtn';bt.onclick=e=>{e.stopPropagation();if(window.__pwLocked&&window.__pwLocked()){window.__pwSheet();return}open()};nb.after(bt)}
-    const lk=!!(window.__pwLocked&&window.__pwLocked()),lt=lk?'🔒 وين أنصب؟ — دليل بلس':'⛺ وين أنصب؟ (تقييم المكان للتخييم)';if(bt.textContent!==lt)bt.textContent=lt;
+    const lk=!!(window.__pwLocked&&window.__pwLocked()),lt=lk?'🔒 وين أخيّم؟ — دليل بلس':'⛺ وين أخيّم؟ (تقييم المكان للتخييم)';if(bt.textContent!==lt)bt.textContent=lt;
     const v=!!targetPoint&&!navigationActive;if(bt.hidden===v){bt.hidden=!v;try{syncNavCardSpace()}catch(e){}}}catch(e){}},700)})();
 </script>
 <script>
