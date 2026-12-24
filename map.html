@@ -3494,8 +3494,9 @@ document.head.appendChild(st)}catch(e){}})();
   const locked=()=>{try{return typeof window.__pwLocked==='function'&&!!window.__pwLocked()}catch(e){return false}};
   const orig=gl.setLayoutProperty.bind(gl);
   let told=false;
+  // 24 ديسمبر: الرسالة المؤقتة انشالت (على الآيفون القديم طلعت عمود ضيق فوق المسطرة) — الشارة #satPlusChip تكفي
   function tell(){
-    if(told)return;told=true;
+    told=true;return;
     try{
       const d=document.createElement('button');d.type='button';
       d.textContent='🔒 الصور الفضائية الدقيقة مع دليل بلس — المعروض الحين صورة أقل دقة';
@@ -3535,9 +3536,9 @@ document.head.appendChild(st)}catch(e){}})();
   function loOn(){try{return gl.getLayer('esri-lo')&&gl.getLayoutProperty('esri-lo','visibility')==='visible'}catch(e){return false}}
   function mk(){
     if(!chip){
-      chip=document.createElement('button');chip.type='button';chip.id='satPlusChip';chip.hidden=true;
+      chip=document.createElement('div');chip.setAttribute('role','button');chip.id='satPlusChip';chip.hidden=true;chip.style.display='none';
       chip.textContent='🔒 تفاصيل أوضح مع دليل بلس';
-      chip.style.cssText='position:fixed;z-index:56;border:0;border-radius:12px;padding:8px 11px;white-space:nowrap;width:max-content;max-width:none;min-width:0;height:auto;left:auto;top:auto;display:block;background:#2A2418;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25)';
+      chip.style.cssText='position:fixed;z-index:56;border:0;border-radius:12px;padding:8px 11px;white-space:nowrap;cursor:pointer;right:auto;bottom:auto;background:#2A2418;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25)';
       chip.style.fontSize='12.5px';chip.style.fontWeight='700';chip.style.fontFamily='inherit';
       chip.onclick=()=>{try{window.__pwSheet&&window.__pwSheet()}catch(e){}};
       document.body.appendChild(chip);
@@ -3547,7 +3548,7 @@ document.head.appendChild(st)}catch(e){}})();
       if(lb&&lb.parentNode){
         note=document.createElement('button');note.type='button';note.id='satPlusNote';note.hidden=true;
         note.textContent='🔒 الصور الفضائية بالدقة الكاملة مع دليل بلس';
-        note.style.cssText='display:block;width:100%;margin:6px 0 2px;border:0;background:none;color:#8A6A2A;text-align:right;padding:2px 2px';
+        note.style.cssText='display:none;width:100%;margin:6px 0 2px;border:0;background:none;color:#8A6A2A;text-align:right;padding:2px 2px';
         note.style.fontSize='12.5px';note.style.fontWeight='700';note.style.fontFamily='inherit';
         note.onclick=()=>{try{window.__pwSheet&&window.__pwSheet()}catch(e){}};
         lb.parentNode.insertBefore(note,lb.nextSibling);
@@ -3559,16 +3560,17 @@ document.head.appendChild(st)}catch(e){}})();
     try{
       mk();
       const lk=locked();
-      if(note)note.hidden=!lk;
+      if(note){note.hidden=!lk;note.style.display=lk?'block':'none'}
       if(!chip)return;
       const show=lk&&loOn()&&gl.getZoom()>13.3;
       const bd=document.querySelector('.badge');
       const r=bd&&!bd.hidden&&getComputedStyle(bd).display!=='none'?bd.getBoundingClientRect():null;
       if(show&&r&&r.height){
-        chip.style.right=Math.max(8,innerWidth-r.right)+'px';
-        chip.style.bottom=(innerHeight-r.top+8)+'px';
-        chip.hidden=false;
-      }else chip.hidden=true;
+        chip.hidden=false;chip.style.display='inline-block';
+        const w=chip.offsetWidth||200,h=chip.offsetHeight||34;
+        chip.style.left=Math.max(8,Math.round(r.right-w))+'px';
+        chip.style.top=Math.max(8,Math.round(r.top-h-8))+'px';
+      }else{chip.hidden=true;chip.style.display='none'}
     }catch(e){}
   }
   function sched(){if(!raf)raf=requestAnimationFrame(upd)}
