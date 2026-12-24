@@ -3279,6 +3279,8 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     pkCard.querySelector('.pp').onclick=()=>{pc();openSheet()};
     pkCard.querySelector('.hp').onclick=()=>{if(!hLeft()){try{const g=gl.getCenter(),gr=!!(HOME&&!HOME.r&&Date.now()-HOME.t<864e5);HOME={lat:+g.lat.toFixed(4),lng:+g.lng.toFixed(4),t:Date.now()};if(gr)HOME.r=1;localStorage.setItem('dalil_pw_home',JSON.stringify(HOME))}catch(e){}try{if(parent!==window&&parent.__fyRerender)parent.__fyRerender()}catch(e){}}pc()}}
   function openSheet(){if(sheet)return;
+    // 24 ديسمبر (مراجعة الوكيلين، تجربة plusnav): الخريطة صفحة لحالها (من «الربيع على الخريطة» وغيرها) ما فيها جسر الشراء ← نرجع لـindex وشاشة الاشتراك تنفتح هناك
+    try{if(localStorage.getItem('dalil_lab_plusnav')==='1'&&parent===window&&DP()===DPL&&/DalilApp\//.test(navigator.userAgent)){localStorage.setItem('dalil_plus_open',String(Date.now()));location.href='index.html';return}}catch(e){}
     // 21 ديسمبر: الأندرويد (قوقل بلاي) — نفس الشاشة، الكلام والروابط حسب المتجر
     const AND=/DalilAndroid/i.test(navigator.userAgent||''),SN=AND?'قوقل بلاي':'أبل';if(pkCard){pkCard.remove();pkCard=null;const x=document.getElementById('pwX');if(x)x.remove()}const d=DP(),nat=!!(PL&&d&&d.native());let sel='dalil.plus.yearly',busy=false;
     sheet=document.createElement('div');sheet.id='pwSheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','دليل بلس');
