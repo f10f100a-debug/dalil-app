@@ -3583,4 +3583,8 @@ document.head.appendChild(st)}catch(e){}})();
   window.addEventListener('dalilplus',()=>{try{if(!locked()&&typeof applyPrefs==='function')applyPrefs()}catch(e){}});
 })();
 </script>
+<script>
+// 25 ديسمبر (تجربة dalil_lab_drvawake، أبو مالك: «تطفي الشاشة»): الخريطة تبقي الشاشة شغالة 10 دقايق من آخر لمسة — وانت ماشي (فوق 8 كم/س) نعتبر الحركة لمسة، فما تطفي طول الطريق
+(function(){try{if(localStorage.getItem('dalil_lab_drvawake')!=='1')return;setInterval(function(){try{if(typeof gps==='undefined'||!gps)return;var sp=Number(gps.speed);if(!(Number.isFinite(sp)&&sp*3.6>=8))return;if(performance.now()-lastFixAt>20000)return;if(document.visibilityState!=='visible'||!mapShown())return;mawAt=Date.now();if(nativeAwakeOn!==true||!screenLock||screenLock.released)keepScreenOn()}catch(e){}},20000)}catch(e){}})();
+</script>
 </body></html>
