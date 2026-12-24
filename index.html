@@ -9606,9 +9606,11 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const WARN = '⚠️ فعّل الموقع';
     const NORM = {
       faydAlertNote: 'يوصلك إشعار إذا اخضرّت فيضة في نطاقك — أقصى شي إشعارين بالأسبوع، وما يتكرر نفس الفيضة. نستخدم موقعك مقرّبًا لحدود 25 كم فقط.',
-      nearNote: 'إذا عاصفة أو برد متجه نحوك وقريب منك، يوصلك تنبيه بالمسافة والوقت. موقعك تقريبي (حدود 5 كم)، يتحدث كل ما تفتح التطبيق، وينحذف بعد 24 ساعة.'
+      nearNote: 'إذا عاصفة أو برد متجه نحوك وقريب منك، يوصلك تنبيه بالمسافة والوقت. موقعك تقريبي (حدود 5 كم)، يتحدث كل ما تفتح التطبيق، وينحذف بعد 24 ساعة، وما نشاركه مع أحد.'
     };
     let granted = false;
+    // لو خدمة الموقع مقفلة بالجوال كله: بعد 20 ث بدون موقع يرجع التحذير بدل «نحدد موقعك» للأبد
+    const t0 = Date.now();
     try{ navigator.permissions.query({name:'geolocation'}).then(st=>{ granted = st.state === 'granted'; }).catch(()=>{}); }catch(e){}
     const fix = ()=>{
       try{
@@ -9619,7 +9621,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
           const waiting = t.indexOf(WARN) === 0 || t.indexOf('⏳ نحدد موقعك') === 0;
           if(!waiting) continue;
           if(state.pos) el.textContent = NORM[id];
-          else if(granted || geoWatchId !== null){ if(t.indexOf('⏳') !== 0) el.textContent = '⏳ نحدد موقعك…'; }
+          else if((granted || geoWatchId !== null) && Date.now() - t0 < 20000){ if(t.indexOf('⏳') !== 0) el.textContent = '⏳ نحدد موقعك…'; }
           else if(t.indexOf('⏳') === 0) el.textContent = WARN + ' عشان نعرف وين أنت.';
         }
       }catch(e){}

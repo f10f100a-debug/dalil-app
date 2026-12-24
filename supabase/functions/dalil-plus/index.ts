@@ -52,11 +52,13 @@ async function saveTx(sb: any, t: any, renew: any = null, kind = "app") {
   const row: Record<string, unknown> = {
     original_tx: String(t.originalTransactionId), product: t.productId,
     expires_at: t.expiresDate ? new Date(t.expiresDate).toISOString() : null,
-    revoked: !!t.revocationDate, env: t.environment || null,
+    revoked: !!t.revocationDate && !t.isUpgraded, env: t.environment || null,
     family: t.inAppOwnershipType === "FAMILY_SHARED", trial: t.offerType === 1,
     last_tx: String(t.transactionId), last_kind: kind, updated_at: new Date().toISOString(),
   };
   if (renew) row.auto_renew = renew.autoRenewStatus === 1;
+  // 24 ديسمبر (مراجعة الوكيل): معاملة الباقة القديمة بعد الترقية (شهري← سنوي) ما تكتب فوق الجديدة ولا تنحسب استرداد
+  if (t.isUpgraded) { delete row.product; delete row.expires_at; delete row.trial; delete row.last_tx; }
   // ما نرجّع تاريخ الانتهاء للوراء لو وصلت معاملة أقدم بعد الأحدث
   const { data: old } = await sb.from("plus_subs").select("expires_at,revoked,revoked_purchase").eq("original_tx", row.original_tx).maybeSingle();
   if (row.revoked) row.revoked_purchase = Number(t.purchaseDate) || null;
