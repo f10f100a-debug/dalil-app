@@ -117,6 +117,15 @@
       <div class="msg" id="pwMsg"></div>
     </div>
 
+    <div data-perm="owner" hidden>
+    <h2>⭐ دليل بلس <span class="muted" style="font-weight:400">· اشتراكات المتجر الحقيقية بس، أرقام بدون أي معرّف</span></h2>
+    <div class="card">
+      <div class="kpis"><div><b id="plTotal">–</b><span>المشتركين الحين</span></div><div><b id="plNew1">–</b><span>جديد آخر 24 ساعة</span></div><div><b id="plNew7">–</b><span>جديد آخر 7 أيام</span></div></div>
+      <div class="kpis" style="margin-top:10px"><div><b id="plY">–</b><span>السنوي</span></div><div><b id="plM">–</b><span>الشهري</span></div><div><b id="plEnded">–</b><span>انتهى ولا جدّد</span></div></div>
+      <div class="stats" id="plDetail" style="margin-top:10px"></div>
+    </div>
+    </div>
+
     <div data-perm="usage">
     <h2>الاستخدام <span class="muted" style="font-weight:400">· فتح التطبيق مرة يوميًا لكل جهاز، بلا أي بيانات شخصية</span></h2>
     <div class="card">
@@ -1007,6 +1016,15 @@
     finally{ $('aaToggle').disabled = false; }
   });
 
+  // ---------- دليل بلس ----------
+  async function loadPlus(){
+    const p = await api('plus_stats');
+    const line = (g, name)=>`<span>${name}: بالتجربة <b>${g.trial}</b> · يدفع <b>${g.paid}</b> · عائلة <b>${g.family}</b> · ألغى التجديد <b>${g.off}</b></span>`;
+    $('plTotal').textContent = p.total; $('plNew1').textContent = p.new1; $('plNew7').textContent = p.new7;
+    $('plY').textContent = p.yearly.active; $('plM').textContent = p.monthly.active; $('plEnded').textContent = p.ended;
+    $('plDetail').innerHTML = line(p.yearly, 'السنوي') + line(p.monthly, 'الشهري');
+  }
+
   async function loadAll(){
     me = await api('me');
     applyPerms();
@@ -1018,6 +1036,7 @@
     if(can('ads')) jobs.push(loadAds());
     if(can('push')) jobs.push(loadAutoAlerts());
     if(me.role === 'owner') jobs.push(loadAdmins());
+    if(me.role === 'owner') jobs.push(loadPlus().catch(()=>{ $('plDetail').textContent = 'تعذّر تحميل أرقام دليل بلس'; }));
     jobs.push(loadGuard().catch(()=>{ $('gdLast').textContent = 'تعذّر تحميل حالة الحارس'; }));
     jobs.push(loadTrial().catch(()=>{ $('wtHead').textContent = 'تعذّر تحميل التجربة'; }));
     await Promise.all(jobs);

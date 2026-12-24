@@ -468,6 +468,29 @@ Deno.serve(async (req) => {
       return json(req, { today: t, week: w, month: m, byDay, byRegion, u7, u30, tracked });
     }
 
+    // 24 ديسمبر: أرقام دليل بلس للوحة (المالك بس، قراءة بس، بدون أي معرّف)
+    if (action === "plus_stats") {
+      if (!isOwner) return forbidden();
+      const { data, error } = await sb.from("plus_subs").select("product,expires_at,revoked,family,trial,auto_renew,created_at").eq("env", "Production");
+      if (error) throw error;
+      const now = Date.now(), d1 = now - 86400e3, d7 = now - 7 * 86400e3;
+      const z = () => ({ active: 0, trial: 0, paid: 0, family: 0, off: 0 });
+      const out: Record<string, any> = { yearly: z(), monthly: z(), new1: 0, new7: 0, ended: 0, total: 0 };
+      for (const r of data || []) {
+        const k = String(r.product || "").endsWith("monthly") ? "monthly" : "yearly";
+        const on = !r.revoked && r.expires_at && Date.parse(r.expires_at) > now;
+        if (!on) { out.ended++; continue; }
+        const g = out[k]; g.active++; out.total++;
+        if (r.family) g.family++;
+        if (r.trial) g.trial++; else g.paid++;
+        if (r.auto_renew === false) g.off++;
+        const c = r.created_at ? Date.parse(r.created_at) : 0;
+        if (c > d1) out.new1++;
+        if (c > d7) out.new7++;
+      }
+      return json(req, out);
+    }
+
     if (action === "ads_list") {
       const { data: ads, error } = await sb.from("ads").select("*").order("created_at", { ascending: false }).limit(100);
       if (error) throw error;
@@ -613,3 +636,4 @@ Deno.serve(async (req) => {
     return json(req, { error: "server" }, 500);
   }
 });
+
