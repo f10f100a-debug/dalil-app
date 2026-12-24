@@ -3506,11 +3506,30 @@ document.head.appendChild(st)}catch(e){}})();
       setTimeout(()=>{try{d.remove()}catch(e){}},7000);
     }catch(e){}
   }
+  // 24 ديسمبر (أبو مالك «نعم التجربة على x»): البديل الخشن (sat) طلع فاضي على السعودية ← غير المشترك يشوف نفس الصور الفضائية بس لين زوم 13 (esri-lo يتكبّر بعدها)
+  function lo(){
+    try{
+      if(gl.getLayer('esri-lo'))return true;
+      if(!gl.getLayer('esri'))return false;
+      const src=gl.getStyle().sources.esri;if(!src||!src.tiles)return false;
+      if(!gl.getSource('esri-lo'))gl.addSource('esri-lo',{type:'raster',tiles:src.tiles,tileSize:256,maxzoom:13});
+      gl.addLayer({id:'esri-lo',type:'raster',source:'esri-lo',layout:{visibility:'none'},paint:{'raster-fade-duration':0}},'esri');
+      return true;
+    }catch(e){return false}
+  }
   gl.setLayoutProperty=function(id,prop,val,opts){
-    if(id==='esri'&&prop==='visibility'&&val==='visible'&&locked()){tell();val='none'}
+    if(prop==='visibility'){
+      if(id==='esri'){
+        const want=val==='visible';
+        if(want&&locked()&&lo()){tell();try{orig('esri-lo','visibility','visible')}catch(e){}val='none'}
+        else if(gl.getLayer('esri-lo')){try{orig('esri-lo','visibility','none')}catch(e){}}
+      }
+      if(id==='sat'&&val==='visible'&&locked())val='none';
+    }
     return orig(id,prop,val,opts);
   };
-  try{if(gl.getLayer('esri')&&gl.getLayoutProperty('esri','visibility')==='visible'&&locked()){tell();orig('esri','visibility','none')}}catch(e){}
+  function init(){try{if(gl.getLayer('esri')&&gl.getLayoutProperty('esri','visibility')==='visible')gl.setLayoutProperty('esri','visibility','visible');if(gl.getLayer('sat')&&gl.getLayoutProperty('sat','visibility')==='visible')gl.setLayoutProperty('sat','visibility','visible')}catch(e){}}
+  try{if(gl.isStyleLoaded&&gl.isStyleLoaded())init();else gl.once('load',init)}catch(e){}
   window.addEventListener('dalilplus',()=>{try{if(!locked()&&typeof applyPrefs==='function')applyPrefs()}catch(e){}});
 })();
 </script>
