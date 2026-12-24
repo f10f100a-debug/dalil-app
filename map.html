@@ -3486,4 +3486,32 @@ document.head.appendChild(st)}catch(e){}})();
   },500);
 })();
 </script>
+<script>
+// 24 ديسمبر (تجربة dalil_lab_satplus، أبو مالك «خله دليل بلس»): الفضائي الدقيق لمشتركي دليل بلس بس — غير المشترك (حيث القفل شغّال) يشوف الفضائي الخشن تحته
+(function(){
+  let on=false;try{on=localStorage.getItem('dalil_lab_satplus')==='1'}catch(e){}
+  if(!on||typeof gl==='undefined'||!gl||!gl.setLayoutProperty)return;
+  const locked=()=>{try{return typeof window.__pwLocked==='function'&&!!window.__pwLocked()}catch(e){return false}};
+  const orig=gl.setLayoutProperty.bind(gl);
+  let told=false;
+  function tell(){
+    if(told)return;told=true;
+    try{
+      const d=document.createElement('button');d.type='button';
+      d.textContent='🔒 الصور الفضائية الدقيقة مع دليل بلس — المعروض الحين صورة أقل دقة';
+      d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:9000;border:0;border-radius:14px;padding:10px 12px;background:#2A2418;color:#fff;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+      d.style.fontSize='13px';d.style.fontWeight='700';d.style.fontFamily='inherit';
+      d.onclick=()=>{try{d.remove()}catch(e){}try{window.__pwSheet&&window.__pwSheet()}catch(e){}};
+      document.body.appendChild(d);
+      setTimeout(()=>{try{d.remove()}catch(e){}},7000);
+    }catch(e){}
+  }
+  gl.setLayoutProperty=function(id,prop,val,opts){
+    if(id==='esri'&&prop==='visibility'&&val==='visible'&&locked()){tell();val='none'}
+    return orig(id,prop,val,opts);
+  };
+  try{if(gl.getLayer('esri')&&gl.getLayoutProperty('esri','visibility')==='visible'&&locked()){tell();orig('esri','visibility','none')}}catch(e){}
+  window.addEventListener('dalilplus',()=>{try{if(!locked()&&typeof applyPrefs==='function')applyPrefs()}catch(e){}});
+})();
+</script>
 </body></html>
