@@ -3530,6 +3530,52 @@ document.head.appendChild(st)}catch(e){}})();
   };
   function init(){try{if(gl.getLayer('esri')&&gl.getLayoutProperty('esri','visibility')==='visible')gl.setLayoutProperty('esri','visibility','visible');if(gl.getLayer('sat')&&gl.getLayoutProperty('sat','visibility')==='visible')gl.setLayoutProperty('sat','visibility','visible')}catch(e){}}
   try{if(gl.isStyleLoaded&&gl.isStyleLoaded())init();else gl.once('load',init)}catch(e){}
+  // 24 ديسمبر (أبو مالك «بجربها على x»): غير المشترك يعرف إن الدقة الكاملة باشتراك — شارة وقت التكبير + سطر بالطبقات + بند بشاشة دليل بلس
+  let chip=null,note=null,raf=0;
+  function loOn(){try{return gl.getLayer('esri-lo')&&gl.getLayoutProperty('esri-lo','visibility')==='visible'}catch(e){return false}}
+  function mk(){
+    if(!chip){
+      chip=document.createElement('button');chip.type='button';chip.id='satPlusChip';chip.hidden=true;
+      chip.textContent='🔒 تفاصيل أوضح مع دليل بلس';
+      chip.style.cssText='position:fixed;z-index:56;border:0;border-radius:12px;padding:8px 11px;white-space:nowrap;width:max-content;max-width:none;min-width:0;height:auto;left:auto;top:auto;display:block;background:#2A2418;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25)';
+      chip.style.fontSize='12.5px';chip.style.fontWeight='700';chip.style.fontFamily='inherit';
+      chip.onclick=()=>{try{window.__pwSheet&&window.__pwSheet()}catch(e){}};
+      document.body.appendChild(chip);
+    }
+    if(!note){
+      const lb=document.getElementById('lpBase');
+      if(lb&&lb.parentNode){
+        note=document.createElement('button');note.type='button';note.id='satPlusNote';note.hidden=true;
+        note.textContent='🔒 الصور الفضائية بالدقة الكاملة مع دليل بلس';
+        note.style.cssText='display:block;width:100%;margin:6px 0 2px;border:0;background:none;color:#8A6A2A;text-align:right;padding:2px 2px';
+        note.style.fontSize='12.5px';note.style.fontWeight='700';note.style.fontFamily='inherit';
+        note.onclick=()=>{try{window.__pwSheet&&window.__pwSheet()}catch(e){}};
+        lb.parentNode.insertBefore(note,lb.nextSibling);
+      }
+    }
+  }
+  function upd(){
+    raf=0;
+    try{
+      mk();
+      const lk=locked();
+      if(note)note.hidden=!lk;
+      if(!chip)return;
+      const show=lk&&loOn()&&gl.getZoom()>13.3;
+      const bd=document.querySelector('.badge');
+      const r=bd&&!bd.hidden&&getComputedStyle(bd).display!=='none'?bd.getBoundingClientRect():null;
+      if(show&&r&&r.height){
+        chip.style.right=Math.max(8,innerWidth-r.right)+'px';
+        chip.style.bottom=(innerHeight-r.top+8)+'px';
+        chip.hidden=false;
+      }else chip.hidden=true;
+    }catch(e){}
+  }
+  function sched(){if(!raf)raf=requestAnimationFrame(upd)}
+  try{gl.on('move',sched);gl.on('styledata',sched)}catch(e){}
+  setInterval(upd,1500);
+  window.addEventListener('dalilplus',()=>setTimeout(upd,50));
+  try{new MutationObserver(ms=>{try{let hit=false;for(const m of ms){for(const n of m.addedNodes){if(n.nodeType===1&&(n.tagName==='UL'||(n.querySelector&&n.querySelector('ul')))){hit=true;break}}if(hit)break}if(!hit||!locked())return;for(const ul of document.querySelectorAll('ul')){if(ul.dataset.sp||!/مؤشر الفقع بكل المملكة/.test(ul.textContent))continue;ul.dataset.sp='1';const li=document.createElement('li');li.textContent='الصور الفضائية بالدقة الكاملة';ul.appendChild(li)}}catch(e){}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   window.addEventListener('dalilplus',()=>{try{if(!locked()&&typeof applyPrefs==='function')applyPrefs()}catch(e){}});
 })();
 </script>
