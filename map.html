@@ -3493,6 +3493,8 @@ document.head.appendChild(st)}catch(e){}})();
   if(!on||typeof gl==='undefined'||!gl||!gl.setLayoutProperty)return;
   const locked=()=>{try{return typeof window.__pwLocked==='function'&&!!window.__pwLocked()}catch(e){return false}};
   const orig=gl.setLayoutProperty.bind(gl);
+  // 24 ديسمبر (صورة X: عنوان «دليل بلس» مقصوص من فوق): الشاشة ما تطول أكثر من الشاشة، والباقي بتمرير
+  try{const st=document.createElement('style');st.textContent='#pwSheet{max-height:calc(100% - 8px - env(safe-area-inset-top));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-sizing:border-box}';document.head.appendChild(st)}catch(e){}
   let told=false;
   // 24 ديسمبر: الرسالة المؤقتة انشالت (على الآيفون القديم طلعت عمود ضيق فوق المسطرة) — الشارة #satPlusChip تكفي
   function tell(){
