@@ -27,11 +27,30 @@ jobs:
           KEY_P8: ${{ secrets.ASC_KEY_P8 || secrets.ASC_KEY_P8_BASE64 }}
           MODE: ${{ inputs.mode }}
         run: if [ "$MODE" = codesdry ]; then DRY=1 python3 tools/asc/offer_codes.py; elif [ "$MODE" = codes ]; then python3 tools/asc/offer_codes.py; elif [ "$MODE" = certs ]; then python3 tools/asc/certs.py; elif [ "$MODE" = status ]; then python3 tools/asc/status.py; elif [ "$MODE" = tcheck ]; then python3 tools/asc/tester_check.py; elif [ "$MODE" = pause ]; then STATE=PAUSED python3 tools/asc/phased.py; elif [ "$MODE" = resume ]; then STATE=ACTIVE python3 tools/asc/phased.py; elif [ "$MODE" = release ]; then python3 tools/asc/release.py; elif [ "$MODE" = tester ]; then python3 tools/asc/tester_invite.py; elif [ "$MODE" = shot ]; then python3 tools/asc/iap_shot.py; else python3 tools/asc/iap_setup.py; fi
-      # الأكواد تروح للمستودع الخاص بس (ما تنطبع ولا تنرفع للعام)
-      - name: Codes to private repo
+      # الأكواد: ما تنطبع ولا تنرفع مكشوفة — تتشفّر بمفتاح عام (الخاص عند Claude بس) وتنرفع artifact يوم واحد
+      - name: Codes (encrypted)
         if: ${{ inputs.mode == 'codes' }}
         run: |
           test -s out/codes.csv
-          cd out && git init -q && git add . && git -c user.name=p -c user.email=p@p commit -qm codes
-          git push -qf "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/f10f100a-debug/dalil-core" HEAD:refs/heads/offer-out
-          rm -rf .git codes.csv
+          cat > pub.pem <<'PEM'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA0IzSFniYrHly5uPrM60x
+          UwlEwack77thXqE1s6aCgdIP1LvFAdGS+xpFKXWW8J5ZVjx54qWDs3YaJtEkXOLI
+          JgdkZOrHqvR+/bFluhoBiD6cNyAwKREgupxoy6byWRJk8HQwJQA/+8AJXEtReOp0
+          UxZwR3Kz/4Z+3bbVnFkIDItzGDhMBtgfZXCrnUHTeV53wPQGVDJdF8gA4FMOVG7V
+          ROKHcMg2dFSuKiolsv429+0loFPyno8mv9YDUIKmFWbGGJtp/A7AbmisdDZ0CPcb
+          a1viLRwMVVoPNQoxPX9faeNLb5O7hxxL755neXtBgENSXnkDXBoyqFi3eRtfPCcH
+          J+lDL29jkU0OCIymU5RpMWX3FfAfdyyDMm0RTDOjPvGIUqaV0QQuwBsUSZu4rmBm
+          1muK15w8LQXH4atVVo0OiuRbmcoY/ks4CSAtT2o057SOoZHveTuxPMTsqLPF3QQd
+          sGixCv5Lfsd0MsHk/1DCEzBScNo4rzTtLVcko+Wr3fmDAgMBAAE=
+          -----END PUBLIC KEY-----
+          PEM
+          sed -i 's/^ *//' pub.pem
+          openssl rand -hex 32 > k.txt
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in out/codes.csv -out out/codes.enc -pass file:k.txt
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.txt -out out/k.enc
+          shred -u k.txt out/codes.csv
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.mode == 'codes' }}
+        with: { name: codes-enc, path: "out/codes.enc\nout/k.enc\nout/meta.json", retention-days: 1 }
