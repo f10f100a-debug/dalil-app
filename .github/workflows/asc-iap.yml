@@ -10,6 +10,7 @@ on:
         default: check
 jobs:
   iap:
+    permissions: { contents: write }
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -51,6 +52,10 @@ jobs:
           openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.txt -out out/k.enc
           shred -u k.txt out/codes.csv
           ls -la out
-      - uses: actions/upload-artifact@v4
+      # المشفّر بس يروح لفرع مؤقت (offer-enc) — Claude ينزّله ويفك تشفيره ثم يحذف الفرع
+      - name: Encrypted codes to temp branch
         if: ${{ inputs.mode == 'codes' }}
-        with: { name: codes-enc, path: "out/codes.enc\nout/k.enc\nout/meta.json", retention-days: 1 }
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd out && git init -q && git add codes.enc k.enc meta.json && git -c user.name=p -c user.email=p@p commit -qm enc
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" HEAD:refs/heads/offer-enc
