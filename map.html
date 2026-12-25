@@ -1064,11 +1064,27 @@ if(BR_ON)(function(){
     const now=Date.now();let ch=false;
     for(const m of ms){if(m.stale)continue;const k=String(m.name||'')+'|'+okC(String(m.color)),q=[+(+m.lat).toFixed(6),+(+m.lng).toFixed(6),now];
       const r=T[k]||(T[k]={c:okC(String(m.color)),p:[]}),last=r.p[r.p.length-1];
-      if(!last||dm(last,q)>=MINM){r.p.push(q);if(r.p.length>CAP)r.p.splice(0,r.p.length-CAP);ch=true}}
+      if(!last||dm(last,q)>=MINM){r.p.push(q);if(r.p.length>CAP)r.p.splice(0,r.p.length-CAP);ch=true;try{qOut({c:okC(String(m.color)),n:String(m.name||''),a:q[0],o:q[1],t:now})}catch(_){}}}
     if(ch){save();draw()}else if(wake)draw()}catch(err){}});
   function wipe(){if(emptySince&&Date.now()-emptySince>EMPTYMAX&&Object.keys(T).length){T={};try{localStorage.removeItem(KEY)}catch(_){}draw()}}
   setInterval(wipe,60e3);
   const t0=setInterval(()=>{if(typeof glReady!=='undefined'&&glReady){clearInterval(t0);draw()}},1000);
+  // 26 ديسمبر (أبو مالك «نعم … دون اخطاء»): السيرفر يحفظ مسار الغرفة آخر 6 س (أعضاء نفس الغرفة بس) — اللي فاتح التطبيق يرفع اللي يشوفه + موقعه، والكل يكمّل الفجوات منه
+  function qOut(x){try{if(!sess())return;OUT.push(x);if(OUT.length>1000)OUT.splice(0,OUT.length-1000)}catch(e){}}
+  var OUT=[],SINCE=0,meLast=null,pushing=false,getting=false,lastGet=0,pq=0;
+  function sess(){try{const s=JSON.parse(localStorage.getItem('dalil_room_v1')||'null');return s&&s.room_id&&s.member_id&&s.token?s:null}catch(e){return null}}
+  function rpc(fn,body){return fetch(RR_URL+'/rest/v1/rpc/'+fn,{method:'POST',cache:'no-store',headers:{apikey:RR_KEY,'content-type':'application/json'},body:JSON.stringify(body)})}
+  function meTick(){try{if(!sess()||!gps||!Number.isFinite(+gps.lat)||typeof lastFixAt==='undefined'||performance.now()-lastFixAt>30000)return;const q=[+(+gps.lat).toFixed(6),+(+gps.lng).toFixed(6)];if(meLast&&dm(meLast,q)<MINM)return;meLast=q;qOut({c:'me',a:q[0],o:q[1],t:Date.now()})}catch(e){}}
+  async function push(){if(pushing||!OUT.length)return;const s=sess();if(!s){OUT=[];return}if(navigator.onLine===false)return;pushing=true;const B=OUT.splice(0,200);
+    try{const r=await rpc('room_trail_push',{p_room:s.room_id,p_member:s.member_id,p_token:s.token,p_pts:B});if(!r.ok&&r.status>=500)OUT=B.concat(OUT)}catch(e){OUT=B.concat(OUT);if(OUT.length>1000)OUT.splice(1000)}pushing=false}
+  async function pull(force){const s=sess();if(!s||getting||document.hidden||navigator.onLine===false)return;if(!force&&Date.now()-lastGet<120e3)return;getting=true;lastGet=Date.now();
+    try{const r=await rpc('room_trail_get',{p_room:s.room_id,p_member:s.member_id,p_token:s.token,p_since:SINCE});if(r.ok){const rows=await r.json();if(Array.isArray(rows)&&rows.length){const add={};
+      for(const x of rows){const a=+x.a,o=+x.o,t=+x.t;if(!Number.isFinite(a)||!Number.isFinite(o)||!Number.isFinite(t))continue;if(t>SINCE)SINCE=t;const k=String(x.n||'')+'|'+okC(String(x.c));(add[k]||(add[k]={c:okC(String(x.c)),p:[]})).p.push([a,o,t])}
+      let ch=false;for(const k in add){const r0=T[k]||(T[k]={c:add[k].c,p:[]});const all=r0.p.concat(add[k].p).sort((u,v)=>u[2]-v[2]);const out=[];for(const q of all){const l=out[out.length-1];if(l&&dm(l,q)<MINM&&Math.abs(q[2]-l[2])<GAP)continue;out.push(q)}if(out.length>CAP)out.splice(0,out.length-CAP);r0.p=out;ch=true}
+      if(ch){save();draw()}}}}catch(e){}getting=false}
+  setInterval(()=>{meTick();push();if(live)pull(false)},30e3);
+  document.addEventListener('visibilitychange',()=>{try{if(!document.hidden){meTick();push();pull(true)}}catch(e){}});
+  window.addEventListener('message',e=>{try{if(e.origin===location.origin&&e.data&&e.data.type==='DALIL_ROOM_UPDATE'&&Array.isArray(e.data.marks)&&e.data.marks.length&&!pq&&Date.now()-lastGet>120e3){pq=1;setTimeout(()=>{pq=0;pull(true)},1500)}}catch(_){}});
 })();
 (function(){let on=false;try{on=BR_ON&&localStorage.getItem('dalil_lab_mytracks')==='1'}catch(e){}if(!on)return;
   const KEY='dalil_mt_v1',OFF='dalil_mt_off',SHOW='dalil_mt_show',ONR=35,MINRUN=300,GAP=300,STEP=20;
