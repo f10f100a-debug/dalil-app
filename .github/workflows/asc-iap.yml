@@ -6,7 +6,7 @@ on:
       mode:
         description: "check أو apply"
         type: choice
-        options: [check, apply, shot, tester, release, pause, resume, status, tcheck, certs, codesdry, codes]
+        options: [check, apply, shot, tester, release, pause, resume, full, status, tcheck, certs, codesdry, codes]
         default: check
 jobs:
   iap:
@@ -27,7 +27,7 @@ jobs:
           ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           KEY_P8: ${{ secrets.ASC_KEY_P8 || secrets.ASC_KEY_P8_BASE64 }}
           MODE: ${{ inputs.mode }}
-        run: if [ "$MODE" = codesdry ]; then DRY=1 python3 tools/asc/offer_codes.py; elif [ "$MODE" = codes ]; then python3 tools/asc/offer_codes.py; elif [ "$MODE" = certs ]; then python3 tools/asc/certs.py; elif [ "$MODE" = status ]; then python3 tools/asc/status.py; elif [ "$MODE" = tcheck ]; then python3 tools/asc/tester_check.py; elif [ "$MODE" = pause ]; then STATE=PAUSED python3 tools/asc/phased.py; elif [ "$MODE" = resume ]; then STATE=ACTIVE python3 tools/asc/phased.py; elif [ "$MODE" = release ]; then python3 tools/asc/release.py; elif [ "$MODE" = tester ]; then python3 tools/asc/tester_invite.py; elif [ "$MODE" = shot ]; then python3 tools/asc/iap_shot.py; else python3 tools/asc/iap_setup.py; fi
+        run: if [ "$MODE" = codesdry ]; then DRY=1 python3 tools/asc/offer_codes.py; elif [ "$MODE" = codes ]; then python3 tools/asc/offer_codes.py; elif [ "$MODE" = certs ]; then python3 tools/asc/certs.py; elif [ "$MODE" = status ]; then python3 tools/asc/status.py; elif [ "$MODE" = tcheck ]; then python3 tools/asc/tester_check.py; elif [ "$MODE" = pause ]; then STATE=PAUSED python3 tools/asc/phased.py; elif [ "$MODE" = resume ]; then STATE=ACTIVE python3 tools/asc/phased.py; elif [ "$MODE" = full ]; then STATE=COMPLETE python3 tools/asc/phased.py; elif [ "$MODE" = release ]; then python3 tools/asc/release.py; elif [ "$MODE" = tester ]; then python3 tools/asc/tester_invite.py; elif [ "$MODE" = shot ]; then python3 tools/asc/iap_shot.py; else python3 tools/asc/iap_setup.py; fi
       # الأكواد: ما تنطبع ولا تنرفع مكشوفة — تتشفّر بمفتاح عام (الخاص عند Claude بس) وتنرفع artifact يوم واحد
       - name: Codes (encrypted)
         if: ${{ inputs.mode == 'codes' }}
