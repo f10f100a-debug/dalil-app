@@ -3490,7 +3490,7 @@ document.head.appendChild(st)}catch(e){}})();
 // 24 ديسمبر (تجربة dalil_lab_satplus، أبو مالك «خله دليل بلس»): الفضائي الدقيق لمشتركي دليل بلس بس — غير المشترك (حيث القفل شغّال) يشوف الفضائي الخشن تحته
 (function(){
   const on=true;
-  if(!on||typeof gl==='undefined'||!gl||!gl.setLayoutProperty)return;
+  try{if(!on||typeof gl==='undefined'||!gl||!gl.setLayoutProperty)return}catch(e){return}
   const locked=()=>{try{return typeof window.__pwLocked==='function'&&!!window.__pwLocked()}catch(e){return false}};
   const orig=gl.setLayoutProperty.bind(gl);
   // 24 ديسمبر (صورة X: عنوان «دليل بلس» مقصوص من فوق): الشاشة ما تطول أكثر من الشاشة، والباقي بتمرير
