@@ -114,6 +114,14 @@ export default {
       if (r && r.ok) return new Response(await r.text(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "max-age=3600" } });
       return new Response(null, { status: 302, headers: { location: APP + "privacy.html" } });
     }
+    // 27 ديسمبر (قوقل بلاي يطلب رابط «بنود الخدمة»): نفس طريقة الخصوصية لصفحة الشروط والدعم (روابطها الداخلية)
+    const tm = p.match(/^\/(terms|support)(\.html)?\/?$/i);
+    if (tm) {
+      const pg = tm[1].toLowerCase() + ".html";
+      const r = await fetch(APP + pg, { cf: { cacheTtl: 3600, cacheEverything: true } }).catch(() => null);
+      if (r && r.ok) return new Response(await r.text(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "max-age=3600" } });
+      return new Response(null, { status: 302, headers: { location: APP + pg } });
+    }
     // دليل المستخدم (PDF على Google Drive) — نغيّر الرابط هنا فقط إذا تحدّث الدليل
     if (/^\/(guide|dalil|manual|دليل)\/?$/i.test(decodeURIComponent(p))) return Response.redirect(GUIDE, 302);
     return new Response("الرابط غير صحيح", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
