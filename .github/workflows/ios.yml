@@ -80,6 +80,15 @@ jobs:
             [ "$m" = "PMTiles" ] && [ "$n" -gt 5000000 ] && [ "$n" -lt 30000000 ] || { echo "::error::base map bad"; exit 1; }
           fi
 
+      - name: Pages backup (1.14)
+        run: |
+          # 1.14: نسخة احتياطية من صفحات دليل (نفس ملفات العمل بدون نت) — تفتح بس لو صفحة النت ما فتحت
+          if [ -f patch_114.py ] && [ -f pagebak_build.py ]; then
+            git -C .. fetch --depth=1 origin main
+            (cd .. && python3 native/pagebak_build.py FETCH_HEAD native/www/app) | tee "$RUNNER_TEMP/pb.json"
+            echo "::notice::pages backup $(cat "$RUNNER_TEMP/pb.json")"
+          fi
+
       - name: Install Capacitor
         run: npm install --no-audit --no-fund
 
@@ -888,7 +897,7 @@ jobs:
       - name: iPhone 1.14 (PTT leave + wake reload + keychain + base map)
         run: |
           # 1.14: «مغادرة» من شاشة أبل تطلّع من الغرفة، إعادة تحميل الصفحة الفاضية بعد الرجوع، خزنة الجوال
-          if [ -f patch_114.py ]; then python3 patch_114.py; grep -q "class DalilKC" ios/App/App/AppDelegate.swift || { echo "::error::DalilKC missing"; exit 1; }; grep -q "class DalilBase" ios/App/App/AppDelegate.swift || { echo "::error::DalilBase missing"; exit 1; }; [ -s ios/App/App/public/base/overview.pmtiles ] || { echo "::error::base map not in app"; exit 1; }; fi
+          if [ -f patch_114.py ]; then python3 patch_114.py; grep -q "class DalilKC" ios/App/App/AppDelegate.swift || { echo "::error::DalilKC missing"; exit 1; }; grep -q "class DalilBase" ios/App/App/AppDelegate.swift || { echo "::error::DalilBase missing"; exit 1; }; [ -s ios/App/App/public/base/overview.pmtiles ] || { echo "::error::base map not in app"; exit 1; }; if [ -f pagebak_build.py ]; then [ -s ios/App/App/public/app/index.html ] && [ -s ios/App/App/public/app/pagebak.js ] || { echo "::error::pages backup not in app"; exit 1; }; fi; fi
 
       - name: Build check (unsigned)
         if: env.DO_UPLOAD != 'true'

@@ -21,6 +21,7 @@
   <h1>جارٍ تجهيز دليل…</h1>
   <p>الشبكة ضعيفة الآن. نحاول تلقائيًا كل ثوانٍ قليلة.<br>أول مرة فقط يحتاج دليل اتصالًا ليجهّز نفسه، وبعدها يفتح ويعمل في البر بدون شبكة.</p>
   <button id="rt" onclick="go()">إعادة المحاولة</button>
+  <div><a id="bk" href="app/index.html" style="display:none;margin-top:14px;font-size:15px;font-weight:700;color:#183129">افتح دليل بدون نت</a></div>
   <p id="st" style="font-size:13px;margin-top:14px;opacity:.6"></p>
 </div>
 <script>
@@ -28,6 +29,8 @@ var U='https://f10f100a-debug.github.io/dalil-app/',n=0;
 function go(){location.replace(U)}
 function tick(){n++;document.getElementById('st').textContent='محاولة '+n+'…';fetch(U,{cache:'no-store',mode:'no-cors'}).then(go).catch(function(){})}
 setInterval(tick,4000);window.addEventListener('online',go);
+/* 1.14: لو الصفحة ما فتحت من النت ← النسخة الاحتياطية اللي داخل التطبيق (البوصلة والخريطة المبسطة وأماكنك) */
+(function(){var x=new XMLHttpRequest();try{x.open('GET','app/index.html');x.onload=function(){if(x.status&&x.status>=400)return;var b=document.getElementById('bk');b.style.display='inline-block';setTimeout(function(){location.replace('app/index.html')},2500)};x.send()}catch(e){}})();
 </script>
 </body>
 </html>
