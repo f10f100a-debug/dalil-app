@@ -3756,4 +3756,64 @@ setInterval(function(){try{if(btn)render()}catch(x){}},1000)}catch(e){}})();
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
+<script>
+/* 27 ديسمبر (تجربة dalil_lab_mapfiles، 1.14، أبو مالك «نعم»): خرائط المناطق كملفات داخل التطبيق — الآيفون ما يمسحها مثل ذاكرة المتصفح.
+   هنا الجسر بس (window.__dmf). بدون التجربة أو بدون نسخة 1.14 ما يصير شي. */
+(function(){try{if(localStorage.getItem('dalil_lab_mapfiles')!=='1')return;var H=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.dalilmaps;if(!H)return}catch(e){return}
+  if(window.__dmf)return;
+  var pend={},seq=0,lis=[];
+  window.__dalilMaps=function(r){try{if(r&&r.ev){for(var i=0;i<lis.length;i++){try{lis[i](r)}catch(x){}}return}var p=r&&pend[r.rid];if(!p)return;delete pend[r.rid];p(r)}catch(e){}};
+  function call(o,ms){return new Promise(function(ok){var rid='m'+(++seq)+'_'+Date.now();o.rid=rid;pend[rid]=ok;setTimeout(function(){if(pend[rid]){delete pend[rid];ok({ok:false,err:'timeout'})}},ms||20000);try{H.postMessage(o)}catch(e){delete pend[rid];ok({ok:false,err:'post'})}})}
+  function b2u(s){var t=atob(s),u=new Uint8Array(t.length);for(var i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u}
+  function u2b(u){var s='';for(var i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+  function read(name,off,len){var out=new Uint8Array(len),got=0;
+    function step(){if(got>=len)return Promise.resolve(out.buffer);var n=Math.min(4194304,len-got);
+      return call({cmd:'read',name:name,off:off+got,len:n}).then(function(r){if(!r||r.b==null)throw new Error('mfread');var u=b2u(r.b);out.set(u,got);got+=u.length;if(u.length<n)return out.slice(0,got).buffer;return step()})}
+    return step()}
+  function log(m){try{var b=JSON.stringify({msg:String(m).slice(0,240),src:'mapfiles',ver:'boot-diag',page:location.pathname.split('/').pop()});navigator.sendBeacon&&navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err',new Blob([b],{type:'text/plain'}))}catch(e){}}
+  window.__dmf={
+    list:function(){return call({cmd:'list'},5000).then(function(r){return r&&r.files||{}})},
+    src:function(name,key){return{getKey:function(){return key},getBytes:function(o,l){return read(name,o,l).then(function(d){return{data:d}})}}},
+    dl:function(name,v,url){return call({cmd:'dl',name:name,v:String(v),url:url})},
+    del:function(name){return call({cmd:'del',name:name})},
+    put:function(name,v,blob){var C=1572864,off=0;
+      function step(){if(off>=blob.size)return Promise.resolve(off>0);var sl=blob.slice(off,off+C);
+        return sl.arrayBuffer().then(function(ab){var u=new Uint8Array(ab),fin=off+u.length>=blob.size;
+          return call({cmd:'put',name:name,v:String(v),off:off,b:u2b(u),fin:fin},30000).then(function(r){if(!r||!r.ok)return false;off+=u.length;return fin?true:step()})})}
+      return step()},
+    on:function(f){lis.push(f)},
+    log:log
+  };
+})();
+/* الخريطة: لو ذاكرة المتصفح انمسحت والخريطة محفوظة كملف بالتطبيق ← تنقرا من الملف. والمحفوظة بالذاكرة بس ← تنتقل للملفات بهدوء (مرة وحدة). */
+(function(){
+  if(!window.__dmf)return;
+  try{if(typeof attachSaved!=='function'||typeof savedRegions==='undefined'||typeof pmProtocol==='undefined')return}catch(e){return}
+  const D=window.__dmf,vOf=u=>{try{return new URL(u).searchParams.get('v')||''}catch(e){return''}};
+  let L=null;const lst=()=>L||(L=Promise.race([D.list(),new Promise(r=>setTimeout(()=>r({}),4000))]));
+  const MIG=[],NAT=[];
+  const orig=attachSaved;
+  attachSaved=async function(r){await orig(r);try{
+    const f=await lst(),a=f[r.id+'.pmtiles'],b=f[r.id+'-hs.pmtiles'];
+    if(!savedRegions.has(r.id)){
+      if(!a||!b)return;
+      const u1=MAPB+r.id+'.pmtiles?v='+a.v,u2=MAPB+r.id+'-hs.pmtiles?v='+b.v;
+      pmProtocol.add(new pmtiles.PMTiles(D.src(r.id+'.pmtiles',u1)));
+      pmProtocol.add(new pmtiles.PMTiles(D.src(r.id+'-hs.pmtiles',u2)));
+      savedUrls[r.id]=[u1,u2];savedRegions.add(r.id);if(String(a.v)!==String(r.v))outdatedRegions.add(r.id);NAT.push(r.id);
+    }else{
+      const s=savedUrls[r.id]||[];
+      if(!(a&&b&&String(a.v)===vOf(s[0])&&String(b.v)===vOf(s[1])))MIG.push(r);
+    }}catch(e){}};
+  async function migrate(){
+    const done=[],bad=[];
+    for(const r of MIG){try{const s=savedUrls[r.id];if(!s)continue;const c=await caches.open(OFFLINE_MAPS);let ok=true;
+      for(const[i,u]of s.entries()){const res=await c.match(u);if(!res){ok=false;break}const nm=r.id+(i?'-hs':'')+'.pmtiles';
+        if(!(await D.put(nm,vOf(u),await res.blob()))){ok=false;break}}
+      (ok?done:bad).push(r.id);await new Promise(z=>setTimeout(z,1500))}catch(e){bad.push(r.id)}}
+    if(done.length||bad.length)D.log('migr ok:'+done.join(',')+' bad:'+bad.join(','));
+  }
+  setTimeout(()=>{if(NAT.length)D.log('from files:'+NAT.join(','));if(MIG.length)migrate()},9000);
+})();
+</script>
 </body></html>

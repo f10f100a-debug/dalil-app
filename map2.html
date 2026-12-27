@@ -94,6 +94,36 @@ html.ftj,html.ftj body,html.ftj button,html.ftj input,html.ftj select{font-famil
 <script src="vendor/maplibre-gl-csp.js"></script>
 <script src="vendor/pmtiles.js"></script>
 <script>
+/* 27 ديسمبر (تجربة dalil_lab_mapfiles، 1.14، أبو مالك «نعم»): خرائط المناطق كملفات داخل التطبيق — الآيفون ما يمسحها مثل ذاكرة المتصفح.
+   هنا الجسر بس (window.__dmf). بدون التجربة أو بدون نسخة 1.14 ما يصير شي. */
+(function(){try{if(localStorage.getItem('dalil_lab_mapfiles')!=='1')return;var H=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.dalilmaps;if(!H)return}catch(e){return}
+  if(window.__dmf)return;
+  var pend={},seq=0,lis=[];
+  window.__dalilMaps=function(r){try{if(r&&r.ev){for(var i=0;i<lis.length;i++){try{lis[i](r)}catch(x){}}return}var p=r&&pend[r.rid];if(!p)return;delete pend[r.rid];p(r)}catch(e){}};
+  function call(o,ms){return new Promise(function(ok){var rid='m'+(++seq)+'_'+Date.now();o.rid=rid;pend[rid]=ok;setTimeout(function(){if(pend[rid]){delete pend[rid];ok({ok:false,err:'timeout'})}},ms||20000);try{H.postMessage(o)}catch(e){delete pend[rid];ok({ok:false,err:'post'})}})}
+  function b2u(s){var t=atob(s),u=new Uint8Array(t.length);for(var i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u}
+  function u2b(u){var s='';for(var i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+  function read(name,off,len){var out=new Uint8Array(len),got=0;
+    function step(){if(got>=len)return Promise.resolve(out.buffer);var n=Math.min(4194304,len-got);
+      return call({cmd:'read',name:name,off:off+got,len:n}).then(function(r){if(!r||r.b==null)throw new Error('mfread');var u=b2u(r.b);out.set(u,got);got+=u.length;if(u.length<n)return out.slice(0,got).buffer;return step()})}
+    return step()}
+  function log(m){try{var b=JSON.stringify({msg:String(m).slice(0,240),src:'mapfiles',ver:'boot-diag',page:location.pathname.split('/').pop()});navigator.sendBeacon&&navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err',new Blob([b],{type:'text/plain'}))}catch(e){}}
+  window.__dmf={
+    list:function(){return call({cmd:'list'},5000).then(function(r){return r&&r.files||{}})},
+    src:function(name,key){return{getKey:function(){return key},getBytes:function(o,l){return read(name,o,l).then(function(d){return{data:d}})}}},
+    dl:function(name,v,url){return call({cmd:'dl',name:name,v:String(v),url:url})},
+    del:function(name){return call({cmd:'del',name:name})},
+    put:function(name,v,blob){var C=1572864,off=0;
+      function step(){if(off>=blob.size)return Promise.resolve(off>0);var sl=blob.slice(off,off+C);
+        return sl.arrayBuffer().then(function(ab){var u=new Uint8Array(ab),fin=off+u.length>=blob.size;
+          return call({cmd:'put',name:name,v:String(v),off:off,b:u2b(u),fin:fin},30000).then(function(r){if(!r||!r.ok)return false;off+=u.length;return fin?true:step()})})}
+      return step()},
+    on:function(f){lis.push(f)},
+    log:log
+  };
+})();
+</script>
+<script>
 (async()=>{
 'use strict';
 const abs = p => new URL(p, location.href).href;
@@ -146,6 +176,17 @@ async function attachCached(r){
   }catch(e){ return false; }
 }
 await Promise.all(REGIONS.map(attachCached));
+// 27 ديسمبر (تجربة dalil_lab_mapfiles، 1.14): المحفوظة كملفات داخل التطبيق — تنقرا لو ذاكرة المتصفح انمسحت، والتنزيل الجديد يروح للملفات
+const MF = !!window.__dmf;
+const mfNames = r => [r.id + '.pmtiles', r.id + '-hs.pmtiles'];
+async function attachFiles(r, f){
+  const [n1, n2] = mfNames(r), a = f[n1], b = f[n2]; if(!a || !b) return false;
+  const base = r2ok ? 'https://spring.dalilbarr.com/maps/' : abs('maps/');
+  const u1 = base + n1 + '?v=' + a.v, u2 = base + n2 + '?v=' + b.v;
+  protocol.add(new pmtiles.PMTiles(window.__dmf.src(n1, u1))); protocol.add(new pmtiles.PMTiles(window.__dmf.src(n2, u2)));
+  useUrls[r.id] = [u1, u2]; saved.add(r.id); if(String(a.v) !== String(r.v)) outdated.add(r.id); else outdated.delete(r.id); return true;
+}
+if(MF){ try{ const f = await Promise.race([window.__dmf.list(), new Promise(z => setTimeout(() => z({}), 4000))]); for(const r of REGIONS) if(!saved.has(r.id)) await attachFiles(r, f); }catch(e){} }
 
 // ---------- الأسلوب: قوالب طبقات تُكرَّر لكل منطقة ظاهرة ----------
 const T = ['Noto Sans Regular'];
@@ -439,6 +480,7 @@ $('sheetClose').onclick = () => { $('sheet').hidden = true; };
 async function downloadRegion(btn){
   const r = REGIONS.find(x => x.id === btn.dataset.get); if(!r) return;
   btn.disabled = true; btn.textContent = 'جارٍ حفظ ' + r.name + '…';
+  if(MF){ await downloadFiles(r, btn); return; }
   try{
     try{ await navigator.storage.persist(); }catch(_){}
     const c = await caches.open(OFFLINE_CACHE);
@@ -452,6 +494,27 @@ async function downloadRegion(btn){
   }catch(err){ btn.disabled = false; btn.textContent = 'تعذّر الحفظ — أعد المحاولة'; return; }
   btn.disabled = false; renderList(); updateStatus();
 }
+// 1.14 (تجربة mapfiles): التطبيق نفسه ينزّل الملفين ويكمّل لو طلعت منه — النسبة تطلع على الزر
+function filesDl(r, list, btn){
+  return new Promise(res => {
+    const names = mfNames(r), got = {}, tot = {}, st = {};
+    const fin = ok => { off = true; res(ok); };
+    let off = false;
+    window.__dmf.on(ev => { if(off || names.indexOf(ev.name) < 0) return;
+      if(ev.ev === 'prog'){ got[ev.name] = ev.got; tot[ev.name] = ev.total; const g = names.reduce((s, n) => s + (got[n] || 0), 0), t = (r.vt + r.hs) || names.reduce((s, n) => s + (tot[n] || 0), 0); if(t > 0) btn.textContent = 'جارٍ حفظ ' + r.name + '… ' + Math.min(99, Math.round(g / t * 100)) + '٪'; }
+      else if(ev.ev === 'done'){ st[ev.name] = 1; if(names.every(n => st[n] === 1)) fin(true); }
+      else if(ev.ev === 'fail'){ fin(false); } });
+    (async () => { for(let i = 0; i < 2; i++){ const r2 = await window.__dmf.dl(names[i], r.v, list[i]); if(!r2 || !r2.ok){ fin(false); return; } } })();
+  });
+}
+async function downloadFiles(r, btn){
+  let ok = await filesDl(r, urls(r), btn);
+  if(!ok && r2ok) ok = await filesDl(r, ghUrls(r), btn);
+  if(!ok){ btn.disabled = false; btn.textContent = 'تعذّر الحفظ — أعد المحاولة'; return; }
+  const f = await window.__dmf.list(); await attachFiles(r, f);
+  if(active.has(r.id)){ removeRegion(r.id); syncRegions(); }
+  btn.disabled = false; renderList(); updateStatus();
+}
 $('dlSave').onclick = () => downloadRegion($('dlSave'));
 $('list').onclick = async e => {
   const g = e.target.closest('[data-get]'), d = e.target.closest('[data-del]');
@@ -459,6 +522,7 @@ $('list').onclick = async e => {
   else if(d){
     const r = REGIONS.find(x => x.id === d.dataset.del), c = await caches.open(OFFLINE_CACHE);
     for(const k of (await regionKeys(c, r)).flat()) await c.delete(k);
+    if(MF){ for(const n of mfNames(r)) await window.__dmf.del(n); }
     try{ const h=JSON.parse(localStorage.getItem('dalil_maps_had')||'{}')||{}; delete h[r.id]; localStorage.setItem('dalil_maps_had',JSON.stringify(h)); }catch(_){}   // 24 ديسمبر: حذفها بنفسه = مو «انمسحت»
     saved.delete(r.id); outdated.delete(r.id); delete useUrls[r.id]; renderList(); updateStatus();
   }
