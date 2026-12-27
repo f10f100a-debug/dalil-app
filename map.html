@@ -3813,6 +3813,8 @@ setInterval(function(){try{if(btn)render()}catch(x){}},1000)}catch(e){}})();
       (ok?done:bad).push(r.id);await new Promise(z=>setTimeout(z,1500))}catch(e){bad.push(r.id)}}
     if(done.length||bad.length)D.log('migr ok:'+done.join(',')+' bad:'+bad.join(','));
   }
+  // فحص: وش الخرائط اللي داخل ملفات التطبيق (مرة بكل فتحة، أسماء ونسخ وأحجام بس)
+  setTimeout(()=>{lst().then(f=>{try{D.log('files:'+Object.keys(f).map(k=>k.replace('.pmtiles','')+'@'+f[k].v+'/'+Math.round(f[k].n/1048576)+'m').join(',')+' cache:'+[...savedRegions].filter(id=>NAT.indexOf(id)<0).join(',')+' nat:'+NAT.join(',')+' mig:'+MIG.map(r=>r.id).join(','))}catch(e){}})},5000);
   setTimeout(()=>{if(NAT.length)D.log('from files:'+NAT.join(','));if(MIG.length)migrate()},9000);
 })();
 </script>
