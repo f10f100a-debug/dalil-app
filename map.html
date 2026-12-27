@@ -3673,4 +3673,87 @@ setInterval(function(){try{if(btn)render()}catch(x){}},1000)}catch(e){}})();
   go();
 })();
 </script>
+<script>
+// 27 ديسمبر (تجربة dalil_lab_bigtxt، صورة أبو مالك: أندرويد بخط مكبّر): تشتغل بس لو الكتابة مكبّرة فعلاً (الخط العادي ولا بكسل يتغيّر)
+(function(){
+  let on=false;try{on=localStorage.getItem('dalil_lab_bigtxt')==='1'}catch(e){}
+  if(!on)return;
+  function ratio(){try{
+    const s=document.createElement('span');
+    s.textContent='دليل البر 1234567890';
+    s.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font-size:20px;font-family:sans-serif;letter-spacing:0';
+    document.body.appendChild(s);
+    const w=s.getBoundingClientRect().width;
+    const fs=parseFloat(getComputedStyle(s).fontSize)||20;
+    s.remove();
+    const c=document.createElement('canvas').getContext('2d');
+    c.font='20px sans-serif';
+    const cw=c.measureText(s.textContent).width;
+    const r1=fs/20,r2=cw>0?w/cw:1;
+    return Math.max(r1,r2);
+  }catch(e){return 1}}
+  let big=false,R=1;
+  function css(){
+    const st=document.createElement('style');
+    st.id='bigTxtCss';
+    st.textContent='html.lab-bigtxt .nav-card.mini :is(.nav-info,.nav-rain,.nav-fayd,.br-left-big){padding-left:40px}'
+      +'html.lab-bigtxt #quick button b{white-space:nowrap}';
+    document.head.appendChild(st);
+  }
+  function fitLabels(){
+    const L=[...document.querySelectorAll('#quick button b')];
+    L.forEach(b=>{b.style.fontSize=''});
+    let m=0;
+    L.forEach(b=>{const btn=b.parentElement;if(!btn||!btn.clientWidth)return;
+      const av=btn.clientWidth-6,sw=b.scrollWidth;if(sw<=av)return;
+      const fs=(parseFloat(getComputedStyle(b).fontSize)||11)/R*av/sw;
+      m=m?Math.min(m,fs):fs});
+    if(!m)return;
+    const v=Math.max(5,Math.floor(m*2)/2)+'px';
+    L.forEach(b=>{b.style.fontSize=v});
+  }
+  function fixPct(){
+    ['navRainFc'].forEach(id=>{
+      const el=document.getElementById(id);if(!el)return;
+      const t=el.textContent||'';
+      if(t.indexOf('\u2067')>=0)return;
+      let u=t.replace(/\(([^()]*\d+٪)\)/g,(m,a)=>'\u2067('+a.replace(/ /g,'\u00a0')+')\u2069');
+      u=u.replace(/ (ضعيف|متوسط|عالي) (\d+٪)/g,' \u2067$1\u00a0$2\u2069');
+      if(u!==t)el.textContent=u;
+    });
+  }
+  function placeQuick(){
+    const q=document.getElementById('quick');if(!q)return;
+    if(document.body.classList.contains('embed')&&!document.body.classList.contains('fs')){q.style.translate='';return}
+    q.style.translate='';
+    const qr=q.getBoundingClientRect();if(!qr.height)return;
+    let lim=0;
+    ['.map-modes','.top','#rainBar'].forEach(s=>{
+      const e=document.querySelector(s);if(!e)return;
+      const r=e.getBoundingClientRect();
+      if(!r.height||getComputedStyle(e).display==='none'||getComputedStyle(e).visibility==='hidden')return;
+      if(r.right<qr.left||r.left>qr.right)return;
+      if(r.bottom>qr.top&&r.top<innerHeight*0.35)lim=Math.max(lim,r.bottom);
+    });
+    let d=lim?lim+6-qr.top:0;
+    if(d<=0)return;
+    let bot=innerHeight-8;
+    const nc=document.getElementById('navCard');
+    if(nc&&nc.classList.contains('show')){const r=nc.getBoundingClientRect();if(r.height)bot=Math.min(bot,r.top-6)}
+    const b=document.querySelector('.badge');
+    if(b){const r=b.getBoundingClientRect();if(r.height&&r.left<qr.right&&r.right>qr.left)bot=Math.min(bot,r.top-6)}
+    d=Math.min(d,Math.max(0,bot-qr.bottom));
+    if(d>0)q.style.translate='0 '+Math.round(d)+'px';
+  }
+  function tick(){try{if(!big)return;fitLabels();fixPct();placeQuick()}catch(e){}}
+  function start(){
+    R=ratio();big=R>=1.12||localStorage.getItem('dalil_bt_force')==='1';if(R<1)R=1;
+    if(!big)return;
+    document.documentElement.classList.add('lab-bigtxt');
+    css();tick();setInterval(tick,800);
+    addEventListener('resize',tick);
+  }
+  if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </body></html>
