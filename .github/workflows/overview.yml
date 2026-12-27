@@ -1,0 +1,32 @@
+# الأرضية المبسطة (قياس فقط): تجمع أول مستويات خرائط المناطق في ملف واحد ← فرع overview-out. ما يلمس التطبيق.
+name: Overview basemap (measure)
+on:
+  workflow_dispatch:
+    inputs:
+      zmax: { description: 'أعلى تقريب', default: '10' }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: data/maps.json, sparse-checkout-cone-mode: false }
+      - name: Core tools (private)
+        uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools/mapbuild }
+      - run: pip install --quiet mapbox-vector-tile pmtiles shapely matplotlib arabic-reshaper python-bidi
+      - name: Download region maps
+        run: |
+          mkdir -p src
+          for id in $(python3 -c "import json;print(' '.join(r['id'] for r in json.load(open('data/maps.json'))['regions']))"); do
+            curl -sSf --retry 3 -o "src/$id.pmtiles" "https://spring.dalilbarr.com/maps/$id.pmtiles"
+          done
+          ls -la src
+      - name: Build + measure
+        run: python3 .core/tools/mapbuild/overview.py src out "${{ inputs.zmax }}"
+      - name: Push to overview-out
+        run: |
+          cd out && git init -q && git checkout -q -b overview-out && git add -A
+          git -c user.name=dalil-bot -c user.email=bot@users.noreply.github.com commit -qm "overview z${{ inputs.zmax }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" overview-out
