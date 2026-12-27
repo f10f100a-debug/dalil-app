@@ -9958,5 +9958,12 @@ var w=cur(),k=w;if(w&&k!==lastKey)since=Date.now();lastKey=k;who=w;var b=documen
 window.addEventListener('pointerdown',function(e){try{if(!busy())return;var t=e.target&&e.target.closest&&e.target.closest('#rmPtt');if(!t)return;e.preventDefault();e.stopImmediatePropagation();tip('✋ انتظر '+who+' يخلّص، بعدها تكلّم');tipT=Date.now()+2500}catch(x){}},true);
 }catch(e){}})();
 </script>
+<script>
+/* 27 ديسمبر (تجربة dalil_lab_basemap): رد التطبيق على الأرضية يوصل للصفحة الرئيسية بس — نوصّله للخريطة اللي داخل الإطار */
+(function(){try{if(localStorage.getItem('dalil_lab_basemap')!=='1')return}catch(e){return}
+  if(window.__dalilBase)return;
+  window.__dalilBase=function(r){var fs=document.querySelectorAll('iframe');for(var i=0;i<fs.length;i++){try{var w=fs[i].contentWindow;if(w&&w!==window&&typeof w.__dalilBase==='function')w.__dalilBase(r)}catch(e){}}};
+})();
+</script>
 </body>
 </html>
