@@ -73,6 +73,38 @@ const AASA = {
   applinks: { details: [{ appIDs: ["M3FNP2GR5Z.com.alluhaybi.dalil"], components: [{ "/": "/r/*" }, { "/": "/t", "comment": "مسار مشترك" }, { "/": "/t/*" }, { "/": "/p/*", "comment": "أرسل موقعي (1.11)" }, { "/": "/f/*", "comment": "رابط فيضة (محجوز)" }] }] },
 };
 
+// 27 ديسمبر (أبو مالك): اشتراك الطقس التجاري — ممر للجوالات (تجربة dalil_lab_ompx)
+//   /om/f?… = التوقعات، /om/a?… = جودة الهوا. المفتاح سر بالوركر (OPEN_METEO_KEY) ما يطلع للصفحة.
+//   لو المفتاح ناقص أو الرابط المدفوع فشل ← المجاني كما كان. ذاكرة 10 دقايق لنفس الطلب.
+const OM_ORIG = new Set(["https://f10f100a-debug.github.io", "https://dalilbarr.com", "capacitor://localhost", "http://localhost:8765"]);
+async function omRoute(req, url, env, ctx) {
+  const o = req.headers.get("origin") || "";
+  const cors = { "access-control-allow-origin": OM_ORIG.has(o) ? o : "https://f10f100a-debug.github.io", "vary": "Origin" };
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "GET", "access-control-max-age": "86400" } });
+  if (req.method !== "GET" || !OM_ORIG.has(o)) return new Response("", { status: 403, headers: cors });
+  const sp = new URLSearchParams(url.search); sp.delete("apikey");
+  const q = sp.toString();
+  if (!q || q.length > 6000 || !sp.get("latitude") || !sp.get("longitude")) return new Response("", { status: 400, headers: cors });
+  const air = url.pathname === "/om/a";
+  const free = (air ? "https://air-quality-api.open-meteo.com/v1/air-quality?" : "https://api.open-meteo.com/v1/forecast?") + q;
+  const cache = caches.default, ck = new Request("https://dalilbarr.com/om-cache/" + (air ? "a" : "f") + "?" + q);
+  const hit = await cache.match(ck);
+  if (hit) { const h = new Headers(hit.headers); for (const k in cors) h.set(k, cors[k]); h.set("x-om", (h.get("x-om") || "") + "-c"); return new Response(hit.body, { status: hit.status, headers: h }); }
+  const key = (env && env.OPEN_METEO_KEY) || "";
+  let r = null, how = "free";
+  if (key) {
+    const paid = (air ? "https://customer-air-quality-api.open-meteo.com/v1/air-quality?" : "https://customer-api.open-meteo.com/v1/forecast?") + q + "&apikey=" + encodeURIComponent(key);
+    r = await fetch(paid, { signal: AbortSignal.timeout(8000) }).catch(() => null);
+    if (r && r.ok) how = "paid"; else r = null;
+  }
+  if (!r) r = await fetch(free).catch(() => null);
+  if (!r) return new Response("", { status: 502, headers: cors });
+  const body = await r.arrayBuffer();
+  const res = new Response(body, { status: r.status, headers: { "content-type": r.headers.get("content-type") || "application/json", "cache-control": "no-store", "x-om": how, ...cors } });
+  if (r.ok) { const c = new Response(body, { headers: { "content-type": res.headers.get("content-type"), "cache-control": "public, max-age=600", "x-om": how } }); ctx.waitUntil(cache.put(ck, c)); }
+  return res;
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -80,6 +112,7 @@ export default {
     const p = url.pathname;
     if (p === "/.well-known/apple-app-site-association" || p === "/apple-app-site-association")
       return new Response(JSON.stringify(AASA), { headers: { "content-type": "application/json", "cache-control": "max-age=3600" } });
+    if (p === "/om/f" || p === "/om/a") return omRoute(req, url, env, ctx);
     if (p === "/s") return satGo(url, env);
     if (p === "/img/l" || p === "/img/p") return imgRoute(req, url, env, ctx);
     if (p === "/gm") return gmResolve(url);   // 4 ديسمبر: رابط قوقل ماب المختصر → إحداثيات
