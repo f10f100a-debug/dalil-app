@@ -11,7 +11,7 @@ concurrency: { group: qa, cancel-in-progress: true }
 jobs:
   qa:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
@@ -54,6 +54,15 @@ jobs:
           if git fetch -q --depth 1 origin good 2>/dev/null; then git show FETCH_HEAD:map.html > /tmp/prev/map.html; git show FETCH_HEAD:index.html > /tmp/prev/index.html; echo "prev = good $(git rev-parse --short FETCH_HEAD)"; fi
           (cd /tmp/prev && python3 -m http.server 8807 >/dev/null 2>&1 &) ; sleep 2
           BASE=http://localhost:8806 PREV=http://localhost:8807 OUT=qa-out PW_WEBKIT_MOD=/tmp/pwk/node_modules/playwright node tools/qa/labs_check.js
+      # 27 ديسمبر (أبو مالك «نعم»): المقاسات — 10 جوالات/آيباد × خط 100/130/170٪: زر برّا الشاشة، كلام برّا زره، زر مغطّى.
+      #   ينبّه بس على الجديد (المعروف بـtools/qa/layout_base.json). ما يأثر على فرع good.
+      - name: Layout (sizes x font scale)
+        id: layout
+        continue-on-error: true
+        timeout-minutes: 14
+        run: |
+          (python3 -m http.server 8808 >/dev/null 2>&1 &) ; sleep 2
+          BASE=http://localhost:8808 OUT=qa-out node tools/qa/layout_check.js
       - name: Spring card (weak network)
         id: sprcard
         continue-on-error: true
@@ -83,6 +92,7 @@ jobs:
           if [ "${{ steps.perf.outcome }}" = failure ]; then { echo; cat qa-out/perf-qa.md; } >> data/ui-qa.md; fi
           if [ "${{ steps.oldand.outcome }}" = failure ]; then { echo; echo "صيغة أندرويد القديم:"; tail -20 qa-out/oldand-qa.md; } >> data/ui-qa.md; fi
           if [ "${{ steps.labs.outcome }}" = failure ]; then { echo; cat qa-out/labs-qa.md; } >> data/ui-qa.md; fi
+          if [ "${{ steps.layout.outcome }}" = failure ]; then { echo; sed -n '1,30p' qa-out/layout-qa.md; } >> data/ui-qa.md; fi
           if [ "${{ steps.sprcard.outcome }}" = failure ]; then { echo; cat qa-out/spring-qa.md; } >> data/ui-qa.md; fi
           if [ "${{ steps.live.outcome }}" = failure ]; then { echo; echo "(بيانات حية)"; cat qa-live/ui-qa.md; } >> data/ui-qa.md; fi
           git config user.email ci@dalil && git config user.name "dalil-bot"
