@@ -7,6 +7,9 @@
 #      window.webkit.messageHandlers.dalilkc.postMessage({cmd:'get'|'set'|'del', k, v, rid}) ← window.__dalilKc({rid,ok,v})
 #  (4) الأرضية المبسطة داخل التطبيق (public/base/overview.pmtiles، 13 ميجا): الصفحة تقراها بطريقتين
 #      dalilbase://app/overview.pmtiles (مع Range) أو messageHandlers.dalilbase.postMessage({rid,off,len}) ← window.__dalilBase({rid,n,b})
+#  (5) خرائط المناطق كملفات داخل التطبيق (Application Support/dalil-maps، مستثناة من نسخة iCloud) — الآيفون ما يمسحها مثل ذاكرة المتصفح.
+#      messageHandlers.dalilmaps.postMessage({cmd:'list'|'read'|'dl'|'put'|'del', rid, name, ...}) ← window.__dalilMaps({rid,...})
+#      التنزيل بجلسة خلفية (يكمّل لو طلع من التطبيق) والأحداث {ev:'prog'|'done'|'fail', name}. أسماء الملفات والروابط محددة (ما يقبل غيرها).
 import sys
 A = "ios/App/App/AppDelegate.swift"
 s = open(A).read()
@@ -42,6 +45,7 @@ old = 'DalilKC.shared.install(configuration.userContentController)'
 if old in s:
     s = s.replace(old, old + '''
         DalilBase.shared.install(configuration.userContentController)
+        DalilMaps.shared.install(configuration.userContentController)
         if configuration.urlSchemeHandler(forURLScheme: "dalilbase") == nil { configuration.setURLSchemeHandler(DalilBase.shared, forURLScheme: "dalilbase") }''', 1); ok.append("base")
 old = 'private func hook() {'
 if old in s:
@@ -59,6 +63,14 @@ if old in s:
                   }
               }
               ''' + old + '\n                  watchWake()', 1); ok.append("wake")
+
+old = 'class AppDelegate: UIResponder, UIApplicationDelegate {'
+if old in s and "handleEventsForBackgroundURLSession" not in s:
+    s = s.replace(old, old + '''
+    // 1.14: تنزيل خرائط المناطق يكمّل والتطبيق بالخلفية — النظام يصحّي التطبيق لما يخلص
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
+        if identifier == DalilMaps.sid { DalilMaps.shared.bgDone = completionHandler; _ = DalilMaps.shared.session } else { completionHandler() }
+    }''', 1); ok.append("bgsess")
 
 s = s.rstrip() + '''
 
@@ -150,9 +162,158 @@ final class DalilBase: NSObject, WKScriptMessageHandler, WKURLSchemeHandler {
     }
     func webView(_ webView: WKWebView, stop t: WKURLSchemeTask) { stopped.insert(ObjectIdentifier(t)) }
 }
+
+// DALIL_114: خرائط المناطق كملفات داخل التطبيق — الآيفون ما يمسحها (بس لو انحذف التطبيق)
+final class DalilMaps: NSObject, WKScriptMessageHandler, URLSessionDownloadDelegate {
+    static let shared = DalilMaps()
+    static let sid = "com.alluhaybi.dalil.maps"
+    private let q = DispatchQueue(label: "dalil.maps")
+    weak var web: WKWebView?
+    var bgDone: (() -> Void)?
+    private var lastProg: [Int: TimeInterval] = [:]
+    lazy var session: URLSession = {
+        let c = URLSessionConfiguration.background(withIdentifier: DalilMaps.sid)
+        c.isDiscretionary = false
+        c.sessionSendsLaunchEvents = true
+        c.allowsCellularAccess = true
+        return URLSession(configuration: c, delegate: self, delegateQueue: nil)
+    }()
+    private lazy var dir: URL = {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        var d = base.appendingPathComponent("dalil-maps", isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        var rv = URLResourceValues(); rv.isExcludedFromBackup = true; try? d.setResourceValues(rv)
+        return d
+    }()
+    private var idxURL: URL { return dir.appendingPathComponent("index.json") }
+    func install(_ uc: WKUserContentController) { uc.add(self, name: "dalilmaps"); _ = session }
+    private func okName(_ n: String) -> Bool { return n.range(of: "^[a-z0-9_-]{1,40}\\\\.pmtiles$", options: .regularExpression) != nil }
+    private func okURL(_ s: String) -> URL? {
+        guard let u = URL(string: s), u.scheme == "https", let h = u.host else { return nil }
+        let hosts: Set<String> = ["spring.dalilbarr.com", "dalilbarr.com", "f10f100a-debug.github.io"]
+        guard hosts.contains(h), u.path.contains("/maps/"), u.path.hasSuffix(".pmtiles") else { return nil }
+        return u
+    }
+    private func loadIdx() -> [String: [String: Any]] {
+        guard let d = try? Data(contentsOf: idxURL), let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: [String: Any]] else { return [:] }
+        return o
+    }
+    private func saveIdx(_ o: [String: [String: Any]]) {
+        if let d = try? JSONSerialization.data(withJSONObject: o) { try? d.write(to: idxURL, options: .atomic) }
+    }
+    private func fsize(_ u: URL) -> UInt64 {
+        guard let a = try? FileManager.default.attributesOfItem(atPath: u.path), let n = a[.size] as? NSNumber else { return 0 }
+        return n.uint64Value
+    }
+    private func isPM(_ u: URL) -> Bool {
+        guard let h = try? FileHandle(forReadingFrom: u) else { return false }
+        defer { try? h.close() }
+        let d = (try? h.read(upToCount: 7)) ?? Data()
+        return String(data: d, encoding: .ascii) == "PMTiles"
+    }
+    private func noBackup(_ u: URL) { var x = u; var rv = URLResourceValues(); rv.isExcludedFromBackup = true; try? x.setResourceValues(rv) }
+    // يحط الملف الجديد مكان القديم ويسجّل رقم نسخته (على طابور q)
+    private func commit(_ tmp: URL, _ name: String, _ v: String) -> Bool {
+        guard isPM(tmp) else { try? FileManager.default.removeItem(at: tmp); return false }
+        let f = dir.appendingPathComponent(name)
+        try? FileManager.default.removeItem(at: f)
+        do { try FileManager.default.moveItem(at: tmp, to: f) } catch { try? FileManager.default.removeItem(at: tmp); return false }
+        noBackup(f)
+        var o = loadIdx(); o[name] = ["v": v, "t": NSNumber(value: Date().timeIntervalSince1970)]; saveIdx(o)
+        return true
+    }
+    private func list() -> [String: Any] {
+        var out: [String: Any] = [:]
+        for (n, m) in loadIdx() where okName(n) {
+            let s = fsize(dir.appendingPathComponent(n))
+            if s > 0 { out[n] = ["v": (m["v"] as? String) ?? "", "n": NSNumber(value: s)] }
+        }
+        return out
+    }
+    func send(_ o: [String: Any], _ w: WKWebView? = nil) {
+        guard let d = try? JSONSerialization.data(withJSONObject: o), let s = String(data: d, encoding: .utf8) else { return }
+        DispatchQueue.main.async { (w ?? self.web)?.evaluateJavaScript("window.__dalilMaps && window.__dalilMaps(" + s + ")", completionHandler: nil) }
+    }
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+        guard let b = m.body as? [String: Any], let cmd = b["cmd"] as? String else { return }
+        let rid = String(((b["rid"] as? String) ?? "").prefix(40))
+        if let w = m.webView { web = w }
+        weak var w = m.webView
+        let name = (b["name"] as? String) ?? ""
+        let v = String(((b["v"] as? String) ?? "").prefix(40))
+        q.async {
+            if cmd == "list" { self.send(["rid": rid, "ok": true, "files": self.list()], w); return }
+            guard self.okName(name) else { self.send(["rid": rid, "ok": false, "err": "name"], w); return }
+            let f = self.dir.appendingPathComponent(name)
+            if cmd == "read" {
+                let off = (b["off"] as? NSNumber)?.uint64Value ?? 0
+                let len = min((b["len"] as? NSNumber)?.intValue ?? 0, 4 << 20)
+                var out: [String: Any] = ["rid": rid, "n": NSNumber(value: self.fsize(f))]
+                if len > 0, let h = try? FileHandle(forReadingFrom: f) {
+                    if (try? h.seek(toOffset: off)) != nil, let d = try? h.read(upToCount: len) { out["b"] = d.base64EncodedString() }
+                    try? h.close()
+                }
+                self.send(out, w)
+            } else if cmd == "dl" {
+                guard let u = self.okURL((b["url"] as? String) ?? "") else { self.send(["rid": rid, "ok": false, "err": "url"], w); return }
+                let t = self.session.downloadTask(with: u)
+                t.taskDescription = name + "|" + v
+                t.resume()
+                self.send(["rid": rid, "ok": true], w)
+            } else if cmd == "put" {
+                // نقل خريطة محفوظة من ذاكرة المتصفح: أجزاء متتالية ← ملف .part ← لما تخلص تنحط مكانها
+                let part = self.dir.appendingPathComponent(name + ".part")
+                let off = (b["off"] as? NSNumber)?.uint64Value ?? 0
+                guard let s64 = b["b"] as? String, let d = Data(base64Encoded: s64) else { self.send(["rid": rid, "ok": false, "err": "data"], w); return }
+                if off == 0 { try? FileManager.default.removeItem(at: part); FileManager.default.createFile(atPath: part.path, contents: nil) }
+                guard self.fsize(part) == off, let h = try? FileHandle(forWritingTo: part) else { self.send(["rid": rid, "ok": false, "err": "off"], w); return }
+                var wrote = false
+                if (try? h.seekToEnd()) != nil, (try? h.write(contentsOf: d)) != nil { wrote = true }
+                try? h.close()
+                guard wrote else { self.send(["rid": rid, "ok": false, "err": "write"], w); return }
+                if (b["fin"] as? Bool) == true { self.send(["rid": rid, "ok": self.commit(part, name, v), "fin": true], w) }
+                else { self.send(["rid": rid, "ok": true], w) }
+            } else if cmd == "del" {
+                try? FileManager.default.removeItem(at: f)
+                var o = self.loadIdx(); o.removeValue(forKey: name); self.saveIdx(o)
+                self.send(["rid": rid, "ok": true], w)
+            }
+        }
+    }
+    private func meta(_ t: URLSessionTask) -> (String, String) {
+        let p = (t.taskDescription ?? "").split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false)
+        return (p.count > 0 ? String(p[0]) : "", p.count > 1 ? String(p[1]) : "")
+    }
+    func urlSession(_ s: URLSession, downloadTask t: URLSessionDownloadTask, didWriteData b: Int64, totalBytesWritten got: Int64, totalBytesExpectedToWrite total: Int64) {
+        let now = Date().timeIntervalSince1970
+        if now - (lastProg[t.taskIdentifier] ?? 0) < 0.5 { return }
+        lastProg[t.taskIdentifier] = now
+        send(["ev": "prog", "name": meta(t).0, "got": NSNumber(value: got), "total": NSNumber(value: total)])
+    }
+    func urlSession(_ s: URLSession, downloadTask t: URLSessionDownloadTask, didFinishDownloadingTo loc: URL) {
+        let (name, v) = meta(t)
+        let code = (t.response as? HTTPURLResponse)?.statusCode ?? 0
+        guard okName(name), code == 200 else { send(["ev": "fail", "name": name, "err": "http " + String(code)]); return }
+        // لازم ننقله قبل ما ترجع الدالة (النظام يمسح المؤقت بعدها)
+        let tmp = dir.appendingPathComponent(name + ".dl")
+        try? FileManager.default.removeItem(at: tmp)
+        do { try FileManager.default.moveItem(at: loc, to: tmp) } catch { send(["ev": "fail", "name": name, "err": "move"]); return }
+        let ok = q.sync { self.commit(tmp, name, v) }
+        let done: [String: Any] = ["ev": "done", "name": name, "v": v]
+        let bad: [String: Any] = ["ev": "fail", "name": name, "err": "bad"]
+        send(ok ? done : bad)
+    }
+    func urlSession(_ s: URLSession, task t: URLSessionTask, didCompleteWithError e: Error?) {
+        lastProg.removeValue(forKey: t.taskIdentifier)
+        if let e = e { send(["ev": "fail", "name": meta(t).0, "err": String(e.localizedDescription.prefix(80))]) }
+    }
+    func urlSessionDidFinishEvents(forBackgroundURLSession s: URLSession) {
+        DispatchQueue.main.async { self.bgDone?(); self.bgDone = nil }
+    }
+}
 '''
 open(A, "w").write(s)
-need = {"leave", "leftguard", "kcinstall", "wake", "base"}
+need = {"leave", "leftguard", "kcinstall", "wake", "base", "bgsess"}
 miss = need - set(ok)
 print("::notice::1.14 patch: " + ",".join(ok) + (" MISSING " + ",".join(miss) if miss else ""))
 if miss: sys.exit("::error::1.14 anchors missing")

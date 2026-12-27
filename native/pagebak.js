@@ -11,6 +11,8 @@
   var REALV=(navigator.userAgent.match(/DalilApp\/([\d.]+)/)||[])[1]||'';
   try{var ua=navigator.userAgent.replace(/DalilApp\/[\d.]+/,'DalilApp/1.12');Object.defineProperty(Navigator.prototype,'userAgent',{get:function(){return ua},configurable:true})}catch(e){}
   try{localStorage.setItem('dalil_lab_basemap','1')}catch(e){}
+  // 1.14: خرائط المناطق المحفوظة كملفات داخل التطبيق تنقرا بالنسخة الاحتياطية بعد
+  try{localStorage.setItem('dalil_lab_mapfiles','1')}catch(e){}
   // التطبيق أخذ إذن الموقع من قبل ← ما نعيد شاشة الترحيب بالنسخة الاحتياطية
   try{if(!localStorage.getItem('dalil_permissions_ready'))localStorage.setItem('dalil_permissions_ready','1');if(!localStorage.getItem('dalil_tour_done'))localStorage.setItem('dalil_tour_done','1')}catch(e){}
   if(window.parent!==window)return;

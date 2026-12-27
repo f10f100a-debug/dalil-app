@@ -899,7 +899,7 @@ jobs:
       - name: iPhone 1.14 (PTT leave + wake reload + keychain + base map)
         run: |
           # 1.14: «مغادرة» من شاشة أبل تطلّع من الغرفة، إعادة تحميل الصفحة الفاضية بعد الرجوع، خزنة الجوال
-          if [ -f patch_114.py ]; then python3 patch_114.py; grep -q "class DalilKC" ios/App/App/AppDelegate.swift || { echo "::error::DalilKC missing"; exit 1; }; grep -q "class DalilBase" ios/App/App/AppDelegate.swift || { echo "::error::DalilBase missing"; exit 1; }; [ -s ios/App/App/public/base/overview.pmtiles ] || { echo "::error::base map not in app"; exit 1; }; if [ -f pagebak_build.py ]; then [ -s ios/App/App/public/app/index.html ] && [ -s ios/App/App/public/app/pagebak.js ] || { echo "::error::pages backup not in app"; exit 1; }; fi; fi
+          if [ -f patch_114.py ]; then python3 patch_114.py; grep -q "class DalilKC" ios/App/App/AppDelegate.swift || { echo "::error::DalilKC missing"; exit 1; }; grep -q "class DalilBase" ios/App/App/AppDelegate.swift || { echo "::error::DalilBase missing"; exit 1; }; grep -q "class DalilMaps" ios/App/App/AppDelegate.swift || { echo "::error::DalilMaps missing"; exit 1; }; [ -s ios/App/App/public/base/overview.pmtiles ] || { echo "::error::base map not in app"; exit 1; }; if [ -f pagebak_build.py ]; then [ -s ios/App/App/public/app/index.html ] && [ -s ios/App/App/public/app/pagebak.js ] || { echo "::error::pages backup not in app"; exit 1; }; fi; fi
 
       - name: Build check (unsigned)
         if: env.DO_UPLOAD != 'true'
