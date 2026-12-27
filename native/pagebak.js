@@ -8,6 +8,7 @@
   if(location.protocol!=='capacitor:'&&!window.__DALIL_BAKTEST)return;
   window.__DALIL_BAK=1;
   var U='https://f10f100a-debug.github.io/dalil-app/';
+  var REALV=(navigator.userAgent.match(/DalilApp\/([\d.]+)/)||[])[1]||'';
   try{var ua=navigator.userAgent.replace(/DalilApp\/[\d.]+/,'DalilApp/1.12');Object.defineProperty(Navigator.prototype,'userAgent',{get:function(){return ua},configurable:true})}catch(e){}
   try{localStorage.setItem('dalil_lab_basemap','1')}catch(e){}
   // التطبيق أخذ إذن الموقع من قبل ← ما نعيد شاشة الترحيب بالنسخة الاحتياطية
@@ -39,4 +40,6 @@
   // رجع للتطبيق بعد ما سكّره (والنت موجود) ← النسخة العادية، بدون ما نقطع عليه وهو يستخدمه
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check(true)});
   setTimeout(function(){check(false)},4000);
+  // رقم الإصدار بالإعدادات: الحقيقي + «نسخة بدون نت» (بدل 1.12 اللي نستخدمه داخلياً)
+  setInterval(function(){try{if(!REALV)return;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){if(/الإصدار 1\.12/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/الإصدار 1\.12( \(آيفون\))?/,'الإصدار '+REALV+' (نسخة بدون نت)')}}catch(e){}},1500);
 })();
