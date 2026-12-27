@@ -3617,4 +3617,49 @@ if(S.who){who.textContent='🔊 '+S.who;who.style.display='flex';who.style.left=
 window.addEventListener('message',function(e){try{if(e.origin!==location.origin||!e.data||e.data.type!=='DALIL_PTT_STATE')return;if(!LAB())return;mk();S={on:!!e.data.on,m:String(e.data.m||''),t:String(e.data.t||''),who:String(e.data.who||'').slice(0,24),busy:!!e.data.busy};render()}catch(x){}});
 setInterval(function(){try{if(btn)render()}catch(x){}},1000)}catch(e){}})();
 </script>
+<script>
+/* 27 ديسمبر (تجربة dalil_lab_basemap، أبو مالك «نعم دون اخطاء»): الأرضية المبسطة داخل تطبيق 1.14 (زوم 4–10، 13 ميجا).
+   بدون نت: تطلع تحت خرائط المناطق بدل الشاشة الفاضية. طريقتين للقراءة من داخل الجوال: (1) dalilbase:// (2) جسر الرسائل. */
+(function(){
+  try{if(localStorage.getItem('dalil_lab_basemap')!=='1')return}catch(e){return}
+  try{if(typeof gl==='undefined'||typeof pmProtocol==='undefined'||typeof TPL==='undefined')return}catch(e){return}
+  const URLB='dalilbase://app/overview.pmtiles',KEY='dalilbase-overview',pend={};let seq=0,how='',t0=Date.now();
+  const H=function(){try{return window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.dalilbase}catch(e){return null}};
+  window.__dalilBase=function(r){const p=r&&pend[r.rid];if(!p)return;delete pend[r.rid];if(r.b==null){p.no(new Error('nobase'));return}
+    const s=atob(r.b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);p.ok(u.buffer)};
+  const viaMsg=(off,len)=>new Promise((ok,no)=>{const h=H();if(!h){no(new Error('nobridge'));return}const rid='b'+(++seq);pend[rid]={ok:ok,no:no};
+    setTimeout(()=>{if(pend[rid]){delete pend[rid];no(new Error('timeout'))}},15000);h.postMessage({rid:rid,off:off,len:len})});
+  const viaScheme=(off,len)=>fetch(URLB,{headers:{Range:'bytes='+off+'-'+(off+len-1)},cache:'no-store'}).then(r=>{if(r.status!==206&&r.status!==200)throw new Error('st'+r.status);return r.arrayBuffer()});
+  const txt=b=>{try{return String.fromCharCode.apply(null,new Uint8Array(b).slice(0,7))}catch(e){return''}};
+  const log=m=>{try{const b=JSON.stringify({msg:String(m).slice(0,200),src:'basemap',ver:'boot-diag',page:'map'});navigator.sendBeacon&&navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err',new Blob([b],{type:'text/plain'}))}catch(e){}};
+  const tell=m=>{try{const d=document.createElement('div');d.dir='rtl';d.textContent=m;d.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 64px);z-index:9998;background:#1F1B16;color:#fff;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:14px;font-weight:700;text-align:center;pointer-events:none;opacity:.92';document.body.appendChild(d);setTimeout(()=>{try{d.remove()}catch(e){}},6000)}catch(e){}};
+  async function pick(){
+    try{const b=await viaScheme(0,7);if(txt(b)==='PMTiles')return'1'}catch(e){}
+    try{const b=await viaMsg(0,7);if(txt(b)==='PMTiles')return'2'}catch(e){}
+    return'';
+  }
+  const ids=[];
+  function show(){const on=navigator.onLine===false;for(const id of ids)try{if(gl.getLayer(id))gl.setLayoutProperty(id,'visibility',on?'visible':'none')}catch(e){}}
+  function attach(){
+    if(gl.getSource('vt-base'))return;
+    const get=how==='1'?viaScheme:viaMsg;
+    const src={getKey:()=>KEY,getBytes:(off,len)=>get(off,len).then(data=>({data:data}))};
+    pmProtocol.add(new pmtiles.PMTiles(src));
+    gl.addSource('vt-base',{type:'vector',url:'pmtiles://'+KEY});
+    for(const t of TPL){if(t.src!=='vt')continue;const def=Object.assign({},t);delete def.id;delete def.src;
+      let before='slot:'+t.id;try{const L=gl.getStyle().layers;for(const l of L){if(l.id.indexOf(t.id+'@')===0){before=l.id;break}}}catch(e){}
+      try{gl.addLayer(Object.assign(def,{id:t.id+'@base',source:'vt-base'}),gl.getLayer(before)?before:undefined);ids.push(t.id+'@base')}catch(e){}}
+    show();
+  }
+  async function go(){
+    how=await pick();
+    log('how:'+(how||'none')+' ms:'+(Date.now()-t0)+' ua:'+navigator.userAgent.slice(-24)+' on:'+navigator.onLine);
+    if(!how){tell('🧪 الأرضية المبسطة: ما لقيتها (تحتاج نسخة 1.14)');return}
+    let n=0;const tryRun=()=>{try{attach()}catch(e){if(++n<40)setTimeout(tryRun,500);else log('attach:'+(e&&e.message))}};tryRun();
+    tell('🧪 الأرضية المبسطة جاهزة (طريقة '+how+') — تطلع لما ينقطع النت');
+  }
+  addEventListener('offline',show);addEventListener('online',show);
+  go();
+})();
+</script>
 </body></html>
