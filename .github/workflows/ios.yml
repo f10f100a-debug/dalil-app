@@ -874,6 +874,11 @@ jobs:
           python3 patch_113.py
           grep -q "class DalilPay" ios/App/App/AppDelegate.swift || { echo "::error::DalilPay missing"; exit 1; }
 
+      - name: iPhone 1.14 (PTT leave + wake reload + keychain)
+        run: |
+          # 1.14: «مغادرة» من شاشة أبل تطلّع من الغرفة، إعادة تحميل الصفحة الفاضية بعد الرجوع، خزنة الجوال
+          if [ -f patch_114.py ]; then python3 patch_114.py; grep -q "class DalilKC" ios/App/App/AppDelegate.swift || { echo "::error::DalilKC missing"; exit 1; }; fi
+
       - name: Build check (unsigned)
         if: env.DO_UPLOAD != 'true'
         run: |
