@@ -3818,4 +3818,17 @@ setInterval(function(){try{if(btn)render()}catch(x){}},1000)}catch(e){}})();
   setTimeout(()=>{if(NAT.length)D.log('from files:'+NAT.join(','));if(MIG.length)migrate()},9000);
 })();
 </script>
+<script>
+/* 28 ديسمبر (تجربة dalil_lab_ipad، 1.14): بالشاشات العريضة (آيباد) بطاقة النقطة وبطاقة «احفظ الخريطة» عرضها 520 بالزاوية بدل ما تنمد على الشاشة كلها */
+(function(){try{if(localStorage.getItem('dalil_lab_ipad')!=='1')return}catch(e){return}
+  document.documentElement.classList.add('lab-ipad');
+  var st=document.createElement('style');
+  st.textContent='@media (min-width:700px){'+
+    'html.lab-ipad .nav-card{left:auto!important;right:14px!important;width:520px;max-width:calc(100% - 28px)}'+
+    'html.lab-ipad body.embed:not(.fs) .nav-card{right:12px!important;bottom:calc(var(--qh) + 12px);border-radius:14px;border:1px solid #E4DED3;box-shadow:0 5px 22px #0003}'+
+    'html.lab-ipad #saveCard{left:auto!important;right:12px!important;width:520px;max-width:calc(100% - 24px)}'+
+  '}';
+  (document.head||document.documentElement).appendChild(st);
+})();
+</script>
 </body></html>
