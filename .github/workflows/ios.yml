@@ -69,6 +69,17 @@ jobs:
           for k in rain event; do afconvert -f caff -d ima4 "../assets/sounds/$k.m4a" "www/sounds/dalil-$k.caf"; done
           ls -la www/sounds
 
+      - name: Base map (1.14)
+        run: |
+          # 1.14: الأرضية المبسطة داخل التطبيق (زوم 4–10 بدون كنتور) — تنسخ مع الصفحة إلى public/base
+          if [ -f patch_114.py ]; then
+            mkdir -p www/base
+            curl -fsSL --retry 3 -o www/base/overview.pmtiles "https://raw.githubusercontent.com/${{ github.repository }}/overview-out/overview-nocontour.pmtiles"
+            n=$(stat -f%z www/base/overview.pmtiles); m=$(head -c 7 www/base/overview.pmtiles)
+            echo "::notice::base map $n bytes ($m)"
+            [ "$m" = "PMTiles" ] && [ "$n" -gt 5000000 ] && [ "$n" -lt 30000000 ] || { echo "::error::base map bad"; exit 1; }
+          fi
+
       - name: Install Capacitor
         run: npm install --no-audit --no-fund
 
@@ -874,10 +885,10 @@ jobs:
           python3 patch_113.py
           grep -q "class DalilPay" ios/App/App/AppDelegate.swift || { echo "::error::DalilPay missing"; exit 1; }
 
-      - name: iPhone 1.14 (PTT leave + wake reload + keychain)
+      - name: iPhone 1.14 (PTT leave + wake reload + keychain + base map)
         run: |
           # 1.14: «مغادرة» من شاشة أبل تطلّع من الغرفة، إعادة تحميل الصفحة الفاضية بعد الرجوع، خزنة الجوال
-          if [ -f patch_114.py ]; then python3 patch_114.py; grep -q "class DalilKC" ios/App/App/AppDelegate.swift || { echo "::error::DalilKC missing"; exit 1; }; fi
+          if [ -f patch_114.py ]; then python3 patch_114.py; grep -q "class DalilKC" ios/App/App/AppDelegate.swift || { echo "::error::DalilKC missing"; exit 1; }; grep -q "class DalilBase" ios/App/App/AppDelegate.swift || { echo "::error::DalilBase missing"; exit 1; }; [ -s ios/App/App/public/base/overview.pmtiles ] || { echo "::error::base map not in app"; exit 1; }; fi
 
       - name: Build check (unsigned)
         if: env.DO_UPLOAD != 'true'
