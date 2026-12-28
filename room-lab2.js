@@ -49,6 +49,23 @@
   const isOwner = ()=>!!(OWNER_LAB && R.room && R.sess && R.room.owner_id === R.sess.member_id);
   function saveSess(){ lsSet(LS.sess, R.sess ? JSON.stringify({...R.sess, muted:[...R.muted]}) : null); }
   const me = ()=>R.sess && R.sess.member_id;
+  // 28 ديسمبر (تجربة ptttalk): وقت ضغطتي + وقت آخر «خلّص» من كل عضو (للقياس)
+  let myTalkTs = 0;
+  const relAt = new Map();
+  const yd = ()=>Date.now() - (rec.yield || 0) < 4000;
+  function talkCollide(id, p){
+    const ts = Number(p.ts);
+    if(!ts || !myTalkTs || !(rec.on || rec.native) || Date.now() - myTalkTs > 1500 || String(id) === String(me())) return;
+    const d = ts - myTalkTs;
+    const theyWin = d < -150 || (Math.abs(d) <= 150 && String(id) < String(me()));
+    if(!theyWin) return;
+    rec.yield = Date.now(); myTalkTs = 0;
+    diag({s:'collide_yield', d});
+    recStop(rec.native ? undefined : true);
+    const n = String(p.n || '').slice(0, 40) || 'واحد من الربع';
+    B.toast('✋ ' + n + ' سبقك — انتظر يخلّص');
+  }
+  const e2eOf = mid=>{ const t = relAt.get(String(mid || '')); return t && Date.now() - t < 30000 ? Date.now() - t : undefined; };
   const authBody = (extra)=>({room_id:R.sess.room_id, member_id:R.sess.member_id, token:R.sess.token, ...(extra || {})});
 
   async function api(a, body){
@@ -124,7 +141,10 @@
     const id = String(p.m || '');
     switch(ev){
       case 'pos': setPos(id, p); break;
-      case 'talk': try{ window.dispatchEvent(new CustomEvent('dalilroomtalk', {detail:{id, n:String(p.n || '').slice(0, 40), on:!!p.on}})); }catch(e){} break;
+      case 'talk': try{ window.dispatchEvent(new CustomEvent('dalilroomtalk', {detail:{id, n:String(p.n || '').slice(0, 40), on:!!p.on}})); }catch(e){}
+        // 28 ديسمبر (تجربة ptttalk): لو ضغطنا بنفس اللحظة، اللي ضغط قبل يكمّل والثاني ينلغى خلال أول ثانية ونص
+        try{ if(p.on) talkCollide(id, p); else relAt.set(id, Date.now()); }catch(e){}
+        break;
       case 'hello':
         if(Number.isFinite(p.lat)) setPos(id, p);
         if(!R.members.has(id)) refreshState();
@@ -417,7 +437,7 @@
       // 15 نوفمبر: التطبيق بدأ متأخر بعد ما الصفحة شغّلتها (انتظرت 3 ث) — نوقف الصفحة عشان ما يطلع صوتين فوق بعض (يبان تقطيع)
       if(playing && playing.id === id){ try{ player.pause(); }catch(e){} playing = null; diag({s:'native_late', overlap:1}); setTimeout(playNext, 300); }
       else if(R.heard.has(id) && nPlay !== id) diag({s:'native_late'});
-      nPlay = id; nPlayEnd = Date.now() + ms; R.heard.add(id); diag({s:'play_ok', path:'native'});
+      nPlay = id; nPlayEnd = Date.now() + ms; R.heard.add(id); diag({s:'play_ok', path:'native', e2e:e2eOf(v && v.member_id)});
       clearTimeout(nTimer); nTimer = setTimeout(()=>{ if(nPlay === id) nClear('timeout'); }, ms);
     }
     else if(ev === 'ndone'){ if(nPlay === id) nClear(); }
@@ -447,7 +467,7 @@
       if(playing !== v) return;
       // «سمعها» بعد ما يشتغل الصوت فعلًا (قبل كانت تنحسب حتى لو فشل التشغيل)
       R.heard.add(v.id); reportHeard(v);
-      renderVoiceSoon(); diag({s:'play_ok', auto:!noTone, tries});
+      renderVoiceSoon(); diag({s:'play_ok', auto:!noTone, tries, e2e:e2eOf(v.member_id)});
     }, e=>{
       if(playing !== v) return;   // انضغطت رسالة ثانية أو بدأ تسجيل
       const err = String(e && e.name || e).slice(0, 40);
@@ -484,18 +504,18 @@
       rec.t0 = Date.now(); renderPtt('rec'); vibe(30);
       clearInterval(rec.timer);
       rec.timer = setInterval(()=>{ const sec = (Date.now() - rec.t0) / 1000; const el = $('rmPttTime'); if(el) el.textContent = Math.floor(sec) + 'ث'; if(sec >= MAX_REC_S) recStop(); }, 250);
-      if(!rec.on){ pttMsg(false); B.toast('اضغط مطوّلًا وانتظر النغمة، بعدها تكلّم'); }   // رفع إصبعه قبل ما يبدأ
+      if(!rec.on){ pttMsg(false); if(!yd()) B.toast('اضغط مطوّلًا وانتظر النغمة، بعدها تكلّم'); }   // رفع إصبعه قبل ما يبدأ
     }else if(ev === 'txretry_native'){
       // 1.9: التطبيق يعيد طلب الإرسال بنفسه — نمدد انتظار البداية
       diag({s:'native_txretry', why:'app'});
       if(rec.native){ clearTimeout(rec.nWait); rec.nWait = setTimeout(()=>{ if(rec.native && rec.t0 < Date.now() - 2000){ window.__dalilPttEvt('fail', {why:'no_start'}); pttMsg(false); } }, 2500); }
     }else if(ev === 'end'){
-      clearInterval(rec.timer); if(rec.native) renderPtt('send');
+      clearInterval(rec.timer); rec.endAt = Date.now(); if(rec.native) renderPtt('send');
     }else if(ev === 'vtext'){
       const v = data && R.voice.find(x=>x.id === String(data.id)); if(v && typeof data.text === 'string'){ v.text = data.text.slice(0, 600); renderVoiceSoon(); }
     }else if(ev === 'sent'){
       const was = rec.native; rec.native = false; renderPtt();
-      if(data && data.id){ addVoice(data, false); diag({s:'sent', path:'native', dur:data.duration, mine:was}); }
+      if(data && data.id){ addVoice(data, false); diag({s:'sent', path:'native', dur:data.duration, mine:was, up:rec.endAt ? Date.now() - rec.endAt : undefined}); rec.endAt = 0; }
     }else if(ev === 'fail' && rec.native && rec.on && !rec.t0 && (rec.txTry || 0) < 1){
       // أبل رفضت البدء (غالبًا صوت الصفحة لسا ماسك الجوال): نفك الصوت ونحاول مرة ثانية بدون ما نزعجه
       rec.txTry = (rec.txTry || 0) + 1; clearTimeout(rec.nWait);
@@ -505,7 +525,7 @@
     }else if(ev === 'fail' || ev === 'short' || ev === 'upload_fail'){
       const was = rec.native; clearTimeout(rec.nWait); clearInterval(rec.timer); rec.native = false; rec.on = false; renderPtt();
       diag(ev === 'fail' ? {s:'native_txfail', why:data && data.why || 'apple', code:data && data.code, web:Date.now() - webAudioAt < 5000, tries:rec.txTry || 0} : {s:'native_' + ev});
-      if(was) B.toast(ev === 'short' ? 'اضغط مطوّلًا وتكلّم، ثم ارفع إصبعك' : ev === 'upload_fail' ? 'تعذّر إرسال الرسالة — تأكد من الاتصال' : 'ما قدر يبدأ اللاسلكي — حاول مرة ثانية');
+      if(was && !(ev === 'short' && yd())) B.toast(ev === 'short' ? 'اضغط مطوّلًا وتكلّم، ثم ارفع إصبعك' : ev === 'upload_fail' ? 'تعذّر إرسال الرسالة — تأكد من الاتصال' : 'ما قدر يبدأ اللاسلكي — حاول مرة ثانية');
     }
   };
   // يفك صوت الصفحة كامل (مو بس إيقاف) حتى يرجع صوت الجوال للاسلكي
@@ -522,7 +542,8 @@
     if(rec.on || rec.native || !R.sess) return;
     if(isPaused()) endPause(false, 'talk');   // تكلّم = رجع للغرفة
     // 28 ديسمبر (تجربة ptttalk): نبلغ الربع إني بدأت أتكلم — يمنع اثنين يضغطون بنفس اللحظة
-    try{ RT.send('talk', {on:1, n:String(R.sess.name || '').slice(0, 40)}); }catch(e){}
+    myTalkTs = Date.now(); rec.yield = 0;
+    try{ RT.send('talk', {on:1, n:String(R.sess.name || '').slice(0, 40), ts:myTalkTs}); }catch(e){}
     if(nativePtt()){
       if(!unlocked) unlockAudio();   // مرة وحدة بس — كل ضغطة كانت تشغّل صوت الصفحة من جديد وتزاحم اللاسلكي
       const busy = !!playing || Date.now() - webAudioAt < 2500;
@@ -549,7 +570,7 @@
     }
     rec.d.gum = Date.now() - g0;
     const tk = rec.stream.getAudioTracks()[0]; rec.d.tr = tk ? tk.readyState + (tk.muted ? '/muted' : '') : 'none';
-    if(!rec.on){ diag({...rec.d, s:'released_early'}); releaseMicLater(); renderPtt(); return B.toast('اضغط مطوّلًا وانتظر النغمة، بعدها تكلّم'); }   // رفع الإصبع قبل جاهزية الميكروفون (قبل كانت الرسالة تضيع بصمت)
+    if(!rec.on){ diag({...rec.d, s:'released_early'}); releaseMicLater(); renderPtt(); if(yd()) return; return B.toast('اضغط مطوّلًا وانتظر النغمة، بعدها تكلّم'); }   // رفع الإصبع قبل جاهزية الميكروفون (قبل كانت الرسالة تضيع بصمت)
     clearTimeout(rec.idle);
     rec.chunks = [];
     try{ rec.mr = mime ? new MediaRecorder(rec.stream, {mimeType:mime, audioBitsPerSecond:24000}) : new MediaRecorder(rec.stream); }
@@ -604,13 +625,14 @@
     fd.append('duration', dur.toFixed(1));
     fd.append('audio', new File([blob], 'v.' + (type.includes('webm') ? 'webm' : type.includes('ogg') ? 'ogg' : 'm4a'), {type:type.split(';')[0]}));
     let j = {};
+    const u0 = Date.now();
     try{
       const r = await fetch(FN + '?a=voice', {method:'POST', headers:{apikey:KEY}, body:fd});
       j = await r.json().catch(()=>({}));
       if(!r.ok) j.ok = false;
     }catch(e){ j = {ok:false, error:'net'}; }
     renderPtt();
-    diag({...d, s:j.ok ? 'sent' : 'upload_fail', live:liveSent, err:j.ok ? undefined : String(j.error || '')});
+    diag({...d, s:j.ok ? 'sent' : 'upload_fail', live:liveSent, up:Date.now() - u0, err:j.ok ? undefined : String(j.error || '')});
     if(!j.ok){
       if(['kicked', 'not_member', 'expired'].includes(j.error)) return endRoom(errText(j.error));
       return liveSent ? null : B.toast(errText(j.error));
