@@ -10058,8 +10058,12 @@ window.addEventListener('pointerdown',function(e){try{if(!LAB()||!(window.__pttB
     if(n)localStorage.setItem('dalil_places',JSON.stringify(L));
     if(o.offc&&o.dalil_car){var c=JSON.parse(o.dalil_car),m=JSON.parse(localStorage.getItem('dalil_car')||'null');if(c&&isFinite(c.lat)&&isFinite(c.lng)&&(!m||(+c.time||0)>(+m.time||0))){localStorage.setItem('dalil_car',o.dalil_car);n++}}
     return n}catch(e){return -1}}
+  // سطر فحص للتجربة: أعداد بس (ولا اسم ولا موقع)
+  function dg(r,n){try{var o={};try{o=JSON.parse(r.v||'{}')}catch(e){}var c=function(x){try{return JSON.parse(x||'[]').length}catch(e){return -1}};
+    var b=JSON.stringify({msg:'ok:'+(r.ok?1:0)+' len:'+((r.v||'').length)+' k:'+c(o.dalil_places)+' off:'+(Array.isArray(o.off)?o.off.length:'-')+' car:'+(o.dalil_car?1:0)+' offc:'+(o.offc||0)+' part:'+(o.part||0)+' here:'+c(localStorage.getItem('dalil_places'))+' herecar:'+(localStorage.getItem('dalil_car')?1:0)+' n:'+n+' ua:'+navigator.userAgent.slice(-14),src:'pagebak',ver:'boot-diag',page:'index'});
+    navigator.sendBeacon&&navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err',new Blob([b],{type:'text/plain'}))}catch(e){}}
   var got=false,prev=window.__dalilKc;
-  window.__dalilKc=function(r){if(r&&r.rid==='pbg'){if(got)return;got=true;var n=r.ok&&r.v?merge(r.v):0;if(n<0)return;if(n){sync();setTimeout(function(){location.reload()},200);return}start();return}if(typeof prev==='function'){try{prev(r)}catch(e){}}};
+  window.__dalilKc=function(r){if(r&&r.rid==='pbg'){if(got)return;got=true;var n=r.ok&&r.v?merge(r.v):0;dg(r,n);if(n<0)return;if(n){sync();setTimeout(function(){location.reload()},200);return}start();return}if(typeof prev==='function'){try{prev(r)}catch(e){}}};
   try{H.postMessage({cmd:'get',k:'places_bak',rid:'pbg'})}catch(e){}
 })();
 </script>
