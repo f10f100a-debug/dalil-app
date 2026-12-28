@@ -1044,6 +1044,9 @@ if(BR_ON)(function(){
 // 19 ديسمبر (تجربة dalil_lab_roomtrail، أبو مالك «نعم»): غرفة الرحلة — مسار كل واحد من الربع على الخريطة + مسار البر لأي واحد مجاني (سلامة)
 ;(function(){let on=false;try{on=localStorage.getItem('dalil_lab_roomtrail')==='1'}catch(e){}if(!on)return;
   window.__rtOn=1;
+  // 28 ديسمبر (أبو مالك «ابدأ بدون اخطاء»): مسارات الربع = دليل بلس؛ غير المشترك ما يشوف الخطوط (جواله يرفع نقاطه عادي للمشتركين) + شارة 🔒؛ مسار البر للعضو بنفس قاعدة المسار العادية
+  const RMFREE=false;
+  const lk=()=>{try{return typeof window.__pwLocked==='function'&&!!window.__pwLocked()}catch(e){return false}};
   const KEY='dalil_rt_v1',MAXAGE=6*3600e3,GAP=4*60e3,MINM=25,CAP=1500;
   let T={};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o&&o.t&&Date.now()-o.t<MAXAGE&&o.T)T=o.T}catch(e){}
   // 22 ديسمبر: الرسالة الفاضية (فتح التطبيق قبل وصول المواقع/عضو غاب) تخفي المسار بس؛ المسح النهائي بعد 30 د فاضية
@@ -1053,7 +1056,7 @@ if(BR_ON)(function(){
   const okC=c=>/^#[0-9A-Fa-f]{6}$/.test(c)?c:'#7A4E14';
   const dm=(a,b)=>{try{return distanceMeters({lat:a[0],lng:a[1]},{lat:b[0],lng:b[1]})}catch(e){return 0}};
   function fc(){const solid=[],gap=[],now=Date.now();
-    if(!live)return{type:'FeatureCollection',features:[]};
+    if(!live||lk())return{type:'FeatureCollection',features:[]};
     for(const k in T){const m=T[k],P=m.p.filter(q=>now-q[2]<MAXAGE);m.p=P;let seg=[];
       for(let i=0;i<P.length;i++){const q=P[i];if(i&&q[2]-P[i-1][2]>GAP){if(seg.length>1)solid.push({c:m.c,g:seg});gap.push({c:m.c,g:[[P[i-1][1],P[i-1][0]],[q[1],q[0]]]});seg=[]}seg.push([q[1],q[0]])}
       if(seg.length>1)solid.push({c:m.c,g:seg})}
@@ -1064,7 +1067,7 @@ if(BR_ON)(function(){
         gl.addLayer({id:'rtrail',type:'line',source:'rtrail',filter:['==',['get','d'],0],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':['interpolate',['linear'],['zoom'],8,2,14,4],'line-opacity':.85}});
         gl.addLayer({id:'rtrail-gap',type:'line',source:'rtrail',filter:['==',['get','d'],1],layout:{'line-cap':'round'},paint:{'line-color':['get','c'],'line-width':2,'line-dasharray':[1.5,2],'line-opacity':.6}})}
       else gl.getSource('rtrail').setData(d)}catch(e){}}
-  function wrap(){const f=window.__pwRouteLocked;if(f&&!f.__rt){const g=p=>(p&&p.rm)?false:f(p);g.__rt=1;window.__pwRouteLocked=g}}
+  function wrap(){const f=window.__pwRouteLocked;if(f&&!f.__rt){const g=p=>(RMFREE&&p&&p.rm)?false:f(p);g.__rt=1;window.__pwRouteLocked=g}}
   wrap();setTimeout(wrap,3000);
   window.addEventListener('message',e=>{try{if(e.origin!==location.origin||!e.data||e.data.type!=='DALIL_ROOM_UPDATE')return;wrap();
     const ms=(Array.isArray(e.data.marks)?e.data.marks:[]).filter(m=>m&&!m.car&&Number.isFinite(+m.lat)&&Number.isFinite(+m.lng));
@@ -1077,6 +1080,23 @@ if(BR_ON)(function(){
     if(ch){save();draw()}else if(wake)draw()}catch(err){}});
   function wipe(){if(emptySince&&Date.now()-emptySince>EMPTYMAX&&Object.keys(T).length){T={};try{localStorage.removeItem(KEY)}catch(_){}draw()}}
   setInterval(wipe,60e3);
+  // 28 ديسمبر: شارة «🔒 مسارات الربع مع دليل بلس» لغير المشترك وقت فيه مسار للربع (فوق المسطرة، فوق شارة الصور لو ظاهرة)
+  let rch=null,wasLk=null;
+  function hasT(){for(const k in T){if(T[k].p&&T[k].p.length>1)return true}return false}
+  function chipUpd(){try{const L=lk();if(wasLk!==null&&L!==wasLk)draw();wasLk=L;
+      const show=L&&live&&hasT();
+      if(!rch){if(!show)return;rch=document.createElement('div');rch.setAttribute('role','button');rch.id='rtPlusChip';
+        rch.textContent='🔒 مسارات الربع مع دليل بلس';
+        rch.style.cssText='position:fixed;z-index:56;border:0;border-radius:12px;padding:8px 11px;white-space:nowrap;cursor:pointer;background:#2A2418;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25)';
+        rch.style.fontSize='12.5px';rch.style.fontWeight='700';rch.style.fontFamily='inherit';
+        rch.onclick=()=>{try{window.__pwSheet&&window.__pwSheet()}catch(e){}};document.body.appendChild(rch)}
+      const bd=document.querySelector('.badge');const r=bd&&!bd.hidden&&getComputedStyle(bd).display!=='none'?bd.getBoundingClientRect():null;
+      if(!show||!r||!r.height){rch.style.display='none';return}
+      rch.style.display='inline-block';const w=rch.offsetWidth||200,h=rch.offsetHeight||34;
+      const sc=document.getElementById('satPlusChip');let top=r.top-h-8;
+      if(sc&&sc.style.display!=='none'){const q=sc.getBoundingClientRect();if(q.height)top=q.top-h-6}
+      rch.style.left=Math.max(8,Math.round(r.right-w))+'px';rch.style.top=Math.max(8,Math.round(top))+'px'}catch(e){}}
+  setInterval(chipUpd,1500);window.addEventListener('dalilplus',()=>setTimeout(()=>{draw();chipUpd()},50));
   const t0=setInterval(()=>{if(typeof glReady!=='undefined'&&glReady){clearInterval(t0);draw()}},1000);
   // 26 ديسمبر (أبو مالك «نعم … دون اخطاء»): السيرفر يحفظ مسار الغرفة آخر 6 س (أعضاء نفس الغرفة بس) — اللي فاتح التطبيق يرفع اللي يشوفه + موقعه، والكل يكمّل الفجوات منه
   function qOut(x){try{if(!sess())return;OUT.push(x);if(OUT.length>1000)OUT.splice(0,OUT.length-1000)}catch(e){}}
