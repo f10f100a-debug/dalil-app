@@ -2531,6 +2531,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       try{ if(localStorage.getItem('dalil_lab_pushctx') !== '0'){ const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'btn'; pb.style.cssText = 'margin-top:8px;width:100%'; pb.textContent = '👀 شوف سؤال التنبيهات وقت المطر'; pb.onclick = ()=>window.__dalilPushCtx && window.__dalilPushCtx(); box.appendChild(pb); } }catch(e){}
       try{ if(localStorage.getItem('dalil_lab_tour') !== '0'){ const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'btn'; tb.style.cssText = 'margin-top:8px;width:100%'; tb.textContent = '👀 شوف شاشة الترحيب'; tb.onclick = ()=>window.__dalilTour && window.__dalilTour(); box.appendChild(tb); } }catch(e){}   // 27 نوفمبر (تجربة dalil_lab_tour)
       try{ if(localStorage.getItem('dalil_lab_nogl') !== '0'){ const ng = document.createElement('button'); ng.type = 'button'; ng.className = 'btn'; ng.style.cssText = 'margin-top:8px;width:100%'; ng.textContent = '👀 شوف رسالة «الخريطة ما اشتغلت»'; ng.onclick = ()=>{ location.href = 'map.html?nogltest=1'; }; box.appendChild(ng); } }catch(e){}   // 24 نوفمبر (تجربة dalil_lab_nogl)
+      try{ if(localStorage.getItem('dalil_lab_fyfree') === '1'){ const fd = document.createElement('button'); fd.type = 'button'; fd.className = 'btn'; fd.style.cssText = 'margin-top:8px;width:100%'; fd.textContent = '👀 شوف بطاقة «منطقتك المجانية بعيدة» (وقت الانتظار)'; fd.onclick = ()=>{ try{ sessionStorage.setItem('dalil_fyfree_demo', '1'); }catch(e){} const t = [...document.querySelectorAll('.tab')].find(x=>/البر/.test(x.textContent)); if(t) t.click(); try{ if(window.__fyRerender) window.__fyRerender(); }catch(e){} }; box.appendChild(fd); } }catch(e){}
       try{ if(localStorage.getItem('dalil_lab_mapgone') === '1'){ const mg = document.createElement('button'); mg.type = 'button'; mg.className = 'btn'; mg.style.cssText = 'margin-top:8px;width:100%'; mg.textContent = '👀 شوف رسالة «انمسحت خريطتك المحفوظة»'; mg.onclick = ()=>{ location.href = 'map.html?mgtest=1'; }; box.appendChild(mg); } }catch(e){}
       if(window.__rainbarLab){ const rd = document.createElement('button'); rd.type = 'button'; rd.className = 'btn'; rd.style.cssText = 'margin-top:8px;width:100%'; rd.textContent = '👀 شوف شكل شريط المطر (مثال)'; rd.onclick = ()=>window.__rainBarDemo && window.__rainBarDemo(); box.appendChild(rd); }
       // 15 نوفمبر: ربط «تنبيهات المطوّر» بهذا الجوال برمز مؤقت من Claude (بعد إعادة تثبيت التطبيق يتغير رمز التنبيهات)
@@ -7578,6 +7579,9 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const where = !H ? 'حول موقعك' : dk != null && dk <= 50 ? 'حولك' : (nm ? 'بمنطقة ' + escapeHtml(nm) : 'بمكان اخترته') + (dk != null ? ' · ' + Math.round(dk) + ' كم منك' : '');
     let x = `<div class="pl-note" style="margin:6px 0 4px">📍 <b>منطقتك المجانية:</b> 50 كم ${where}</div>`;
     let ask = ''; try{ ask = localStorage.getItem('dalil_pw_farask') || ''; }catch(e){}
+    // 28 ديسمبر (أبو مالك «خلني اشوفها»): عرض للتجربة بس — بطاقة الانتظار بأرقام وهمية، ولا شي ينحفظ
+    let demo = false; try{ demo = sessionStorage.getItem('dalil_fyfree_demo') === '1'; }catch(e){}
+    if(demo) return x + `<div class="fs-empty" style="margin:6px 0 8px"><b>منطقتك المجانية بعيدة عنك <bdi style="white-space:nowrap">(326 كم)</bdi></b><span>تقدر تغيّرها بعد 25 يوم — أو اشترك وشوف الفياض والربيع بكل المملكة بدون منطقة.</span><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="cp-btn cp-btn-gold" style="flex:2 1 0;width:auto;min-width:0;white-space:nowrap;font-size:14.5px;font-weight:700;font-family:inherit;padding:0 10px" onclick="window.__pwOpen&&window.__pwOpen()">⭐ دليل بلس</button><button type="button" class="cp-btn" style="flex:1 1 0;width:auto;min-width:0;white-space:nowrap;font-size:14.5px;font-weight:700;font-family:inherit;padding:0 10px;background:transparent;border:1px solid #C9B48A;color:var(--text,#6B5A3A)" onclick="window.__fyFreeAct&&window.__fyFreeAct('demo')">تمام</button></div></div>`;
     if(H && dk != null && dk > 50 && ask !== String(H.t)){
       const L = fyHomeLeft(H);
       x += `<div class="fs-empty" style="margin:6px 0 8px"><b>منطقتك المجانية بعيدة عنك <bdi style="white-space:nowrap">(${Math.round(dk)} كم)</bdi></b><span>${L ? 'تقدر تغيّرها بعد ' + L + ' يوم — أو اشترك وشوف الفياض والربيع بكل المملكة بدون منطقة.' : 'تبيها حول موقعك الحين؟'}</span>`
@@ -7594,6 +7598,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
   }
   window.__fyFreeAct = function(a){
     try{
+      if(a === 'demo'){ sessionStorage.removeItem('dalil_fyfree_demo'); if(window.__fyRerender) window.__fyRerender(); return; }
       const H = fyHomeRd(); if(!H) return;
       if(a === 'here'){
         const p = state.pos; if(!p || !isFinite(p.lat) || fyHomeLeft(H)) return;
