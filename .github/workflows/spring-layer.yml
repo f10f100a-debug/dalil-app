@@ -96,6 +96,12 @@ jobs:
       # 5 ديسمبر: spring_shrubs.py (خطوط الكثبان = شجيرات) انلغى نفس اليوم — بالنفود العشب يطلع بنفس ممرات الشجيرات وبنفس الشكل،
       # فقلب ربيع حقيقي (مكان ربيع 1448، 28.030,42.379) بنفسجي. البديل: البلاغ الميداني يتقدّم بالبطاقة، والتفريق بالوقت (دراسة لاحقة)
       - run: pip install --quiet numpy pillow && python3 tools/fayd/spring_fayd.py outd && python3 tools/fayd/spring_satpick.py outd && python3 tools/fayd/spring_satfade.py outd && python3 tools/fayd/spring_tiles.py outd   # درجة كل فيضة + بلاطات الخريطة
+      - name: Fayd grade v2 inputs (fayd-spr2.json — lab dalil_lab_fygrade)
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |   # 28 ديسمبر (أبو مالك «نعم بدون اخطاء»): المربع 600 م بدون المزارع — لو فشل ما يوقف الطبقة
+          mkdir -p farms && git fetch -q --depth 1 origin farms-data && git archive FETCH_HEAD | tar -x -C farms
+          python3 tools/fayd/spring_fayd2.py outd farms data/fayd-sites.json outd/fayd-spr2.json
       - name: Big spring patches outside fayd (blobs.json)
         continue-on-error: true
         timeout-minutes: 25

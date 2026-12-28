@@ -38,6 +38,13 @@ jobs:
         continue-on-error: true
         run: pip install --quiet numpy pillow && python3 tools/fayd/newconf.py
       - if: steps.g.outputs.skip != '1'
+        name: Grade v2 (lab — data/fayd-grade2.json, the app does not read it yet)
+        continue-on-error: true
+        run: |   # 28 ديسمبر (أبو مالك «نعم بدون اخطاء»): الدرجة من الربيع الموجود داخل الفيضة — ملف جانبي بس، fayd.json ما ينلمس
+          B=https://raw.githubusercontent.com/${{ github.repository }}/spring-data
+          curl -fsSL "$B/fayd-spr.json" -o /tmp/spr1.json && curl -fsSL "$B/fayd-spr2.json" -o /tmp/spr2.json
+          python3 tools/fayd/grade2_apply.py data/fayd.json /tmp/spr1.json /tmp/spr2.json tools/fayd/farm_ids.json data/fayd-grade2.json
+      - if: steps.g.outputs.skip != '1'
         name: Commit
         run: |
           git config user.email ci@dalil && git config user.name "dalil-bot"

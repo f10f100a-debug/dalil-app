@@ -112,7 +112,7 @@ return F.apply(window,arguments)};})();
 /* 28 ديسمبر (تجربة dalil_lab_fygrade، أبو مالك «الفياض ليست دقيقة»): درجة الفيضة من الربيع الموجود فعلاً (طبقة الربيع الدقيقة) بدل «كم زادت الخضرة» — يقرا data/fayd-lab.json بدل fayd.json، ولو ما انفتح ← الملف الأصلي كما كان */
 (function(){try{if(localStorage.getItem('dalil_lab_fygrade')!=='1')return}catch(e){return}
 var F=window.fetch;if(!F)return;
-window.fetch=function(u,o){try{if(typeof u==='string'&&/(^|\/)data\/fayd\.json(\?|$)/.test(u)){var orig=u,p=u.replace('data/fayd.json','data/fayd-lab-2.json');
+window.fetch=function(u,o){try{if(typeof u==='string'&&/(^|\/)data\/fayd\.json(\?|$)/.test(u)){var orig=u,p=u.replace('data/fayd.json','data/fayd-lab-3.json');
 return F.call(window,p,o).then(function(r){return r&&r.ok?r:F.call(window,orig,o)},function(e){return F.call(window,orig,o)})}}catch(e){}
 return F.apply(window,arguments)};})();
 </script>
