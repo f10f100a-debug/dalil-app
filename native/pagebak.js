@@ -32,21 +32,29 @@
     if(lc&&lc!==base.c&&(+(J(lc,{}).time)||0)>=(+(J(kcAr,{}).time)||0)){car=lc;if(lc!==kcAr)co=true}
     return{p:out,c:car,off:off,co:co}}
   function hasK(K,id){for(var i=0;i<K.length;i++)if(K[i]&&String(K[i].id)===String(id))return true;return false}
-  var kc=null,wrote='';
-  function push(){if(kc===null)return;try{var m=mrg(),ids=Object.keys(m.off).filter(function(x){return hasK(m.p,x)}),b={p:{},c:m.c};
+  // pend = كتابة تنتظر رد الخزنة: ما نعتبرها «متفق عليها» إلا بعد ok (لو التطبيق سكّر أو الخزنة فشلت نعيد)
+  var kc=null,wrote='',pend=null;
+  function push(){if(kc===null)return;if(pend){if(Date.now()-pend.t<8000)return;pend=null;wrote=''}try{var m=mrg(),ids=Object.keys(m.off).filter(function(x){return hasK(m.p,x)}),b={p:{},c:m.c};
     if(!ids.length&&!m.co)return;
     var o={dalil_places:JSON.stringify(m.p),off:ids};if(m.c)o.dalil_car=m.c;if(m.co)o.offc=1;var x=JSON.stringify(o);
     if(blen(x)>60000){o.dalil_places=JSON.stringify(m.p.filter(function(q){return m.off[q.id]}));o.part=1;x=JSON.stringify(o);if(blen(x)>60000)return}
-    if(x===wrote)return;wrote=x;H.postMessage({cmd:'set',k:'places_bak',v:x,rid:'bak2'});
-    kc=x;m.p.forEach(function(q){b.p[q.id]=JSON.stringify(q)});P('dalil_bak_base',JSON.stringify(b))}catch(e){}}
-  try{if(H){window.__dalilKc=function(r){if(!r||r.rid!=='bak1'||kc!==null)return;try{
-        kc=r.ok&&r.v?r.v:'{}';var m=mrg(),b={p:{},c:m.c},np=JSON.stringify(m.p),ch=false;
+    if(x===wrote)return;wrote=x;m.p.forEach(function(q){b.p[q.id]=JSON.stringify(q)});pend={x:x,b:b,t:Date.now()};
+    H.postMessage({cmd:'set',k:'places_bak',v:x,rid:'bak2'})}catch(e){}}
+  try{if(H){window.__dalilKc=function(r){
+      if(r&&r.rid==='bak2'){if(!pend)return;if(r.ok){kc=pend.x;P('dalil_bak_base',JSON.stringify(pend.b))}else wrote='';pend=null;return}
+      if(!r||r.rid!=='bak1'||kc!==null)return;try{
+        // الخزنة فاضية أو ما انقرت ← part (مو «انحذف كل شي»)
+        kc=r.ok&&r.v?r.v:'{"part":1}';var o0=J(kc,{}),b0=J(G('dalil_bak_base'),{});
+        // السيارة انمسحت بالنسخة العادية وما تغيّرت هنا ← تنمسح هنا بعد
+        if(!o0.part&&!o0.nc&&!o0.dalil_car&&b0.c&&G('dalil_car')===b0.c)localStorage.removeItem('dalil_car');
+        var m=mrg(),b={p:{},c:m.c},np=JSON.stringify(m.p),ch=false;
         m.p.forEach(function(q){if(!m.off[q.id])b.p[q.id]=JSON.stringify(q)});if(m.co)b.c='';
         if(np!==(G('dalil_places')||'[]')){if(P('dalil_places',np))ch=true}
         if(m.c&&m.c!==G('dalil_car')){if(P('dalil_car',m.c))ch=true}
         P('dalil_bak_base',JSON.stringify(b));
         var again=false;try{again=sessionStorage.getItem('dalil_bak_s')==='1';sessionStorage.setItem('dalil_bak_s','1')}catch(e){again=true}
         if(ch&&!again){location.reload();return}
+        if(!ch)try{sessionStorage.removeItem('dalil_bak_s')}catch(e){}
         push();setInterval(push,5000);document.addEventListener('visibilitychange',function(){if(document.hidden)push()})}catch(e){}};
     H.postMessage({cmd:'get',k:'places_bak',rid:'bak1'})}}catch(e){}
   // وهو يسجّل مسار ما ننقله لحاله للنسخة العادية (التسجيل يوقف) — يبقى الزر

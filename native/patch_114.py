@@ -169,9 +169,10 @@ final class DalilKC: NSObject, WKScriptMessageHandler {
             var res: CFTypeRef?
             if SecItemCopyMatching(qq as CFDictionary, &res) == errSecSuccess, let d = res as? Data, let v = String(data: d, encoding: .utf8) { out["ok"] = true; out["v"] = v }
         } else if cmd == "set", let v = b["v"] as? String, v.utf8.count <= 64000 {
-            SecItemDelete(q(k) as CFDictionary)
+            // تحديث بمكانه (ما نمسح القديم قبل ما ينكتب الجديد)
+            let st = SecItemUpdate(q(k) as CFDictionary, [kSecValueData as String: Data(v.utf8)] as CFDictionary)
             var add = q(k); add[kSecValueData as String] = Data(v.utf8); add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-            out["ok"] = SecItemAdd(add as CFDictionary, nil) == errSecSuccess
+            out["ok"] = st == errSecSuccess || (st == errSecItemNotFound && SecItemAdd(add as CFDictionary, nil) == errSecSuccess)
         } else if cmd == "del" {
             let st = SecItemDelete(q(k) as CFDictionary); out["ok"] = (st == errSecSuccess || st == errSecItemNotFound)
         }
