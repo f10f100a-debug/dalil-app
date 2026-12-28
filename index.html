@@ -10049,8 +10049,18 @@ window.addEventListener('pointerdown',function(e){try{if(!LAB()||!(window.__pttB
   function sync(){try{var o={},ks=['dalil_places','dalil_car'];for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v)o[ks[i]]=v}
     var s=JSON.stringify(o);if(bytes(s)>60000){s=JSON.stringify({dalil_places:o.dalil_places||'[]'});if(bytes(s)>60000)return}
     if(s===last)return;last=s;H.postMessage({cmd:'set',k:'places_bak',v:s,rid:'pb'})}catch(e){}}
-  setTimeout(sync,3000);setInterval(sync,30000);
-  document.addEventListener('visibilitychange',function(){if(document.hidden)sync()});
+  // 28 ديسمبر: اللي انحفظ أو تعدّل بنسخة «بدون نت» (off) ينضاف هنا أول، وبعدها نبدأ نكتب بالخزنة. لو الخزنة ما ردّت ما نكتب عليها
+  function start(){sync();setInterval(sync,30000);document.addEventListener('visibilitychange',function(){if(document.hidden)sync()})}
+  function merge(v){try{var o=JSON.parse(v),n=0;if(!o||(!Array.isArray(o.off)&&!o.offc))return 0;
+    var K=JSON.parse(o.dalil_places||'[]'),L=JSON.parse(localStorage.getItem('dalil_places')||'[]');if(!Array.isArray(K)||!Array.isArray(L))return 0;
+    (o.off||[]).slice().reverse().forEach(function(id){var k=null,i;for(i=0;i<K.length;i++)if(K[i]&&String(K[i].id)===String(id))k=K[i];
+      if(!k||!isFinite(k.lat)||!isFinite(k.lng))return;for(i=0;i<L.length;i++)if(L[i]&&String(L[i].id)===String(id)){if(JSON.stringify(L[i])!==JSON.stringify(k)){L[i]=k;n++}return}L.unshift(k);n++});
+    if(n)localStorage.setItem('dalil_places',JSON.stringify(L));
+    if(o.offc&&o.dalil_car){var c=JSON.parse(o.dalil_car),m=JSON.parse(localStorage.getItem('dalil_car')||'null');if(c&&isFinite(c.lat)&&isFinite(c.lng)&&(!m||(+c.time||0)>(+m.time||0))){localStorage.setItem('dalil_car',o.dalil_car);n++}}
+    return n}catch(e){return 0}}
+  var got=false,prev=window.__dalilKc;
+  window.__dalilKc=function(r){if(r&&r.rid==='pbg'){if(got)return;got=true;if(r.ok&&r.v&&merge(r.v)){sync();setTimeout(function(){location.reload()},200);return}start();return}if(typeof prev==='function'){try{prev(r)}catch(e){}}};
+  try{H.postMessage({cmd:'get',k:'places_bak',rid:'pbg'})}catch(e){}
 })();
 </script>
 <script>
