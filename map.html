@@ -2448,7 +2448,12 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   function font(rid){for(const id of SYM){const lid=id+'@'+rid;if(!gl.getLayer(lid))continue;try{gl.setLayoutProperty(lid,'text-font',[MF]);
     // الكوفي أعرض: نصغّره 8٪ عشان ما تختفي أسماء من الزحمة، وأسماء الخطوط ما تنكسر على المنعطفات الحادة
     const sz=gl.getLayoutProperty(lid,'text-size');if(sz!=null&&!(window.__kfz||(window.__kfz=new Set())).has(lid)){window.__kfz.add(lid);gl.setLayoutProperty(lid,'text-size',typeof sz==='number'?+(sz*KF).toFixed(2):['*',KF,sz])}}catch(e){}}}
-  function apply(rid){if(!hasGL()||!glReady&&!rid)return;const P=dark()?D:L;if(rid)font(rid);
+  // 28 ديسمبر: الليلي يلوّن أشياء أكثر من النهاري (المدن، الطرق، أسماء الأماكن) وكانت تبقى غامقة بعد الرجوع للنهاري ← نحفظ لونها قبل الليلي ونرجّعه
+  const day={};
+  function swap(rid){const dk=dark();for(const[id,props]of Object.entries(D)){if(id==='bg')continue;const lid=id+'@'+rid;if(!gl.getLayer(lid))continue;
+    for(const[k,v]of Object.entries(props)){if(L[id]&&L[id][k]!==undefined)continue;const key=lid+'|'+k;
+      try{const now=gl.getPaintProperty(lid,k),same=JSON.stringify(now)===JSON.stringify(v);if(dk){if(!same)day[key]=now===undefined?null:now}else if(same&&key in day)gl.setPaintProperty(lid,k,day[key])}catch(e){}}}}
+  function apply(rid){if(!hasGL()||!glReady&&!rid)return;const P=dark()?D:L;if(rid){font(rid);swap(rid)}
     for(const[id,props]of Object.entries(P)){const lid=id==='bg'?'bg':id+'@'+rid;if(id==='bg'&&rid)continue;if(!gl.getLayer(lid))continue;
       for(const[k,v]of Object.entries(props)){try{gl.setPaintProperty(lid,k,v)}catch(e){}}}}
   window.__styleLab=rid=>{apply(rid)};
@@ -3690,8 +3695,11 @@ setInterval(function(){try{if(btn)render()}catch(x){}},1000)}catch(e){}})();
     for(const t of TPL){if(t.src!=='vt')continue;const def=Object.assign({},t);delete def.id;delete def.src;
       let before='slot:'+t.id;try{const L=gl.getStyle().layers;for(const l of L){if(l.id.indexOf(t.id+'@')===0){before=l.id;break}}}catch(e){}
       try{gl.addLayer(Object.assign(def,{id:t.id+'@base',source:'vt-base'}),gl.getLayer(before)?before:undefined);ids.push(t.id+'@base')}catch(e){}}
-    show();
+    look();show();
   }
+  // 28 ديسمبر (أبو مالك، مقارنة صورتين قبل النت وبعده): نفس خط وألوان خرائط المناطق بالليلي والنهاري
+  const look=()=>{try{if(ids.length&&window.__styleLab)window.__styleLab('base')}catch(e){}};
+  new MutationObserver(look).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   async function go(){
     how=await pick();
     log('how:'+(how||'none')+' ms:'+(Date.now()-t0)+' ua:'+navigator.userAgent.slice(-24)+' on:'+navigator.onLine);
