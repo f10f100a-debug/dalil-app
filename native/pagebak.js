@@ -72,7 +72,10 @@
     btn.style.cssText='pointer-events:auto;border:0;border-radius:999px;padding:6px 10px;background:#C8964E;color:#fff;cursor:pointer;white-space:nowrap';
     btn.style.fontSize='13px';btn.style.fontWeight='700';btn.style.fontFamily='inherit';btn.onclick=back;
     bar.appendChild(t);bar.appendChild(btn);document.body.appendChild(bar);setTimeout(function(){if(bar&&btn.hidden)bar.style.display='none'},8000)}
-  function check(auto){probe(function(ok){if(ok&&auto&&!rec())return back();if(btn){btn.hidden=!ok;if(ok)bar.style.display='flex'}})}
+  // لما يرجع النت: الزر لحاله (بدون النص) 15 ث وبعدها يختفي ويرجع كل 3 د — عشان ما يغطي أزرار الشاشة
+  var shown=0;
+  function check(auto){probe(function(ok){if(ok&&auto&&!rec())return back();if(!btn)return;if(!ok){if(!btn.hidden){btn.hidden=true;bar.style.display='none'}return}
+    if(Date.now()-shown<180000)return;shown=Date.now();btn.hidden=false;bar.firstChild.style.display='none';bar.style.padding='4px';bar.style.display='flex';setTimeout(function(){bar.style.display='none'},15000)})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mk);else mk();
   setInterval(function(){check(false)},20000);
   window.addEventListener('online',function(){check(false)});
