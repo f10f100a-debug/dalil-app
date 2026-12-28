@@ -201,7 +201,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;window._
 // 13 ديسمبر (أبو مالك «عمم» + تنظيف): تجارب انتهت أو تعممت — نمسح مفاتيحها عشان المعممة تشتغل بإعدادها الافتراضي والفحص يطفى
 try{['dalil_lab_gshort','dalil_lab_orientfix','dalil_lab_owner','dalil_lab_fylbl','dalil_lab_sprweak','dalil_lab_satgap','dalil_lab_grow','dalil_lab_andlite','dalil_lab_obvid','dalil_lab_brdbg','dalil_br_wrtest','dalil_lab_bootdiag','dalil_lab_glite'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
 // تطبيق المظهر قبل رسم الصفحة لتجنّب الوميض الأبيض ليلًا.
-(function(){var p='auto';try{p=localStorage.getItem('dalil_theme')||'auto'}catch(e){}
+(function(){var p='light';try{p=localStorage.getItem('dalil_theme')||'light'}catch(e){}
 var t=p==='auto'?(function(){var q={lat:24.71,lng:46.68};try{var v=JSON.parse(localStorage.getItem('dalil_sun_pos')||'null');if(v&&isFinite(v.lat)&&isFinite(v.lng))q=v}catch(e){}return (function(a,b,d){var r=Math.PI/180,J=+d/864e5+2440587.5,s=2451545.0009-b/360+Math.round(J-2451545.0009+b/360),M=(357.5291+.98560028*(s-2451545))%360,L=(M+102.9372+1.9148*Math.sin(M*r)+.02*Math.sin(2*M*r)+180)%360,t=s+.0053*Math.sin(M*r)-.0069*Math.sin(2*L*r),e=Math.asin(Math.sin(L*r)*Math.sin(23.44*r)),w=Math.acos((Math.sin(-.833*r)-Math.sin(a*r)*Math.sin(e))/(Math.cos(a*r)*Math.cos(e)))/(2*Math.PI);return J<t-w||J>t+w})(q.lat,q.lng,new Date())?'dark':'light'})():p;
 document.documentElement.setAttribute('data-theme',t);
 var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#F2EFE9':t==='red'?'#000000':'#15120E';})();
@@ -8631,7 +8631,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     dark:'خلفية داكنة مريحة للعين في الليل.',
     red:'كل الشاشة بالأحمر الخافت ليحافظ على رؤيتك الليلية في البر.'
   };
-  function themePref(){ try{ return localStorage.getItem(THEME_KEY) || 'auto'; }catch(e){ return 'auto'; } }
+  function themePref(){ try{ return localStorage.getItem(THEME_KEY) || 'light'; }catch(e){ return 'light'; } }   // 29 ديسمبر (أبو مالك): الأصل نهاري للكل، واللي اختار بنفسه يبقى اختياره
   // «تلقائي» حسب شروق الشمس وغروبها في آخر موقع معروف (الرياض إن لم يُعرف بعد)، لا حسب مظهر الجوال
   const sunDark = function(a,b,d){var r=Math.PI/180,J=+d/864e5+2440587.5,s=2451545.0009-b/360+Math.round(J-2451545.0009+b/360),M=(357.5291+.98560028*(s-2451545))%360,L=(M+102.9372+1.9148*Math.sin(M*r)+.02*Math.sin(2*M*r)+180)%360,t=s+.0053*Math.sin(M*r)-.0069*Math.sin(2*L*r),e=Math.asin(Math.sin(L*r)*Math.sin(23.44*r)),w=Math.acos((Math.sin(-.833*r)-Math.sin(a*r)*Math.sin(e))/(Math.cos(a*r)*Math.cos(e)))/(2*Math.PI);return J<t-w||J>t+w};
   function sunPos(){ try{ const v = JSON.parse(localStorage.getItem('dalil_sun_pos') || 'null'); if(v && isFinite(v.lat) && isFinite(v.lng)) return v; }catch(e){} return {lat:24.71, lng:46.68}; }
