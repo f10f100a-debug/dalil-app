@@ -10015,6 +10015,18 @@ window.addEventListener('pointerdown',function(e){try{if(!busy())return;var t=e.
 }catch(e){}})();
 </script>
 <script>
+// 28 ديسمبر (تجربة dalil_lab_ptttalk، أبو مالك: «كبيره فوق الدائرة حيث اللي يمشي بالسيارة يشوفها»): شريط كبير «🔊 فلان يتكلم» فوق دائرة الغرفة + بالخريطة — نفس حالة «الخط مشغول»، بدون لمس room.js
+(function(){try{var LAB=function(){try{return localStorage.getItem('dalil_lab_ptttalk')==='1'}catch(e){return false}};var css=0,lastS='',lt=0,flashT=0;
+var col=function(){try{var d=document.querySelector('#rmVoice .rm-v.playing .dot');var c=d&&d.style&&d.style.backgroundColor;return c||''}catch(e){return ''}};
+var mk=function(){var r=document.getElementById('rmRadar');if(!r)return null;var el=document.getElementById('rmTalkBig');if(el&&el.nextElementSibling===r)return el;if(el)el.remove();el=document.createElement('div');el.id='rmTalkBig';el.setAttribute('aria-live','polite');r.parentNode.insertBefore(el,r);return el};
+setInterval(function(){try{var on=LAB();var who=on&&window.__pttBusyWho?window.__pttBusyWho():'';var c=who?col():'';
+if(on&&!css){css=1;var st=document.createElement('style');st.textContent='#rmTalkBig{display:none;position:sticky;top:0;z-index:5;margin:0 0 10px;padding:14px 12px;border-radius:16px;background:#1F3A5F;color:#fff;font-size:24px;font-weight:900;font-family:inherit;line-height:1.25;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;overflow:hidden;white-space:normal;overflow-wrap:anywhere;max-height:3em}#rmTalkBig.on{display:block}#rmTalkBig.fl{animation:rmTbFl .35s ease 2}@keyframes rmTbFl{50%{transform:scale(1.04);filter:brightness(1.35)}}';document.head.appendChild(st)}
+var el=on?mk():document.getElementById('rmTalkBig');if(el){if(who){el.textContent='🔊 '+who+' يتكلم';el.style.background=c||'#1F3A5F';el.classList.add('on')}else{el.classList.remove('on');el.textContent=''}if(Date.now()>flashT)el.classList.remove('fl')}
+var f=document.getElementById('trackMapFrame');if(f&&f.contentWindow){var s=JSON.stringify([on,who,c]);if(s!==lastS||Date.now()-lt>3000){lastS=s;lt=Date.now();f.contentWindow.postMessage({type:'DALIL_TALK_BIG',on:on,who:who,c:c},location.origin)}}}catch(x){}},300);
+window.addEventListener('pointerdown',function(e){try{if(!LAB()||!(window.__pttBusyWho&&window.__pttBusyWho()))return;var t=e.target&&e.target.closest&&e.target.closest('#rmPtt');if(!t)return;var el=document.getElementById('rmTalkBig');if(el){el.classList.remove('fl');void el.offsetWidth;el.classList.add('fl');flashT=Date.now()+800}}catch(x){}},true);
+}catch(e){}})();
+</script>
+<script>
 /* 27 ديسمبر (تجربة dalil_lab_mapfiles، 1.14): رد التطبيق على خرائط الملفات يوصل للصفحة الرئيسية بس — نوصّله للخريطة اللي داخل الإطار */
 (function(){try{if(localStorage.getItem('dalil_lab_mapfiles')!=='1')return}catch(e){return}
   if(window.__dalilMaps)return;

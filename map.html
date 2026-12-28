@@ -3853,4 +3853,11 @@ setInterval(function(){try{if(btn)render()}catch(x){}},1000)}catch(e){}})();
   (document.head||document.documentElement).appendChild(st);
 })();
 </script>
+<script>
+// 28 ديسمبر (تجربة dalil_lab_ptttalk): شريط كبير «🔊 فلان يتكلم» بأعلى الخريطة — يتشاف وانت تسوق، وما يلتقط اللمس
+(function(){try{var LAB=function(){try{return localStorage.getItem('dalil_lab_ptttalk')==='1'}catch(e){return false}};var el=null,css=0;
+var mk=function(){if(el&&el.isConnected)return el;if(!css){css=1;var st=document.createElement('style');st.textContent='#mapTalkBig{display:none;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 64px);z-index:70;padding:12px 10px;border-radius:16px;background:#1F3A5F;color:#fff;font-size:24px;font-weight:900;font-family:inherit;line-height:1.25;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none;overflow:hidden;white-space:normal;overflow-wrap:anywhere;max-height:3em}#mapTalkBig.on{display:block}';document.head.appendChild(st)}el=document.createElement('div');el.id='mapTalkBig';el.setAttribute('aria-live','polite');document.body.appendChild(el);return el};
+window.addEventListener('message',function(e){try{if(e.origin!==location.origin||!e.data||e.data.type!=='DALIL_TALK_BIG')return;var d=e.data;if(!LAB()||!d.on||!d.who){if(el){el.classList.remove('on');el.textContent=''}return}var b=mk();try{var mm=document.querySelector('.map-modes'),r=mm&&mm.getBoundingClientRect();b.style.top=(r&&r.height>0&&r.bottom<innerHeight*0.5)?Math.round(r.bottom+8)+'px':''}catch(x){}b.textContent='🔊 '+String(d.who).slice(0,24)+' يتكلم';b.style.background=String(d.c||'')||'#1F3A5F';b.classList.add('on')}catch(x){}});
+}catch(e){}})();
+</script>
 </body></html>
