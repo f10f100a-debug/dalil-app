@@ -2532,6 +2532,12 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
         gl.addLayer({id:'imp-names',type:'symbol',source:'imp-names',minzoom:9.8,maxzoom:11,layout:{'text-field':['get','n'],'text-font':[(()=>{try{const f=localStorage.getItem('dalil_map_font');if(/^Dalil [A-Za-z ]+$/.test(f||''))return f}catch(e){}return 'Dalil Kufi Bold'})()],'text-size':TS(11.5*.92),'symbol-sort-key':['match',['get','t'],0,0,1,1,9],'text-max-width':8,'text-padding':3},
           paint:{'text-color':['match',['get','t'],0,'#2F7A2B',1,'#2B6E9E','#6E4B26'],'text-halo-color':/dark|red/.test(document.documentElement.getAttribute('data-theme')||'')?'#1E2329':'#fff','text-halo-width':1.5}});
         console.log('imp-names',F.length)}).catch(()=>{})};go()})();
+// 28 ديسمبر (صورة أبو مالك): لو تبدّل الوضع الليلي/النهاري والخريطة مفتوحة، إطار الأسماء كان يبقى على لون أول فتحة ← حروف ملطّخة. نحدّثه مع كل تبديل
+(function(){const N=[['imp-names',null,['#1E2329','#fff']],['fy-lbl-g',['#8FD9A2','#1E6B34'],['#1F1B16','#FBF6EA']],['fy-lbl-o',['#D8C9AE','#6B5434'],['#1F1B16','#FBF6EA']],['fayd-lbl',['#8FD9A2','#16602A'],['#1F1B16','#FBF6EA']],['fayd-new-lbl',['#8FD9A2','#2F7A3E'],['#1F1B16','#FBF6EA']]];
+  const fix=()=>{const i=/dark|red/.test(document.documentElement.getAttribute('data-theme')||'')?0:1;
+    for(const[id,tc,hc]of N)try{if(!gl.getLayer(id))continue;gl.setPaintProperty(id,'text-halo-color',hc[i]);if(tc)gl.setPaintProperty(id,'text-color',tc[i])}catch(e){}};
+  new MutationObserver(fix).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
   const t=setInterval(()=>{if(typeof glReady!=='undefined'&&glReady){clearInterval(t);try{gl.on('styleimagemissing',e=>{if(String(e.id).startsWith('poi-'))icons()});for(const r of activeRegions)poi(r)}catch(e){}}},300);
 })();
 
