@@ -7319,7 +7319,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     if(roomLoading) return roomLoading;
     roomLoading = new Promise((resolve, reject)=>{
       const sc = document.createElement('script');
-      sc.src = (function(){ try{ return localStorage.getItem('dalil_lab_ptttalk') === '1'; }catch(e){ return false; } })() ? 'room-lab3.js?v=1' : 'room.js?v=40';
+      sc.src = (function(){ try{ return localStorage.getItem('dalil_lab_ptttalk') === '1'; }catch(e){ return false; } })() ? 'room-lab4.js?v=1' : 'room.js?v=40';
       sc.onload = ()=>window.DalilRoom ? resolve(window.DalilRoom) : reject(new Error('room'));
       sc.onerror = ()=>{ roomLoading = null; reject(new Error('room')); };
       document.head.appendChild(sc);
@@ -10011,7 +10011,7 @@ var tip=function(t){var f=document.getElementById('rmFoot');var el=document.getE
 setInterval(function(){try{if(!LAB()){if(document.getElementById('rmBusyTip'))tip('');var b0=document.getElementById('rmPtt');if(b0)b0.classList.remove('lab-busy');who='';return}
 if(!css){css=1;var st=document.createElement('style');st.textContent='#rmBusyTip{display:none;margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#EEF2F7;color:#1F3A5F;font-size:14px;font-weight:800;font-family:inherit;text-align:center}#rmPtt.lab-busy{opacity:.45}';document.head.appendChild(st)}
 var w=cur()||(Date.now()<tUntil?tWho:''),k=w;if(w&&k!==lastKey)since=Date.now();lastKey=k;who=w;var b=document.getElementById('rmPtt');var on=busy();if(b)b.classList.toggle('lab-busy',on);if(Date.now()>tipT)tip(on?'🔊 '+who+' يتكلم… انتظر يخلّص':'')}catch(x){}},300);
-window.addEventListener('pointerdown',function(e){try{if(!busy())return;var t=e.target&&e.target.closest&&e.target.closest('#rmPtt');if(!t)return;e.preventDefault();e.stopImmediatePropagation();tip('✋ انتظر '+who+' يخلّص، بعدها تكلّم');tipT=Date.now()+2500}catch(x){}},true);
+window.addEventListener('pointerdown',function(e){try{if(!busy())return;var t=e.target&&e.target.closest&&e.target.closest('#rmPtt');if(!t)return;e.preventDefault();e.stopImmediatePropagation();tip('✋ انتظر '+who+' يخلّص، بعدها تكلّم');tipT=Date.now()+2500;if(window.__dalilBusyCue)window.__dalilBusyCue()}catch(x){}},true);
 }catch(e){}})();
 </script>
 <script>
