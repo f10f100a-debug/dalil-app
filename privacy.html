@@ -55,7 +55,7 @@ a{color:var(--sand)}
 <p>صور الأحداث المنشورة مؤقتة وتُحذف تلقائيًا بعد مدة، ويمكن طلب حذف أي صورة عبر وسيلة التواصل أدناه.</p>
 
 <h2>3. خدمات خارجية لجلب البيانات</h2>
-<p>لعرض الطقس والصور الفضائية يرسل التطبيق إحداثيات تقريبية أو حدود الخريطة المعروضة فقط إلى: Open-Meteo (الطقس وجودة الهواء)، وNASA GIBS (الغطاء النباتي والمطر)، وEUMETSAT (السحب)، وخوادم البلاطات (OpenStreetMap وEOX للصور الفضائية وAWS للتضاريس). هذه الطلبات لا تتضمن أي معلومة تعرّف بك، وتخضع لسياسات تلك الجهات.</p>
+<p>لعرض الطقس والصور الفضائية يرسل التطبيق إحداثيات تقريبية أو حدود الخريطة المعروضة فقط إلى: Open-Meteo (الطقس وجودة الهواء، وتمر طلباته عبر خادم دليل)، وNASA GIBS (الغطاء النباتي والمطر)، وEUMETSAT (السحب)، وخوادم البلاطات (OpenStreetMap وEOX للصور الفضائية وAWS للتضاريس). هذه الطلبات لا تتضمن أي معلومة تعرّف بك، وتخضع لسياسات تلك الجهات.</p>
 
 <h2>4. الأذونات</h2>
 <ul>
@@ -100,7 +100,7 @@ a{color:var(--sand)}
 <tr><td>A random device ID, Apple’s subscription transaction ID, the plan, its expiry date and trial status</td><td>Only if you subscribe to “Dalil+” or tap “Restore purchases” (iPhone app)</td><td>Verifying the subscription and unlocking its features on your devices. Payment is handled by Apple; we never receive your name, email or card details.</td></tr>
 </table>
 <h2>3. Third-party data services</h2>
-<p>To show weather and imagery, the app sends only approximate coordinates or the visible map area to Open-Meteo, NASA GIBS, EUMETSAT and map tile servers (OpenStreetMap, EOX, AWS). These requests contain no identifying information.</p>
+<p>To show weather and imagery, the app sends only approximate coordinates or the visible map area to Open-Meteo, NASA GIBS, EUMETSAT and map tile servers (OpenStreetMap, EOX, AWS). Weather requests pass through Dalil’s server. These requests contain no identifying information.</p>
 <h2>4. Permissions</h2>
 <p>Location (map, navigation, tracking — stays on device), motion/compass (heading), camera/photos (only when you post an event photo), notifications (optional alerts), microphone (only while holding “push to talk” in a trip room).</p>
 <h2>5. Children</h2>
