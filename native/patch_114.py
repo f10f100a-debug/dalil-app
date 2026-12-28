@@ -132,7 +132,7 @@ if old in s:
                   if wakeObs != nil { return }
                   wakeObs = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
                       DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                          guard let w = self?.webView else { return }
+                          guard let w = self?.webView, !w.isLoading else { return }   // لسه يحمّل (نت ضعيف) ← ما نقطع عليه
                           w.evaluateJavaScript("document.body ? document.body.childElementCount : 0") { r, e in
                               if e != nil || ((r as? Int) ?? 0) == 0 { NSLog("dalil: blank page on wake → reload"); w.reload() }
                           }

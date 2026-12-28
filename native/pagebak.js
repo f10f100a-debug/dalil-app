@@ -2,7 +2,7 @@
    الصفحة العادية من النت ما تحمّله أبداً — ينضاف للنسخة الداخلية وقت بناء التطبيق.
    (1) وضع الطوارئ مفتوح: بدون نت ما نقدر نتأكد من الاشتراك ← ما نقفل شي (التطبيق يعامل نفسه مثل 1.12).
    (2) الأرضية المبسطة شغّالة.
-   (3) أماكني ترجع من خزنة الجوال (أول مرة بس).
+   (3) أماكني والسيارة من خزنة الجوال، واللي ينحفظ هنا يرجع للنسخة العادية.
    (4) شريط صغير «نسخة بدون نت» + لما يرجع النت نرجع للنسخة العادية. */
 (function(){
   if(location.protocol!=='capacitor:'&&!window.__DALIL_BAKTEST)return;
@@ -17,13 +17,42 @@
   try{if(!localStorage.getItem('dalil_permissions_ready'))localStorage.setItem('dalil_permissions_ready','1');if(!localStorage.getItem('dalil_tour_done'))localStorage.setItem('dalil_tour_done','1')}catch(e){}
   if(window.parent!==window)return;
   var H=null;try{H=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.dalilkc}catch(e){}
-  try{if(H&&!localStorage.getItem('dalil_bak_r')){localStorage.setItem('dalil_bak_r','1');
-    window.__dalilKc=function(r){if(!r||r.rid!=='bak1')return;var n=0;
-      if(r.ok&&r.v){try{var o=JSON.parse(r.v);for(var k in o){if(/^dalil_(places|car)$/.test(k)&&typeof o[k]==='string'&&!localStorage.getItem(k)){localStorage.setItem(k,o[k]);n++}}}catch(e){}}
-      if(n)location.reload()};
+  // 28 ديسمبر: أماكني والسيارة بالاتجاهين — اللي ينحفظ هنا يروح للخزنة (off = الجديد/المعدّل بدون نت) والنسخة العادية تضيفه أول ما تفتح.
+  //   base = آخر شي اتفقنا عليه مع الخزنة. لو الخزنة ما ردّت ما نكتب عليها شي.
+  var G=function(k){try{return localStorage.getItem(k)}catch(e){return null}},P=function(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}};
+  var J=function(x,d){try{var r=JSON.parse(x);return r==null?d:r}catch(e){return d}},ARR=function(x){var a=J(x,[]);return Array.isArray(a)?a:[]};
+  var blen=function(x){try{return new TextEncoder().encode(x).length}catch(e){return x.length*3}};
+  function mrg(){var base=J(G('dalil_bak_base'),{p:{},c:''}),o=J(kc,{}),K=ARR(o.dalil_places),L=ARR(G('dalil_places')),off={},out=[],seen={},i,id,l,byL={};
+    if(!base.p)base.p={};(Array.isArray(o.off)?o.off:[]).forEach(function(x){off[x]=1});
+    for(i=0;i<L.length;i++)if(L[i]&&L[i].id!=null)byL[L[i].id]=L[i];
+    for(id in byL)if(base.p[id]!==JSON.stringify(byL[id])&&(!hasK(K,id)||base.p[id]!==undefined))off[id]=1;
+    for(i=0;i<K.length;i++){if(!K[i]||K[i].id==null)continue;id=K[i].id;seen[id]=1;l=byL[id];out.push(l&&off[id]?l:K[i])}
+    for(i=0;i<L.length;i++){l=L[i];if(!l||l.id==null||seen[l.id])continue;if(off[l.id]||base.p[l.id]===undefined||o.part)out.push(l)}
+    var lc=G('dalil_car')||'',kcAr=o.dalil_car||'',car=kcAr,co=!!o.offc;
+    if(lc&&lc!==base.c&&(+(J(lc,{}).time)||0)>=(+(J(kcAr,{}).time)||0)){car=lc;if(lc!==kcAr)co=true}
+    return{p:out,c:car,off:off,co:co}}
+  function hasK(K,id){for(var i=0;i<K.length;i++)if(K[i]&&String(K[i].id)===String(id))return true;return false}
+  var kc=null,wrote='';
+  function push(){if(kc===null)return;try{var m=mrg(),ids=Object.keys(m.off).filter(function(x){return hasK(m.p,x)}),b={p:{},c:m.c};
+    if(!ids.length&&!m.co)return;
+    var o={dalil_places:JSON.stringify(m.p),off:ids};if(m.c)o.dalil_car=m.c;if(m.co)o.offc=1;var x=JSON.stringify(o);
+    if(blen(x)>60000){o.dalil_places=JSON.stringify(m.p.filter(function(q){return m.off[q.id]}));o.part=1;x=JSON.stringify(o);if(blen(x)>60000)return}
+    if(x===wrote)return;wrote=x;H.postMessage({cmd:'set',k:'places_bak',v:x,rid:'bak2'});
+    kc=x;m.p.forEach(function(q){b.p[q.id]=JSON.stringify(q)});P('dalil_bak_base',JSON.stringify(b))}catch(e){}}
+  try{if(H){window.__dalilKc=function(r){if(!r||r.rid!=='bak1'||kc!==null)return;try{
+        kc=r.ok&&r.v?r.v:'{}';var m=mrg(),b={p:{},c:m.c},np=JSON.stringify(m.p),ch=false;
+        m.p.forEach(function(q){if(!m.off[q.id])b.p[q.id]=JSON.stringify(q)});if(m.co)b.c='';
+        if(np!==(G('dalil_places')||'[]')){if(P('dalil_places',np))ch=true}
+        if(m.c&&m.c!==G('dalil_car')){if(P('dalil_car',m.c))ch=true}
+        P('dalil_bak_base',JSON.stringify(b));
+        var again=false;try{again=sessionStorage.getItem('dalil_bak_s')==='1';sessionStorage.setItem('dalil_bak_s','1')}catch(e){again=true}
+        if(ch&&!again){location.reload();return}
+        push();setInterval(push,5000);document.addEventListener('visibilitychange',function(){if(document.hidden)push()})}catch(e){}};
     H.postMessage({cmd:'get',k:'places_bak',rid:'bak1'})}}catch(e){}
+  // وهو يسجّل مسار ما ننقله لحاله للنسخة العادية (التسجيل يوقف) — يبقى الزر
+  var rec=function(){var d=J(G('dalil_track_draft'),null);return!!(d&&d.points&&!d.stopped)};
   // الفحص على dalilbarr.com (مسموح بقائمة اتصالات الصفحة؛ رابط الصفحة نفسها ما ينسمح من النسخة الداخلية)
-  var back=function(){try{location.replace(U)}catch(e){}};
+  var back=function(){try{push()}catch(e){}setTimeout(function(){try{location.replace(U)}catch(e){}},250)};
   var probe=function(cb){var done=false,t=setTimeout(function(){if(!done){done=true;cb(false)}},5000);
     try{fetch('https://dalilbarr.com/privacy?bak='+Date.now(),{cache:'no-store',mode:'no-cors'}).then(function(){if(!done){done=true;clearTimeout(t);cb(true)}},function(){if(!done){done=true;clearTimeout(t);cb(false)}})}catch(e){done=true;clearTimeout(t);cb(false)}};
   var bar=null,btn=null;
@@ -35,7 +64,7 @@
     btn.style.cssText='pointer-events:auto;border:0;border-radius:999px;padding:6px 10px;background:#C8964E;color:#fff;cursor:pointer;white-space:nowrap';
     btn.style.fontSize='13px';btn.style.fontWeight='700';btn.style.fontFamily='inherit';btn.onclick=back;
     bar.appendChild(t);bar.appendChild(btn);document.body.appendChild(bar);setTimeout(function(){if(bar&&btn.hidden)bar.style.display='none'},8000)}
-  function check(auto){probe(function(ok){if(ok&&auto)return back();if(btn){btn.hidden=!ok;if(ok)bar.style.display='flex'}})}
+  function check(auto){probe(function(ok){if(ok&&auto&&!rec())return back();if(btn){btn.hidden=!ok;if(ok)bar.style.display='flex'}})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mk);else mk();
   setInterval(function(){check(false)},20000);
   window.addEventListener('online',function(){check(false)});
