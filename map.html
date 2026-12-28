@@ -3670,10 +3670,12 @@ setInterval(function(){try{if(btn)render()}catch(x){}},1000)}catch(e){}})();
   }
   const ids=[];
   let sig='';
-  function show(){const on=navigator.onLine===false;for(const id of ids)try{if(gl.getLayer(id))gl.setLayoutProperty(id,'visibility',on?'visible':'none')}catch(e){}
+  // 28 ديسمبر (صورة أبو مالك على X): بنسخة «بدون نت» تبقى ظاهرة حتى لو الجوال يقول فيه شبكة (الشبكة الضعيفة كانت تفضّي الخريطة)
+  const need=()=>navigator.onLine===false||!!window.__DALIL_BAK;
+  function show(){const on=need();for(const id of ids)try{if(gl.getLayer(id))gl.setLayoutProperty(id,'visibility',on?'visible':'none')}catch(e){}
     if(on)try{applyRegionPrefs('base')}catch(e){}
     try{sig=on+'|'+JSON.stringify(LP)}catch(e){}}
-  function watch(){try{if(!ids.length)return;if((navigator.onLine===false)+'|'+JSON.stringify(LP)!==sig)show()}catch(e){}}
+  function watch(){try{if(!ids.length)return;if(need()+'|'+JSON.stringify(LP)!==sig)show()}catch(e){}}
   function attach(){
     if(gl.getSource('vt-base'))return;
     const src={getKey:()=>KEY,getBytes:(off,len)=>viaMsg(off,len).then(data=>({data:data}))};
