@@ -99,7 +99,14 @@ Deno.serve(async (req) => {
       if (!dry && last?.value && fy.asof <= last.value) return json(req, { ok: true, skipped: "no_new_data", asof: fy.asof });
       const green = (fy.rows || []).filter((r: number[]) => r[2] >= GREEN && sites[r[0]]).map((r: number[]) => ({ i: r[0], name: sites[r[0]][0], lat: sites[r[0]][1], lng: sites[r[0]][2] }));
       const now = dry && body.now ? new Date(body.now) : new Date();
-      const { data: rows } = await sb.from("fayd_watch").select("*").limit(50000);
+      // 28 ديسمبر (أبو مالك «نعم»): الـAPI يرجّع 1000 صف بالكثير — كان 626 متابع ما يوصلهم شي. الحين على دفعات (1000) بترتيب ثابت
+      const rows: Row[] = [];
+      for (let from = 0; from < 50000; from += 1000) {
+        const { data: part, error: pe } = await sb.from("fayd_watch").select("*").order("kind").order("sub").range(from, from + 999);
+        if (pe) throw pe;
+        rows.push(...((part || []) as Row[]));
+        if (!part || part.length < 1000) break;
+      }
       const watchers = (dry && Array.isArray(body.watch) ? body.watch : rows || []) as Row[];
       const cfg = dry ? {} : await config(sb);
       const jwt = dry ? null : await apnsToken(sb);
