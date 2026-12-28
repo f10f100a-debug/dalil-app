@@ -2509,7 +2509,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       if(++taps < 5) return; taps = 0;
       let box = document.getElementById('labBox'); if(box){ box.remove(); return; }
       box = document.createElement('div'); box.id = 'labBox'; box.style.cssText = 'margin-top:10px;text-align:right;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;line-height:1.9';
-      const LABS = [['dalil_lab_ipad', '📱 واجهة الآيباد (1.14): الصفحات أعرض، وبطاقات الخريطة بالزاوية بدل ما تنمد'],
+      const LABS = [['dalil_lab_fyfree', '📍 الفياض لغير المشترك: وين منطقتك المجانية، وكم فيضة خضرا حولك برّاها'], ['dalil_lab_ipad', '📱 واجهة الآيباد (1.14): الصفحات أعرض، وبطاقات الخريطة بالزاوية بدل ما تنمد'],
     ['dalil_lab_kcplus', '🔐 رقم دليل بلس والمنطقة المجانية بخزنة الجوال (1.14): حذف التطبيق ما يصفّرهم'],
     ['dalil_lab_mapfiles', '🗂️ خرائط المناطق كملفات داخل التطبيق (1.14): الآيفون ما يمسحها، والمحفوظة تنتقل لحالها'], ['dalil_lab_bigtxt', '🔠 الخريطة بالخط الكبير (أندرويد: الأزرار والنصوص ما تتداخل لما خط الجوال مكبّر)'], ['dalil_lab_ompx', '🌤️ الطقس من اشتراك دليل (طلبات الطقس تمر على سيرفر دليل — لو تعطّل يرجع للطريقة القديمة لحاله)'], ['dalil_lab_pagebak', '🧭 نسخة احتياطية داخل التطبيق (1.14): لو دليل ما فتح من النت يفتح نسخته اللي بالجوال، وأماكنك تنحفظ بخزنة الجوال'], ['dalil_lab_basemap', '🗺️ الأرضية المبسطة داخل التطبيق (1.14): الخريطة ما تطلع فاضية بدون نت'], ['dalil_lab_roomtrail', '🚙 غرفة الرحلة: مسار كل واحد من الربع + مسار البر لأي واحد'], ['dalil_lab_advwk', '🏕️ المستشار: «وين أحسن طلعة هالويكند؟» — أماكنك والفياض الخضرا حسب الجو'], ['dalil_lab_plus', '⭐ اشتراك دليل بلس الحقيقي (يحتاج نسخة الآيفون 1.13 — بالتجربة ما يخصم فلوس)'], ['dalil_lab_mapmem', '🗺️ الخريطة أخف على الجوال (ما تطيح عند التكبير، ولو طاحت ترجعك لنفس المكان)'], ['dalil_lab_water', '💧 ماء الغدران والخباري (حائل والقصيم) داخل زر «السيول»'], ['dalil_lab_fyalias', '🏷️ أسماء الفياض اللي صححتها: البقع جنب الشفلحية «فيضة الشفلحية»، و«فيضة نعيمة» بدل نعمة، و«فيضة نعمة» بالبقعة اللي حددتها'], ['dalil_lab_satimg', '🛰️ صورة النقطة داخل دليل (أحدث صور القمر للنقطة — طبيعي والخضرة)'], ['dalil_lab_paywall', '👁️ معاينة «غير مشترك»: الربيع والفياض بدائرة 50 كم حول منطقتك والباقي مقفل + شاشة دليل بلس (آيفون 1.13 بس)'], ['dalil_lab_fontsz', '🔠 حجم الكتابة: عادي / كبير / كبير جدًا (يطلع أول الإعدادات)'], ['dalil_lab_satlink', '📡 زر «صورة القمر» لأي نقطة بالخريطة (يفتح صورة آخر أسبوعين للنقطة نفسها)'], ['dalil_lab_mapgone', '🗺️ لو الآيفون مسح خرائط المناطق المحفوظة: ينبهك بوضوح «انمسحت» عشان تنزّلها قبل البر'], ['dalil_lab_springlab', '🌱 طبقة ربيع تجريبية (صور أحدث مع تصحيح المبالغة)'], ['dalil_lab_wxifs', '🌡️ حرارة الليل أدق: من نموذج أدق للبر (يطفّي تصحيح المحطات)'], ['dalil_lab_mytracks', '🛤️ دروبي: رحلاتك المسجّلة («ابدأ التسجيل») على دروب مو مرسومة تطلع بالخريطة ويستخدمها مسار البر — كلها بجوالك'], ['dalil_lab_wxobs', '🌡️ الأجواء أدق: حرارة مصححة بالرصد، «صحو» بدل الغيم الخفيف، واسم مكانك فوق الحرارة'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
       const get = k=>{ try{ if(k === 'dalil_lab_icons') return localStorage.getItem(k) !== '0';
@@ -7567,6 +7567,43 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
 :is(html[data-theme=dark],html[data-theme=red]) .fs-g .fs-tag{background:#1E3324;color:#8FD9A2}:is(html[data-theme=dark],html[data-theme=red]) .fs-e .fs-tag{background:#33301E;color:#E0CF8A}:is(html[data-theme=dark],html[data-theme=red]) .fs-x .fs-tag{background:#173230;color:#86D6D2}:is(html[data-theme=dark],html[data-theme=red]) .fs-p .fs-tag,:is(html[data-theme=dark],html[data-theme=red]) .fs-g .fs-tag.w{background:#302A21;color:#D8C9AE}`;
     document.head.appendChild(st);
   }
+  // 28 ديسمبر (تجربة dalil_lab_fyfree): سطر «منطقتك المجانية» + اقتراح «خلّها حول مكاني» (بنفس قاعدة الخريطة: مرة خلال 24 ساعة، وبعدها كل 30 يوم)
+  function fyHomeRd(){ try{ const h = JSON.parse(localStorage.getItem('dalil_pw_home') || 'null'); return h && isFinite(h.lat) && isFinite(h.lng) && isFinite(h.t) ? h : null; }catch(e){ return null; } }
+  function fyHomeLeft(h){ if(!h) return 0; if(!h.r && Date.now() - h.t < 864e5) return 0; return Math.min(30, Math.max(0, Math.ceil((h.t + 30 * 864e5 - Date.now()) / 864e5))); }
+  function fyFreeTop(c, pos){
+    let nm = '';
+    try{ let best = 1e9; (faydSites || []).forEach(s=>{ if(!s) return; const d = haversine(c.lat, c.lng, s[1], s[2]); if(d < best){ best = d; nm = s[3] || ''; } }); if(best > 80000) nm = ''; }catch(e){}
+    const H = fyHomeRd();
+    const dk = pos && isFinite(pos.lat) ? haversine(pos.lat, pos.lng, c.lat, c.lng) / 1000 : null;
+    const where = !H ? 'حول موقعك' : dk != null && dk <= 50 ? 'حولك' : (nm ? 'بمنطقة ' + escapeHtml(nm) : 'بمكان اخترته') + (dk != null ? ' · ' + Math.round(dk) + ' كم منك' : '');
+    let x = `<div class="pl-note" style="margin:6px 0 4px">📍 <b>منطقتك المجانية:</b> 50 كم ${where}</div>`;
+    let ask = ''; try{ ask = localStorage.getItem('dalil_pw_farask') || ''; }catch(e){}
+    if(H && dk != null && dk > 50 && ask !== String(H.t)){
+      const L = fyHomeLeft(H);
+      x += `<div class="fs-empty" style="margin:6px 0 8px"><b>منطقتك المجانية بعيدة عنك (${Math.round(dk)} كم)</b><span>${L ? 'تقدر تغيّرها بعد ' + L + ' يوم.' : 'تبيها حول مكانك الحين؟'}</span>`
+        + `<span style="display:flex;gap:8px;margin-top:8px">${L ? '' : '<button type="button" class="cp-btn cp-btn-gold" style="flex:1" onclick="window.__fyFreeAct&&window.__fyFreeAct(\'here\')">📍 خلّها حول مكاني</button>'}<button type="button" class="cp-btn" style="flex:${L ? 1 : 'none'}" onclick="window.__fyFreeAct&&window.__fyFreeAct(\'no\')">${L ? 'تمام' : 'لا'}</button></span></div>`;
+    }
+    return x;
+  }
+  function fyFreeOut(c, pos){
+    let n = 0;
+    try{ (faydData.rows || []).forEach(r=>{ if(!(r[2] > 0)) return; const s = faydSites[r[0]]; if(!s) return; if(haversine(pos.lat, pos.lng, s[1], s[2]) <= 50000 && haversine(c.lat, c.lng, s[1], s[2]) > 50000) n++; }); }catch(e){ n = 0; }
+    if(!n) return '';
+    const w = n === 1 ? 'فيضة خضرا' : n === 2 ? 'فيضتين خضرا' : n <= 10 ? n + ' فياض خضرا' : n + ' فيضة خضرا';
+    return `<button type="button" class="cp-btn cp-btn-gold" style="width:100%;margin:4px 0 8px;white-space:normal;line-height:1.5" onclick="window.__pwOpen&&window.__pwOpen()">🌱 حولك ${w} خلال 50 كم منك — أسماؤها ومكانها مع دليل بلس 🔒</button>`;
+  }
+  window.__fyFreeAct = function(a){
+    try{
+      const H = fyHomeRd(); if(!H) return;
+      if(a === 'here'){
+        const p = state.pos; if(!p || !isFinite(p.lat) || fyHomeLeft(H)) return;
+        const gr = !H.r && Date.now() - H.t < 864e5;
+        const N = {lat:+p.lat.toFixed(4), lng:+p.lng.toFixed(4), t:Date.now()}; if(gr) N.r = 1;
+        localStorage.setItem('dalil_pw_home', JSON.stringify(N));
+      } else localStorage.setItem('dalil_pw_farask', String(H.t));
+    }catch(e){}
+    try{ if(window.__fyRerender) window.__fyRerender(); }catch(e){}
+  };
   function fyShelfRender(o){
     const list = document.getElementById('faydList'); if(!list) return;
     const {green, earlyAll, newAll, peopleAll, rows, pos, fmt, LV_AR} = o;
@@ -7591,6 +7628,10 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     const pCard = r=>`<button type="button" class="fs-card" data-fy-i="${r.i}"><span class="fs-dot"></span><span class="fs-t"><b>${fyNm(r)}</b><span>${join([escapeHtml(r.region), kmT(r)])}</span></span><span class="fs-tag">${LV_AR[r.repLv || 1] || 'بداية'}</span></button>`;
     const farmN = Array.isArray(faydData.farm) ? faydData.farm.length : 0;
     let h = `<div class="fs-src">🛰️ أحدث صورة ${faydData.asof ? fmt(faydData.asof) : ''}${farmN ? ' · ' + farmN + (SL ? ' فيضة لم تُقَس لوجود مزارع فيها' : ' فيضة فيها زراعة ما تنقاس') : ''}</div>`;
+    // 28 ديسمبر (تجربة dalil_lab_fyfree، أبو مالك «نعم»): غير المشترك يعرف وين منطقته المجانية، ولو بعيدة عنه نقترح مرة وحدة «خلّها حول مكاني»
+    const FYFREE = (()=>{ try{ return localStorage.getItem('dalil_lab_fyfree') === '1'; }catch(e){ return false; } })();
+    const pwT = FYFREE && window.__pwCenter ? window.__pwCenter(pos) : null;
+    if(pwT && (pwT.lat || pwT.lng)) h += fyFreeTop(pwT, pos);
     if(faydFilter === 'near' && !pos && !(window.__pwCenter && window.__pwCenter(pos))) h += '<div class="pl-note">فعّل الموقع عشان نرتب الفياض القريبة منك.</div>';
     // 20 نوفمبر (تجربة dalil_lab_fyempty): ما فيه ولا فيضة مسجلة خلال 150 كم (تبوك، المدينة، الجنوب…) — نقولها صريح بدل صفحة فاضية
     else if(faydFilter === 'near' && !rows.length && (()=>{ try{ return localStorage.getItem('dalil_lab_fyempty') === '1'; }catch(e){ return false; } })())
@@ -7600,7 +7641,8 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       const near = pos ? rows.filter(r=>r.km != null).sort((a, b)=>a.km - b.km).slice(0, 5) : [];
       const pwN = window.__pwCenter ? window.__pwCenter(pos) : null;
       h += (pwN && !pwN.lat && !pwN.lng) ? `<div class="pl-note" style="margin:10px 0 4px"><b>اختر منطقتك المجانية</b> — فعّل الموقع، أو افتح الخريطة واختر منطقتك (50 كم). الفياض بكل المملكة مع دليل بلس.</div>` : pwN ? `<div class="pl-note" style="margin:10px 0 4px"><b>ما فيه فياض خضرا بمنطقتك المجانية</b> — الفياض الخضرا بكل المملكة مع دليل بلس.</div>` : `<div class="pl-note" style="margin:10px 0 4px"><b>الفياض ما اخضرّت للحين</b>${faydFilter === 'near' ? ' خلال 150 كم منك' : ''} — أول ما تبدأ تخضرّ تطلع هنا. تتحدث كل يوم.</div>`;
-      if(near.length) h += shelf('q', 'fs-p', '📍 أقرب الفياض لك', 'اضغط 🔔 وننبهك إذا اخضرّت', near, r=>`<button type="button" class="fs-card" data-fy-i="${r.i}"><span class="fs-dot"></span><span class="fs-t"><b>${fyNm(r)}</b><span>${join([escapeHtml(r.region), kmT(r)])}</span></span>${bell(r)}</button>`);
+      if(FYFREE && pwN && (pwN.lat || pwN.lng) && pos) h += fyFreeOut(pwN, pos);
+      if(near.length) h += shelf('q', 'fs-p', FYFREE && pwN ? '📍 فياض منطقتك المجانية' : '📍 أقرب الفياض لك', 'اضغط 🔔 وننبهك إذا اخضرّت', near, r=>`<button type="button" class="fs-card" data-fy-i="${r.i}"><span class="fs-dot"></span><span class="fs-t"><b>${fyNm(r)}</b><span>${join([escapeHtml(r.region), kmT(r)])}</span></span>${bell(r)}</button>`);
     }
     const earlyH = shelf('e', 'fs-e', '🌱 بدايات أولى', early2On() ? 'طبقة الربيع شافت فيها عشب خفيف — تحتاج زيارة، وما نرسل عليها تنبيه' : 'عشب صغير يبان بالميدان أكثر من القمر — ما نرسل عليها تنبيه', earlyAll, eCard);
     if(!blobsOn()) h += earlyH;   // 27 نوفمبر (أبو مالك): مع «بقع ربيع كبيرة» البدايات تنزل تحتها
