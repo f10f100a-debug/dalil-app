@@ -55,8 +55,11 @@ function pick(w: Row, green: { i: number; name: string; lat: number; lng: number
   if (!hits.length) return null;
   const top = hits.slice(0, 3).map((g) => g.name + (g.d != null ? " (" + fmtKm(g.d) + " كم)" : ""));
   const onlyFollow = hits.every((g) => follow.has(g.i)) && hits.length === 1;
-  const title = onlyFollow ? "🌱 اخضرّت " + hits[0].name : hits.length === 1 ? "🌱 اخضرّت فيضة قريبة منك" : "🌱 اخضرّت " + count(hits.length) + " في نطاقك";
-  const body = (hits.length > 1 ? "أقربها " : "") + top.join(" · ") + " — افتح دليل وشوفها";
+  // 28 ديسمبر (أبو مالك «ابدأ بدون اخطاء»): أول تنبيه لمتابع ما وصله شي هالموسم = «حولك N فيضة خضرا» (هي خضرا من قبل، مو «اخضرّت» الحين)
+  const first = sent.size === 0 && !onlyFollow;
+  const title = first ? (hits.length === 1 ? "🌱 حولك فيضة خضرا" : "🌱 حولك " + count(hits.length) + " خضرا")
+    : onlyFollow ? "🌱 اخضرّت " + hits[0].name : hits.length === 1 ? "🌱 اخضرّت فيضة قريبة منك" : "🌱 اخضرّت " + count(hits.length) + " في نطاقك";
+  const body = (hits.length > 1 ? (first ? "الأقرب: " : "أقربها ") : "") + top.join(" · ") + " — افتح دليل وشوفها";
   return { title, body, url: "./?screen=weather&tab=fayd", tag: "fayd", ids: hits.map((g) => g.i) };
 }
 
