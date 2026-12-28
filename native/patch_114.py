@@ -10,6 +10,9 @@
 #  (5) خرائط المناطق كملفات داخل التطبيق (Application Support/dalil-maps، مستثناة من نسخة iCloud) — الآيفون ما يمسحها مثل ذاكرة المتصفح.
 #      messageHandlers.dalilmaps.postMessage({cmd:'list'|'read'|'dl'|'put'|'del', rid, name, ...}) ← window.__dalilMaps({rid,...})
 #      التنزيل بجلسة خلفية (يكمّل لو طلع من التطبيق) والأحداث {ev:'prog'|'done'|'fail', name}. أسماء الملفات والروابط محددة (ما يقبل غيرها).
+#  (6) لاسلكي أبل: لو فشل الدخول للقناة (أو ما رد النظام) ← 4 محاولات (2/5/10/20 ث) وسجل nd_joinfail/nd_joinok.
+#      + لو النظام يعتبرنا داخل القناة والتطبيق ناسي (خبر خروج قديم وصل متأخر) ← نصحح العلامة. كان الجوال يبقى على مايك الصفحة.
+#      اللي طلع بزر «مغادرة» ما يرجع: room = nil ← want() = nil ← ولا محاولة.
 import sys
 A = "ios/App/App/AppDelegate.swift"
 s = open(A).read()
@@ -35,6 +38,80 @@ if old in s:
                   // 1.14: الغرفة اللي طلع منها من زر النظام ما نرجع لها لو الصفحة لسه ما درت
                   if let r = r, let rid = r["room_id"] as? String, let mid = r["member_id"] as? String,
                      UserDefaults.standard.string(forKey: "dalil_ptt_left") == rid + "|" + mid { return }''', 1); ok.append("leftguard")
+
+# (6) إعادة الدخول لقناة أبل — كل مرساة لازم تكون مرة وحدة بالضبط
+def one(tag, old, new):
+    global s
+    if s.count(old) == 1:
+        s = s.replace(old, new, 1); ok.append(tag)
+one("jfuncs", "private func reconcile() {", '''private var joinTry = 0
+              private var joinLogs = 0
+              private var healing = false
+              private var joinRetry: DispatchWorkItem?
+              private var joinWait: DispatchWorkItem?
+              // 1.14: النظام ما رد على طلب الدخول خلال 10 ث ← نعتبره فشل (كان joining يعلق ولا نحاول أبداً)
+              private func armJoin() {
+                  joinWait?.cancel()
+                  let it = DispatchWorkItem { [weak self] in
+                      guard let self = self, self.joining else { return }
+                      if let w = self.want(), self.mgr?.activeChannelUUID == w { self.joined = w; self.joining = false; self.joinOk() }
+                      else { self.joinFailed("timeout") }
+                  }
+                  joinWait = it
+                  DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: it)
+              }
+              private func joinFailed(_ why: String) {
+                  joining = false; joinWait?.cancel(); joinRetry?.cancel()
+                  guard want() != nil else { return }
+                  let delays: [Double] = [2, 5, 10, 20]
+                  if joinLogs < 8 && (joinTry == 0 || joinTry == delays.count) { joinLogs += 1; nd("joinfail", "", why + " t" + String(joinTry)) }
+                  guard joinTry < delays.count else { return }
+                  let d = delays[joinTry]; joinTry += 1
+                  let it = DispatchWorkItem { [weak self] in self?.reconcile() }
+                  joinRetry = it
+                  DispatchQueue.main.asyncAfter(deadline: .now() + d, execute: it)
+              }
+              private func joinOk() {
+                  joinWait?.cancel(); joinRetry?.cancel()
+                  if joinTry > 0 && joinLogs < 8 { joinLogs += 1; nd("joinok", "", "t" + String(joinTry)) }
+                  joinTry = 0
+                  if want() != joined { reconcile() }   // تغيّرت الغرفة أو طلع منها وهو يدخل ← نضبطها (نفس الغرفة = ولا شي)
+              }
+              private func reconcile() {''')
+one("jheal", "if let w = w, (m.activeChannelUUID ?? joined) != w, active, !joining {", '''// 1.14: النظام يقول إننا داخل القناة والتطبيق ناسي ← نصحح (وإلا يبقى الزر على مايك الصفحة)
+                  // ننتظر 1.5 ث ونتأكد مرة ثانية: ممكن يكون فعلاً يطلع الحين ← وقتها ندخل من جديد
+                  if let w = w, joined == nil, !joining, !healing, m.activeChannelUUID == w {
+                      healing = true
+                      DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                          self.healing = false
+                          guard self.joined == nil, !self.joining, self.want() == w else { return }
+                          if self.mgr?.activeChannelUUID == w {
+                              self.joined = w
+                              if self.joinLogs < 8 { self.joinLogs += 1; self.nd("joinheal") }
+                          } else { self.reconcile() }
+                      }
+                  }
+                  if let w = w, (m.activeChannelUUID ?? joined) != w, active, !joining {''')
+one("jarm", "m.requestJoinChannel(channelUUID: w,", "armJoin()\n                      m.requestJoinChannel(channelUUID: w,")
+one("jok", "joined = channelUUID; joining = false\n", "joined = channelUUID; joining = false\n                  DispatchQueue.main.async { self.joinOk() }\n")
+one("jfail", '{ joining = false; NSLog("dalil ptt join: \\(error)") }', '''{
+                  NSLog("dalil ptt join: \\(error)")
+                  let e = error as NSError
+                  let why = String(e.domain.suffix(24)) + ":" + String(e.code)
+                  DispatchQueue.main.async {
+                      if channelUUID == self.want() { self.joinFailed(why) } else { self.joining = false; self.joinWait?.cancel(); self.reconcile() }
+                  }
+              }''')
+one("jfg", "self?.unstick(); self?.reconcile()", "self?.unstick(); self?.joinTry = 0; self?.reconcile()")
+one("jmgr", 'do { self.mgr = try await PTChannelManager.channelManager(delegate: self, restorationDelegate: self) } catch { NSLog("dalil ptt manager: \\(error)") }', '''for i in 0..<4 {
+                          do { self.mgr = try await PTChannelManager.channelManager(delegate: self, restorationDelegate: self); break }
+                          catch {
+                              NSLog("dalil ptt manager: \\(error)")
+                              let e = error as NSError
+                              if i == 0 || i == 3 { self.nd("mgrfail", "", String(e.domain.suffix(24)) + ":" + String(e.code) + " t" + String(i)) }
+                              if i < 3 { try? await Task.sleep(nanoseconds: UInt64(3 * (i + 1)) * 1_000_000_000) }
+                          }
+                      }''')
 
 # (2) + (3) داخل DalilVC
 old = 'DalilGeo.shared.install(configuration.userContentController)'
@@ -313,7 +390,7 @@ final class DalilMaps: NSObject, WKScriptMessageHandler, URLSessionDownloadDeleg
 }
 '''
 open(A, "w").write(s)
-need = {"leave", "leftguard", "kcinstall", "wake", "base", "bgsess"}
+need = {"leave", "leftguard", "kcinstall", "wake", "base", "bgsess", "jfuncs", "jheal", "jarm", "jok", "jfail", "jfg", "jmgr"}
 miss = need - set(ok)
 print("::notice::1.14 patch: " + ",".join(ok) + (" MISSING " + ",".join(miss) if miss else ""))
 if miss: sys.exit("::error::1.14 anchors missing")
