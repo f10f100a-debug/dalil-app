@@ -61,10 +61,23 @@
     if(!theyWin) return;
     rec.yield = Date.now(); myTalkTs = 0;
     diag({s:'collide_yield', d});
-    recStop(rec.native ? undefined : true);
+    if(rec.native){
+      // 28 ديسمبر: لاسلكي أبل — «وقّف» ينرسل دايم حتى لو أبل ما بدأت، + أمان بعد 3 ث
+      try{ pttMsg(false); }catch(e){}
+      recStop();
+      setTimeout(yieldWatch, 3000);
+    }else recStop(true);
     const n = String(p.n || '').slice(0, 40) || 'واحد من الربع';
     B.toast('✋ ' + n + ' سبقك — انتظر يخلّص');
   }
+  function yieldWatch(){
+    if(!rec.native || !rec.yield || Date.now() - rec.yield < 2900) return;
+    diag({s:'yield_stuck', t0:!!rec.t0});
+    try{ pttMsg(false); }catch(e){}
+    clearTimeout(rec.nWait); clearInterval(rec.timer);
+    rec.native = false; rec.on = false; renderPtt();
+  }
+  const yRecent = ()=>Date.now() - (rec.yield || 0) < 15000;
   const e2eOf = mid=>{ const t = relAt.get(String(mid || '')); return t && Date.now() - t < 30000 ? Date.now() - t : undefined; };
   const authBody = (extra)=>({room_id:R.sess.room_id, member_id:R.sess.member_id, token:R.sess.token, ...(extra || {})});
 
@@ -498,6 +511,8 @@
   const nativePtt = ()=>!!(window.DALIL_NATIVE && window.__dalilPttReady && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.dalil);
   const pttMsg = on=>{ try{ window.webkit.messageHandlers.dalil.postMessage({cmd:'ptt', on}); }catch(e){} };
   window.__dalilPttEvt = function(ev, data){
+    try{ if(yRecent() && ev !== 'vtext') diag({s:'yield_evt', ev, ms:Date.now() - rec.yield}); }catch(e){}
+    if(ev === 'rec' && !rec.native && yRecent()){ pttMsg(false); return; }
     if(ev === 'rec'){
       clearTimeout(rec.nWait);
       if(!rec.native) return;
