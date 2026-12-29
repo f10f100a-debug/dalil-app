@@ -39,8 +39,12 @@ jobs:
         run: |
           # 24 نوفمبر (أبو مالك: «سوه»): GitHub يأخر المواعيد ساعات — لو فيه تشغيل ناجح أو شغال خلال آخر 20 ساعة، المتأخر يوقف بدل ما يكرر نفس الشغل
           since=$(date -u -d "-20 hours" +%FT%TZ)
-          n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow spring-layer.yml -L 10 --json databaseId,createdAt,status,conclusion,displayTitle \
-            --jq "[.[] | select(.databaseId != ${{ github.run_id }} and .displayTitle != \"Spring layer (lab)\" and .createdAt > \"$since\" and (.status != \"completed\" or .conclusion == \"success\"))] | length")
+          # 29 ديسمبر: المسح المجدول صار للتجربة ← نحسب أي مسح كامل قريب (أكثر من 10 أجزاء)؛ الدمج والمسح الجزئي ما يوقفونه
+          n=0
+          for id in $(gh run list -R "$GITHUB_REPOSITORY" --workflow spring-layer.yml -L 10 --json databaseId,createdAt,status,conclusion \
+            --jq "[.[] | select(.databaseId != ${{ github.run_id }} and .createdAt > \"$since\" and (.status != \"completed\" or .conclusion == \"success\"))] | .[].databaseId"); do
+            j=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=1" -q .total_count || echo 0); if [ "${j:-0}" -gt 10 ]; then n=$((n+1)); fi
+          done
           echo "recent runs: $n"; if [ "$n" -gt 0 ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; echo "::notice::تشغيل قريب موجود — هذا المتأخر وقف"; fi
       - uses: actions/checkout@v4
         if: steps.g.outputs.skip != '1'
