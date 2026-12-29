@@ -1932,6 +1932,9 @@ if(ANDROID_UA)try{let last=0,iv=[];const day=new Date().toISOString().slice(0,10
     try{const b=JSON.stringify({msg:JSON.stringify(m).slice(0,300),src:'andfps',ver:'boot-diag',page:'map'});navigator.sendBeacon&&navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err',new Blob([b],{type:'text/plain'}))}catch(e){}}})}catch(e){}
 gl.on('load',async()=>{
   try{REGIONS=(await(await fetch('data/maps.json?v=2')).json()).regions||[]}catch(e){REGIONS=[]}
+  // 29 ديسمبر (صورة أبو مالك 19:44 «انمسحت» والخريطة موجودة بملفات التطبيق): المحرك أحياناً يجهز قبل ما يوصل سكربت dalil_lab_mapfiles اللي بآخر الصفحة،
+  //   فما تنقرا الملفات ← ننتظر الصفحة تكتمل (بالتجربة وبنسخة 1.14 بس)
+  try{if(document.readyState==='loading'&&localStorage.getItem('dalil_lab_mapfiles')==='1'&&window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.dalilmaps)await new Promise(ok=>{document.addEventListener('DOMContentLoaded',ok,{once:true});setTimeout(ok,15000)})}catch(e){}
   await Promise.all(REGIONS.map(attachSaved));
   try{mapGone()}catch(e){}
   glReady=true;try{sessionStorage.removeItem(GL_RETRY)}catch(e){}gl.on('error',e=>{if(e&&e.sourceId&&/^radar-/.test(e.sourceId)){radarErr[e.sourceId]=(radarErr[e.sourceId]||0)+1;radarRetry(e.sourceId)}});
