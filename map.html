@@ -3706,9 +3706,8 @@ setInterval(function(){try{if(btn)render()}catch(x){}},1000)}catch(e){}})();
   async function go(){
     how=await pick();
     log('how:'+(how||'none')+' ms:'+(Date.now()-t0)+' ua:'+navigator.userAgent.slice(-24)+' on:'+navigator.onLine);
-    if(!how){tell('🧪 الأرضية المبسطة: ما لقيتها (تحتاج نسخة 1.14)');return}
+    if(!how)return;   // 29 ديسمبر (صورة أبو مالك): رسائل التجربة السوداء انشالت، كانت تغطي الخريطة وبتطلع للكل وقت التعميم
     let n=0;const tryRun=()=>{try{attach()}catch(e){if(++n<40)setTimeout(tryRun,500);else log('attach:'+(e&&e.message))}};tryRun();
-    tell('🧪 الأرضية المبسطة جاهزة (طريقة '+how+') — تطلع لما ينقطع النت');
   }
   addEventListener('offline',show);addEventListener('online',show);setInterval(watch,1500);
   go();

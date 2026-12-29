@@ -514,6 +514,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light
     background:var(--panel); border-top:1px solid var(--line);
     display:flex; padding:8px 6px calc(8px + env(safe-area-inset-bottom));
     z-index:20;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
   }
   .tab{
     flex:1; background:none; border:none; font-family:inherit; color:var(--text-faint);
