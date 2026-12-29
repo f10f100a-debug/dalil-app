@@ -3879,4 +3879,29 @@ var mk=function(){if(el&&el.isConnected)return el;if(!css){css=1;var st=document
 window.addEventListener('message',function(e){try{if(e.origin!==location.origin||!e.data||e.data.type!=='DALIL_TALK_BIG')return;var d=e.data;if(!LAB()||!d.on||!d.who){if(el){el.classList.remove('on');el.textContent=''}return}var b=mk();try{var mm=document.querySelector('.map-modes'),r=mm&&mm.getBoundingClientRect();b.style.top=(r&&r.height>0&&r.bottom<innerHeight*0.5)?Math.round(r.bottom+8)+'px':''}catch(x){}b.textContent='🔊 '+String(d.who).slice(0,24)+' يتكلم';b.style.background=String(d.c||'')||'#1F3A5F';b.classList.add('on')}catch(x){}});
 }catch(e){}})();
 </script>
+<script>
+// 29 ديسمبر (تجربة dalil_lab_sprnews، أبو مالك «نعم»): شريط صغير «الربيع محدّث» أول ما تنفتح طبقة الربيع بعد كل تحديث، مرة وحدة، ويختفي لحاله
+//   سكربت مستقل: يقرا تاريخ الصور من نفس الملف اللي نزّلته الطبقة، وما يعدّل عليها ولا يلتقط اللمس
+(function(){try{if(localStorage.getItem('dalil_lab_sprnews')!=='1')return}catch(e){return}
+try{var KEY='dalil_spr_seen',urls=[],asof='',busy=false,tm=0,tries=0;
+var RE=/(spring\.dalilbarr\.com|\/spring-(data|lab))\/index\.json/;
+var add=function(L){L.forEach(function(e){if(RE.test(e.name)&&urls.indexOf(e.name)<0)urls.push(e.name)})};
+try{new PerformanceObserver(function(l){add(l.getEntries())}).observe({type:'resource',buffered:true})}catch(e){}
+var on=function(){try{return !!LP.ndvi}catch(e){return false}};
+var vis=function(id){var x=document.getElementById(id);if(!x)return false;var r=x.getBoundingClientRect();return r.height>0&&getComputedStyle(x).visibility!=='hidden'};
+var load=function(){if(busy||asof||tries>5)return;try{add(performance.getEntriesByType('resource'))}catch(e){}if(!urls.length)return;busy=true;tries++;
+  fetch(urls[urls.length-1],{cache:'force-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&/^\d{4}-\d\d-\d\d/.test(j.asof||''))asof=j.asof.slice(0,10)}).catch(function(){}).then(function(){busy=false})};
+var show=function(){var st=document.createElement('style');st.textContent='#sprNews{position:fixed;left:50%;transform:translateX(-50%);z-index:58;width:max-content;max-width:calc(100vw - 112px);box-sizing:border-box;padding:9px 16px;border-radius:19px;background:#2F6B3A;color:#fff;font-size:14.5px;font-weight:700;font-family:inherit;line-height:1.4;text-align:center;direction:rtl;box-shadow:0 4px 14px rgba(0,0,0,.28);pointer-events:none;opacity:0;transition:opacity .35s}#sprNews.on{opacity:1}@media (prefers-reduced-motion:reduce){#sprNews{transition:none}}';
+  document.head.appendChild(st);var el=document.createElement('div');el.id='sprNews';el.setAttribute('role','status');
+  // تحت آخر زر ظاهر بأعلى الخريطة (الأنواع، «ربيع عندك؟») — يتابع مكانه وهو ظاهر
+  var put=function(){try{var y=0;['.top','.map-modes','#springBar','#springAsk','#rainBar'].forEach(function(q){var x=document.querySelector(q),r=x&&x.getBoundingClientRect();if(r&&r.height>0&&r.top>=0&&r.bottom<innerHeight*0.62&&getComputedStyle(x).visibility!=='hidden')y=Math.max(y,r.bottom)});el.style.top=y?Math.round(y+10)+'px':'calc(env(safe-area-inset-top) + 72px)'}catch(e){}};
+  document.body.appendChild(el);['🌱 الربيع محدّث،','آخر صور '+fyDate(asof)].forEach(function(t,i){if(i)el.appendChild(document.createTextNode(' '));var q=document.createElement('span');q.style.whiteSpace='nowrap';q.textContent=t;el.appendChild(q)});put();var pt=setInterval(put,300);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('on')})});
+  setTimeout(function(){el.classList.remove('on');setTimeout(function(){clearInterval(pt);el.remove();st.remove()},500)},7000)};
+tm=setInterval(function(){try{if(mapHidden()||!on())return;if(!asof){load();if(tries>5&&!busy)clearInterval(tm);return}
+  if((localStorage.getItem(KEY)||'')>=asof){clearInterval(tm);return}
+  if(vis('saveCard')||vis('mapTalkBig')||document.querySelector('#sprLegend [data-tip]'))return;
+  clearInterval(tm);localStorage.setItem(KEY,asof);show()}catch(e){clearInterval(tm)}},1500);
+}catch(e){}})();
+</script>
 </body></html>
