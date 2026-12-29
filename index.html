@@ -7321,7 +7321,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     if(roomLoading) return roomLoading;
     roomLoading = new Promise((resolve, reject)=>{
       const sc = document.createElement('script');
-      sc.src = (function(){ try{ return localStorage.getItem('dalil_lab_ptttalk') === '1'; }catch(e){ return false; } })() ? 'room-lab3.js?v=1' : 'room.js?v=40';
+      sc.src = (function(){ try{ return localStorage.getItem('dalil_lab_ptttalk') === '1'; }catch(e){ return false; } })() ? 'room-lab5.js?v=1' : 'room.js?v=40';
       sc.onload = ()=>window.DalilRoom ? resolve(window.DalilRoom) : reject(new Error('room'));
       sc.onerror = ()=>{ roomLoading = null; reject(new Error('room')); };
       document.head.appendChild(sc);
