@@ -6,7 +6,7 @@ on:
       mode:
         description: "check أو apply"
         type: choice
-        options: [check, apply, shot, tester, release, pause, resume, full, status, tcheck, certs, codesdry, codes, customdry, custom]
+        options: [check, apply, shot, tester, release, pause, resume, full, status, tcheck, certs, codesdry, codes, customdry, custom, freecodes]
         default: check
 jobs:
   iap:
@@ -27,23 +27,23 @@ jobs:
           ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           KEY_P8: ${{ secrets.ASC_KEY_P8 || secrets.ASC_KEY_P8_BASE64 }}
           MODE: ${{ inputs.mode }}
-        run: if [ "$MODE" = customdry ]; then DRY=1 python3 tools/asc/custom_code.py; elif [ "$MODE" = custom ]; then python3 tools/asc/custom_code.py; elif [ "$MODE" = codesdry ]; then DRY=1 python3 tools/asc/offer_codes.py; elif [ "$MODE" = codes ]; then python3 tools/asc/offer_codes.py; elif [ "$MODE" = certs ]; then python3 tools/asc/certs.py; elif [ "$MODE" = status ]; then python3 tools/asc/status.py; elif [ "$MODE" = tcheck ]; then python3 tools/asc/tester_check.py; elif [ "$MODE" = pause ]; then STATE=PAUSED python3 tools/asc/phased.py; elif [ "$MODE" = resume ]; then STATE=ACTIVE python3 tools/asc/phased.py; elif [ "$MODE" = full ]; then STATE=COMPLETE python3 tools/asc/phased.py; elif [ "$MODE" = release ]; then python3 tools/asc/release.py; elif [ "$MODE" = tester ]; then python3 tools/asc/tester_invite.py; elif [ "$MODE" = shot ]; then python3 tools/asc/iap_shot.py; else python3 tools/asc/iap_setup.py; fi
+        run: if [ "$MODE" = freecodes ]; then OFFER_NAME="Friends 6 months free" EXPIRES=2027-06-27 python3 tools/asc/offer_codes.py; elif [ "$MODE" = customdry ]; then DRY=1 python3 tools/asc/custom_code.py; elif [ "$MODE" = custom ]; then python3 tools/asc/custom_code.py; elif [ "$MODE" = codesdry ]; then DRY=1 python3 tools/asc/offer_codes.py; elif [ "$MODE" = codes ]; then python3 tools/asc/offer_codes.py; elif [ "$MODE" = certs ]; then python3 tools/asc/certs.py; elif [ "$MODE" = status ]; then python3 tools/asc/status.py; elif [ "$MODE" = tcheck ]; then python3 tools/asc/tester_check.py; elif [ "$MODE" = pause ]; then STATE=PAUSED python3 tools/asc/phased.py; elif [ "$MODE" = resume ]; then STATE=ACTIVE python3 tools/asc/phased.py; elif [ "$MODE" = full ]; then STATE=COMPLETE python3 tools/asc/phased.py; elif [ "$MODE" = release ]; then python3 tools/asc/release.py; elif [ "$MODE" = tester ]; then python3 tools/asc/tester_invite.py; elif [ "$MODE" = shot ]; then python3 tools/asc/iap_shot.py; else python3 tools/asc/iap_setup.py; fi
       # الأكواد: ما تنطبع ولا تنرفع مكشوفة — تتشفّر بمفتاح عام (الخاص عند Claude بس) وتنرفع artifact يوم واحد
       - name: Codes (encrypted)
-        if: ${{ inputs.mode == 'codes' }}
+        if: ${{ inputs.mode == 'codes' || inputs.mode == 'freecodes' }}
         run: |
           test -s out/codes.csv
           cat > pub.pem <<'PEM'
           -----BEGIN PUBLIC KEY-----
-          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA0IzSFniYrHly5uPrM60x
-          UwlEwack77thXqE1s6aCgdIP1LvFAdGS+xpFKXWW8J5ZVjx54qWDs3YaJtEkXOLI
-          JgdkZOrHqvR+/bFluhoBiD6cNyAwKREgupxoy6byWRJk8HQwJQA/+8AJXEtReOp0
-          UxZwR3Kz/4Z+3bbVnFkIDItzGDhMBtgfZXCrnUHTeV53wPQGVDJdF8gA4FMOVG7V
-          ROKHcMg2dFSuKiolsv429+0loFPyno8mv9YDUIKmFWbGGJtp/A7AbmisdDZ0CPcb
-          a1viLRwMVVoPNQoxPX9faeNLb5O7hxxL755neXtBgENSXnkDXBoyqFi3eRtfPCcH
-          J+lDL29jkU0OCIymU5RpMWX3FfAfdyyDMm0RTDOjPvGIUqaV0QQuwBsUSZu4rmBm
-          1muK15w8LQXH4atVVo0OiuRbmcoY/ks4CSAtT2o057SOoZHveTuxPMTsqLPF3QQd
-          sGixCv5Lfsd0MsHk/1DCEzBScNo4rzTtLVcko+Wr3fmDAgMBAAE=
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAmgXyrANYgG5WpBgbb1Qm
+          IBqstw+nImm/nRFlX6Gv/ap/0Y0SfdzpG+TKoikePSFHw4nLAmI6fBsamgDaPzsk
+          naQqJzMuigmoyGKcuB6E+PYM2mnhb9j7dix49ooax8ySOz0eE3eKMDqhUANt04UW
+          cUrH826+RdqqL9CASkMqHQuLIZma9Y1C6ZmI32ADAeXHHEP/O+ep3E91PmPwwh5b
+          GoRfMIkDWV0XqmJSvJdAljOKKhVLevFzSwMLuxJHXNoLbUmL917SaThc+uN14Saf
+          NYV706PyBzxbGAb2scbpfmAxRdU/JSwqWSBL1qjLc/W564uDZhAvd6SUtXgRNpgL
+          AHqrEZ8CUnu7Knh4Bk/EakgZ67ngoElVnLHqtU5JBMLPD4GGMhxhJ0Plm0XLg4Aw
+          8UZahD2bYe8pmldiyiBhN/87YdqkRbAFtzIAjyUDjbyqq0eOsYxVHJSm9YGQ7rDi
+          8DHRw11LhQa53++40t86Hc1Qkes6tBjFaY2OGiv9qbhVAgMBAAE=
           -----END PUBLIC KEY-----
           PEM
           sed -i 's/^ *//' pub.pem
@@ -54,7 +54,7 @@ jobs:
           ls -la out
       # المشفّر بس يروح لفرع مؤقت (offer-enc) — Claude ينزّله ويفك تشفيره ثم يحذف الفرع
       - name: Encrypted codes to temp branch
-        if: ${{ inputs.mode == 'codes' }}
+        if: ${{ inputs.mode == 'codes' || inputs.mode == 'freecodes' }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           cd out && git init -q && git add codes.enc k.enc meta.json && git -c user.name=p -c user.email=p@p commit -qm enc
