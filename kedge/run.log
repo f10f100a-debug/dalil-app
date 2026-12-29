@@ -1,0 +1,215 @@
+::notice::spring layer bbox [39.5, 24.0, 41.0, 25.0] tiles 6
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:107: RuntimeWarning: All-NaN slice encountered
+  dry = np.nanmedian(np.stack(drys), 0); del drys
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:107: RuntimeWarning: All-NaN slice encountered
+  dry = np.nanmedian(np.stack(drys), 0); del drys
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:107: RuntimeWarning: All-NaN slice encountered
+  dry = np.nanmedian(np.stack(drys), 0); del drys
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:107: RuntimeWarning: All-NaN slice encountered
+  dry = np.nanmedian(np.stack(drys), 0); del drys
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+tile 37QEG: now ['2026-12-19', '2026-12-21', '2026-12-23'] t=542s
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:107: RuntimeWarning: All-NaN slice encountered
+  dry = np.nanmedian(np.stack(drys), 0); del drys
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+tile 37QFG: now ['2026-12-19', '2026-12-21', '2026-12-23'] t=981s
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:107: RuntimeWarning: All-NaN slice encountered
+  dry = np.nanmedian(np.stack(drys), 0); del drys
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:107: RuntimeWarning: All-NaN slice encountered
+  dry = np.nanmedian(np.stack(drys), 0); del drys
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+tile 37QGG: now ['2026-12-19', '2026-12-21', '2026-12-23'] t=1355s
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:107: RuntimeWarning: All-NaN slice encountered
+  dry = np.nanmedian(np.stack(drys), 0); del drys
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:107: RuntimeWarning: All-NaN slice encountered
+  dry = np.nanmedian(np.stack(drys), 0); del drys
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:107: RuntimeWarning: All-NaN slice encountered
+  dry = np.nanmedian(np.stack(drys), 0); del drys
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:107: RuntimeWarning: All-NaN slice encountered
+  dry = np.nanmedian(np.stack(drys), 0); del drys
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+tile 37REH: now ['2026-12-21', '2026-12-23', '2026-12-24'] t=1798s
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+tile 37RFH: now ['2026-12-23', '2026-12-24', '2026-12-26'] t=2338s
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+/home/runner/work/dalil-app/dalil-app/tools/fayd/springlayer.py:229: RuntimeWarning: Mean of empty slice
+  n = np.isfinite(b).sum((1, 3)); m = np.nanmean(b, (1, 3))
+tile 37RGH: now ['2026-12-23', '2026-12-24', '2026-12-26'] t=2871s
+seam 37QEG q0: off +0.0057
+seam 37QEG q1: off +0.0057
+seam 37QEG q2: off +0.0057
+seam 37QEG q3: off +0.0058
+seam 37QFG q4: off +0.0001
+seam 37QFG q5: off +0.0005
+seam 37QFG q6: off +0.0001
+seam 37QFG q7: off +0.0001
+seam 37QGG q8: off -0.0010
+seam 37QGG q9: off -0.0013
+seam 37QGG q10: off -0.0010
+seam 37QGG q11: off -0.0011
+seam 37REH q12: off +0.0027
+seam 37REH q13: off +0.0032
+seam 37REH q14: off +0.0028
+seam 37REH q15: off +0.0023
+seam 37RFH q16: off -0.0011
+seam 37RFH q17: off -0.0007
+seam 37RFH q18: off -0.0001
+seam 37RFH q19: off -0.0007
+seam 37RGH q20: off -0.0015
+seam 37RGH q21: off -0.0016
+seam 37RGH q22: off -0.0019
+seam 37RGH q23: off -0.0014
+  pair 37QEG/37REH: d +0.0026 n 40726 → after -0.0003
+  pair 37QEG/37QFG: d +0.0052 n 52959 → after -0.0004
+  pair 37QEG/37REH: d +0.0056 n 50488 → after +0.0021
+  pair 37QEG/37RFH: d -0.0037 n 9489 → after -0.0095
+  pair 37QEG/37QFG: d +0.0061 n 53591 → after +0.0004
+  pair 37QFG/37REH: d -0.0039 n 9493 → after -0.0018
+  pair 37QFG/37RFH: d -0.0001 n 53685 → after -0.0003
+  pair 37QFG/37QGG: d +0.0012 n 53775 → after -0.0003
+  pair 37QFG/37RFH: d +0.0015 n 53785 → after +0.0003
+  pair 37QFG/37RGH: d +0.0082 n 9604 → after +0.0059
+  pair 37QFG/37QGG: d +0.0006 n 53781 → after -0.0005
+  pair 37QGG/37RFH: d +0.0009 n 9604 → after +0.0012
+  pair 37QGG/37RGH: d +0.0007 n 53802 → after -0.0002
+  pair 37QGG/37RGH: d -0.0008 n 53802 → after -0.0008
+  pair 37REH/37RFH: d +0.0061 n 53778 → after +0.0018
+  pair 37REH/37RFH: d +0.0020 n 53480 → after -0.0003
+  pair 37RFH/37RGH: d +0.0005 n 53790 → after -0.0004
+  pair 37RFH/37RGH: d +0.0016 n 53779 → after +0.0003
+seam2 37QEG 00: shift +0.0671 n 0.84 off +0.0057 dates ['2026-12-16', '2026-12-19', '2026-12-21', '2026-12-23']
+seam2 37QEG 01: shift +0.0367 n 0.99 off +0.0057 dates ['2026-12-21', '2026-12-23']
+seam2 37QEG 10: shift +0.0711 n 0.96 off +0.0057 dates ['2026-12-16', '2026-12-16', '2026-12-19', '2026-12-21', '2026-12-23']
+seam2 37QEG 11: shift +0.0433 n 0.98 off +0.0058 dates ['2026-12-16', '2026-12-21', '2026-12-23']
+seam2 37QFG 00: shift +0.0203 n 0.99 off +0.0001 dates ['2026-12-21', '2026-12-23']
+seam2 37QFG 01: shift +0.0192 n 1.00 off +0.0005 dates ['2026-12-21', '2026-12-23']
+seam2 37QFG 10: shift +0.0224 n 0.99 off +0.0001 dates ['2026-12-16', '2026-12-21', '2026-12-23']
+seam2 37QFG 11: shift +0.0153 n 1.00 off +0.0001 dates ['2026-12-21', '2026-12-23']
+seam2 37QGG 00: shift +0.0034 n 1.00 off -0.0010 dates ['2026-12-16', '2026-12-21', '2026-12-23']
+seam2 37QGG 01: shift +0.0042 n 0.95 off -0.0013 dates ['2026-12-11', '2026-12-16', '2026-12-21', '2026-12-23']
+seam2 37QGG 10: shift +0.0077 n 1.00 off -0.0010 dates ['2026-12-16', '2026-12-21', '2026-12-23']
+seam2 37QGG 11: shift +0.0043 n 0.74 off -0.0011 dates ['2026-12-11', '2026-12-16', '2026-12-21', '2026-12-23']
+seam2 37REH 00: shift +0.0120 n 0.98 off +0.0027 dates ['2026-12-16', '2026-12-19', '2026-12-21', '2026-12-23', '2026-12-24']
+seam2 37REH 01: shift +0.0267 n 1.00 off +0.0032 dates ['2026-12-21', '2026-12-23', '2026-12-24']
+seam2 37REH 10: shift +0.0231 n 0.96 off +0.0028 dates ['2026-12-16', '2026-12-19', '2026-12-21', '2026-12-23', '2026-12-24']
+seam2 37REH 11: shift +0.0271 n 0.96 off +0.0023 dates ['2026-12-16', '2026-12-16', '2026-12-19', '2026-12-21', '2026-12-23', '2026-12-24']
+seam2 37RFH 00: shift +0.0222 n 0.99 off -0.0011 dates ['2026-12-21', '2026-12-23', '2026-12-26']
+seam2 37RFH 01: shift +0.0201 n 1.00 off -0.0007 dates ['2026-12-16', '2026-12-21', '2026-12-23', '2026-12-26']
+seam2 37RFH 10: shift +0.0228 n 1.00 off -0.0001 dates ['2026-12-21', '2026-12-23', '2026-12-26']
+seam2 37RFH 11: shift +0.0143 n 1.00 off -0.0007 dates ['2026-12-16', '2026-12-21', '2026-12-23', '2026-12-26']
+seam2 37RGH 00: shift +0.0190 n 1.00 off -0.0015 dates ['2026-12-23', '2026-12-26']
+seam2 37RGH 01: shift +0.0136 n 1.00 off -0.0016 dates ['2026-12-21', '2026-12-23', '2026-12-26']
+seam2 37RGH 10: shift +0.0126 n 1.00 off -0.0019 dates ['2026-12-16', '2026-12-21', '2026-12-23', '2026-12-26']
+seam2 37RGH 11: shift +0.0076 n 1.00 off -0.0014 dates ['2026-12-11', '2026-12-16', '2026-12-21', '2026-12-23', '2026-12-26']
+slope 24.00_39.50: dense→medium 7846 of 22633
+hollow 24.00_39.50: dense→medium 4459 of 14787
+chunk 24.00_39.50 [147205, 135232, 10328, 169]
+slope 24.00_39.75: dense→medium 335 of 5963
+hollow 24.00_39.75: dense→medium 311 of 5628
+chunk 24.00_39.75 [184568, 67508, 5317, 104]
+slope 24.00_40.00: dense→medium 336 of 5781
+hollow 24.00_40.00: dense→medium 820 of 5445
+chunk 24.00_40.00 [166742, 72921, 4625, 303]
+slope 24.00_40.25: dense→medium 448 of 4028
+hollow 24.00_40.25: dense→medium 2059 of 3580
+chunk 24.00_40.25 [178327, 74975, 1521, 0]
+slope 24.00_40.50: dense→medium 23 of 1443
+hollow 24.00_40.50: dense→medium 373 of 1420
+chunk 24.00_40.50 [214333, 75744, 1047, 0]
+slope 24.00_40.75: dense→medium 10 of 1631
+hollow 24.00_40.75: dense→medium 578 of 1621
+chunk 24.00_40.75 [192254, 86874, 1043, 0]
+slope 24.25_39.50: dense→medium 1060 of 3307
+hollow 24.25_39.50: dense→medium 575 of 2247
+chunk 24.25_39.50 [118599, 68850, 1672, 815]
+slope 24.25_39.75: dense→medium 1416 of 9423
+hollow 24.25_39.75: dense→medium 2982 of 8007
+chunk 24.25_39.75 [276024, 160860, 5025, 9]
+slope 24.25_40.00: dense→medium 25 of 447
+hollow 24.25_40.00: dense→medium 22 of 422
+chunk 24.25_40.00 [128622, 27756, 400, 0]
+slope 24.25_40.25: dense→medium 76 of 508
+hollow 24.25_40.25: dense→medium 139 of 432
+chunk 24.25_40.25 [238951, 46213, 293, 0]
+slope 24.25_40.50: dense→medium 96 of 483
+hollow 24.25_40.50: dense→medium 198 of 387
+chunk 24.25_40.50 [155937, 46638, 189, 0]
+slope 24.25_40.75: dense→medium 25 of 1220
+hollow 24.25_40.75: dense→medium 877 of 1195
+chunk 24.25_40.75 [138367, 41840, 318, 0]
+slope 24.50_39.50: dense→medium 934 of 2109
+hollow 24.50_39.50: dense→medium 60 of 1175
+chunk 24.50_39.50 [333336, 85509, 1115, 1213]
+slope 24.50_39.75: dense→medium 520 of 1078
+hollow 24.50_39.75: dense→medium 37 of 558
+chunk 24.50_39.75 [370490, 60013, 521, 88]
+slope 24.50_40.00: dense→medium 264 of 861
+hollow 24.50_40.00: dense→medium 87 of 597
+chunk 24.50_40.00 [419341, 92612, 510, 7]
+slope 24.50_40.25: dense→medium 57 of 215
+hollow 24.50_40.25: dense→medium 43 of 158
+chunk 24.50_40.25 [287853, 34130, 115, 0]
+slope 24.50_40.50: dense→medium 47 of 468
+hollow 24.50_40.50: dense→medium 316 of 421
+chunk 24.50_40.50 [215590, 34129, 105, 0]
+slope 24.50_40.75: dense→medium 58 of 97
+hollow 24.50_40.75: dense→medium 27 of 39
+chunk 24.50_40.75 [61811, 8557, 12, 0]
+slope 24.75_39.50: dense→medium 2466 of 2477
+hollow 24.75_39.50: dense→medium 4 of 11
+chunk 24.75_39.50 [391596, 80303, 7, 0]
+slope 24.75_39.75: dense→medium 1664 of 2051
+hollow 24.75_39.75: dense→medium 58 of 387
+chunk 24.75_39.75 [685599, 152019, 329, 0]
+slope 24.75_40.00: dense→medium 219 of 897
+hollow 24.75_40.00: dense→medium 122 of 678
+chunk 24.75_40.00 [320139, 42559, 556, 21]
+slope 24.75_40.25: dense→medium 167 of 631
+hollow 24.75_40.25: dense→medium 117 of 464
+chunk 24.75_40.25 [306986, 39506, 347, 0]
+slope 24.75_40.50: dense→medium 58 of 269
+hollow 24.75_40.50: dense→medium 77 of 211
+chunk 24.75_40.50 [201033, 29619, 134, 17]
+slope 24.75_40.75: dense→medium 94 of 108
+hollow 24.75_40.75: dense→medium 2 of 14
+chunk 24.75_40.75 [383825, 45681, 12, 0]
+::notice::spring chunks 24 asof 2026-12-26 t=3081s
+::notice::sat chunks 15
