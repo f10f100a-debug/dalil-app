@@ -1,0 +1,42 @@
+# تجربة 29 ديسمبر: طريقة التدريج (SEAM2) على مناطق صغيرة — النتيجة بفرع seam2-out بس، ولا طبقة تتغيّر
+name: Seam2 trial
+on: { push: { branches: [try-seam2] } }
+permissions: { contents: write }
+jobs:
+  parts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { i: hejaz, bbox: "39.25,22.25,41.25,23.5" }
+          - { i: kedge, bbox: "39.5,24,41,25" }
+          - { i: zulfi, bbox: "46,25.75,47.25,27" }
+          - { i: turki, bbox: "42.25,27.5,43.5,28.25" }
+          - { i: taysiyah, bbox: "44.5,27.5,45,27.75" }
+          - { i: suwaj, bbox: "43,25,43.5,25.25" }
+          - { i: shail, bbox: "41.5,26.5,42.25,27" }
+          - { i: shield, bbox: "43.75,23.25,45,24.75" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
+      - run: rm -rf tools && mv .core/tools tools && rm -rf .core && pip install --quiet rasterio numpy pillow
+      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_OUT: out, SPRING_WETFIX: "1", SPRING_SHIFT: "1", SPRING_SHIFT_K: "0.5", SPRING_SEAM: "1", SPRING_SEAM2: "1", SPRING_DENSE: "0.14", SPRING_SLOPE: "12", SPRING_PERSIST: "1", SPRING_HOLLOW: "1" }
+        run: |
+          set -o pipefail
+          python3 tools/fayd/springlayer.py 2>&1 | grep -v "^diag" | tee run.log
+          mv run.log out/run.log
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.i }}", path: out/, retention-days: 3 }
+  collect:
+    needs: parts
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: o }
+      - run: |
+          cd o && git init -q && git checkout -q -b s && git add . && git -c user.name=dalil-bot -c user.email=ci@dalil commit -qm "seam2 trial"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" s:seam2-out
