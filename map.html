@@ -2974,7 +2974,7 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
     const show=()=>{busyPct=Math.round(100*ok/Math.max(tot,1));try{offRender()}catch(e){}};
     const save=()=>{const P=LS('dalil_spring_prog')||{};P[r.id]={g:gen,i};LS('dalil_spring_prog',P)};
     const one=()=>{if(navigator.onLine===false||busyReg!==r||fail>Math.max(30,tot*.05))return Promise.resolve();const k=q[i++];if(!k)return Promise.resolve();
-      return fetch(BASE+'t/c/'+k+'.png'+V+'&dl=1').then(x=>{if(!x.ok&&x.status!==404)fail++}).catch(()=>{fail++}).then(()=>{ok++;if(ok%25===0){show();save()}return one()})};
+      return (window.__gFetch||fetch)(BASE+'t/c/'+k+'.png'+V+'&dl=1').then(x=>{if(!x.ok&&x.status!==404)fail++}).catch(()=>{fail++}).then(()=>{ok++;if(ok%25===0){show();save()}return one()})};
     show();
     Promise.all([one(),one(),one(),one()]).then(()=>{
       if(busyReg===r){
@@ -3925,6 +3925,44 @@ tm=setInterval(function(){try{if(mapHidden()||!on())return;if(!asof){load();if(t
   if((localStorage.getItem(KEY)||'')>=asof){clearInterval(tm);return}
   if(vis('saveCard')||vis('mapTalkBig')||document.querySelector('#sprLegend [data-tip]'))return;
   clearInterval(tm);localStorage.setItem(KEY,asof);show()}catch(e){clearInterval(tm)}},1500);
+}catch(e){}})();
+</script>
+<script>
+// 30 ديسمبر (تجربة dalil_lab_ground1، شاشة سيارة أبو مالك: وصل الربيع والرادار والأرضية لا): الأرضية أول
+//   1) أول طلب للأرضية لو فشل كان يبقى فاشل لين تنقفل الصفحة ← نعيده بعد 3 ث ثم أبطأ، وأول ما يرجع النت
+//   2) حفظ الربيع للبر ينتظر لين توصل الأرضية، ولو النت ضعيف يمشي وحدة وحدة. المناطق المحفوظة ما تنلمس
+(function(){try{if(localStorage.getItem('dalil_lab_ground1')!=='1')return}catch(e){return}
+try{var W=[3000,6000,12000,20000,30000],ST={},lastErr=0,ema=0,busyAt=0,run=0,pend=0;
+// عدد طلبات الأرضية اللي لسه ما وصلت
+maplibregl.addProtocol('pmtiles',function(p,t){var q=pmProtocol.tile(p,t);if(q&&q.then){pend++;var d=function(){pend--};q.then(d,d)}return q});
+var ids=function(){var o=[];try{activeRegions.forEach(function(r){if(!savedUrls[r])o.push('vt-'+r,'hs-'+r)})}catch(e){}return o};
+var ok=function(){try{return glReady&&!!gl.style}catch(e){return false}};
+// ينسى الطلبات الفاشلة بس، واللي وصل يبقى
+var purge=function(u){try{var a=pmProtocol.get(u),c=a&&a.cache&&a.cache.cache;if(!c)return;c.forEach(function(v,k){var d=v&&v.data;if(d&&d.then)d.then(null,function(){if(c.get(k)===v)c.delete(k)})})}catch(e){}};
+var onErr=function(e){try{var id=e&&e.sourceId;if(!/^(vt|hs)-/.test(id||'')||ids().indexOf(id)<0)return;var s=ST[id]||(ST[id]={n:0,due:0,bad:{}});lastErr=s.at=Date.now();
+  var src=gl.getSource(id);if(src&&src.url)purge(String(src.url).slice(10));
+  var t=e.tile&&e.tile.tileID&&e.tile.tileID.canonical;if(t)s.bad[t.z+'/'+t.x+'/'+t.y]={z:t.z,x:t.x,y:t.y};else s.head=1;
+  if(!s.due)s.due=s.at+W[Math.min(s.n,W.length-1)]}catch(x){}};
+var tick=function(){try{if(!ok()||navigator.onLine===false||mapHidden())return;var L=ids(),now=Date.now();
+  Object.keys(ST).forEach(function(id){var s=ST[id];if(L.indexOf(id)<0){delete ST[id];return}
+    if(!s.due){if(s.n&&now-s.at>60000)s.n=0;return}
+    if(now<s.due)return;var src=gl.getSource(id);if(!src)return;s.due=0;s.n++;
+    if(s.head&&!src.tiles){s.head=0;s.bad={};src.setUrl(src.url);return}
+    s.head=0;var B=Object.keys(s.bad).map(function(k){return s.bad[k]});s.bad={};if(!B.length)return;if(id.slice(0,2)==='vt'){if(gl.refreshTiles)gl.refreshTiles(id,B);return}
+    // التضاريس صور: refreshTiles يرسم القطعة قبل ما توصل صورتها ويطلع خطأ، فنعيدها كأنها أول مرة
+    var tm=gl.style.tileManagers&&gl.style.tileManagers[id],V=tm&&tm._inViewTiles;if(V&&tm._reloadTile)V.getAllIds().forEach(function(k){var x=V.getTileById(k);if(x&&x.state==='errored')tm._reloadTile(k,'loading')})})}catch(e){}};
+var hook=function(){if(!ok()){setTimeout(hook,300);return}gl.on('error',onErr);
+  // فشل قبل ما نربط: المصدر مكتمل بدون بيانات
+  ids().forEach(function(id){try{var src=gl.getSource(id);if(src&&!src.tiles&&src.loaded())onErr({sourceId:id})}catch(e){}});
+  setInterval(tick,1000)};hook();
+window.addEventListener('online',function(){Object.keys(ST).forEach(function(id){if(ST[id].due)ST[id].due=Date.now()+500})});
+var busy=function(){try{if(!ok()||mapHidden())return false;return pend>0||ids().some(function(id){return !!(ST[id]&&ST[id].due)})}catch(e){return false}};
+window.__gBusy=busy;
+window.__gFetch=function(u){return new Promise(function(res,rej){var go=function(){var b=busy(),now=Date.now();if(!b)busyAt=0;else if(!busyAt)busyAt=now;
+    // حد الانتظار 45 ث عشان الحفظ ما يوقف للأبد
+    if((b&&now-busyAt<45000)||run>=((b||ema>1200||now-lastErr<60000)?1:4)){setTimeout(go,300);return}
+    run++;var t=now,end=function(){run--;ema=ema?ema*.8+(Date.now()-t)*.2:Date.now()-t};
+    fetch(u).then(function(r){end();res(r)},function(e){end();rej(e)})};go()})};
 }catch(e){}})();
 </script>
 </body></html>
