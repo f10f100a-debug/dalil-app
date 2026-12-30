@@ -1,36 +1,12 @@
 name: Try area
 on: { push: { branches: [try-badr] } }
-permissions: { contents: read }
+permissions: { contents: write, actions: read }
 jobs:
-  img:
+  out:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: core, sparse-checkout: tools }
-      - env: { CDSE_CLIENT_ID: "${{ secrets.CDSE_CLIENT_ID }}", CDSE_CLIENT_SECRET: "${{ secrets.CDSE_CLIENT_SECRET }}" }
-        run: pip install --quiet rasterio numpy && python3 fetch29.py
-      - uses: actions/upload-artifact@v4
-        with: { name: n29, path: n29/, retention-days: 3 }
-  scan:
-    needs: img
-    runs-on: ubuntu-latest
-    timeout-minutes: 170
-    strategy: { fail-fast: false, matrix: { v: [same, zone] } }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
       - uses: actions/download-artifact@v4
-        with: { name: n29, path: n29 }
-      - run: rm -rf tools && mv .core/tools tools && rm -rf .core && pip install --quiet rasterio numpy pillow && python3 patch.py ${{ matrix.v }}
-      - env: { SPRING_BBOX: "37.75,23.25,39.0,24.5", SPRING_OUT: out, SPRING_WETFIX: "1", SPRING_SHIFT: "1", SPRING_SHIFT_K: "0.5", SPRING_SEAM: "1", SPRING_SEAM2: "1", SPRING_DENSE: "0.14", SPRING_SLOPE: "12", SPRING_PERSIST: "1", SPRING_HOLLOW: "1" }
-        run: |
-          set -o pipefail
-          python3 tools/fayd/springlayer.py 2>&1 | grep -v "^diag"
-          python3 -c "import json;json.dump({'bbox':[37.75,23.25,39.0,24.5]},open('out/part.json','w'))"
-      - uses: actions/upload-artifact@v4
-        with: { name: "${{ matrix.v }}", path: out/, retention-days: 5 }
-      - uses: actions/upload-artifact@v4
-        with: { name: "raw-${{ matrix.v }}", path: raw/, retention-days: 5 }
+        with: { path: o, run-id: "52807167457", github-token: "${{ github.token }}" }
+      - run: |
+          rm -rf o/n29 o/raw-*; cd o; git init -q; git checkout -q -b badr-out; git add .; git -c user.name=dalil-bot -c user.email=ci@dalil commit -qm out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" badr-out
