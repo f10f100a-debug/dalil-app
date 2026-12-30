@@ -1,30 +1,47 @@
 name: Try hidden
 on: { push: { branches: [try-hidden] } }
-permissions: { contents: write, actions: read }
+permissions: { contents: write }
 jobs:
-  out:
+  parts:
     runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { i: a, bbox: "39.75,22.5,40,22.75" }
+          - { i: b, bbox: "41,19.5,41.75,20" }
+          - { i: c, bbox: "41.25,21.5,41.5,22" }
+          - { i: d, bbox: "36.5,27,37.25,27.75" }
+          - { i: e, bbox: "36.75,26.25,37.5,27" }
+          - { i: f, bbox: "37.25,25.25,37.5,25.5" }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { path: parts, pattern: "spring-*", run-id: "52585127989", github-token: "${{ github.token }}" }
-      - run: |
-          git fetch -q --depth 1 origin spring-lab && git show FETCH_HEAD:index.json > /tmp/ix.json
+      - uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
+      - run: rm -rf tools && mv .core/tools tools && rm -rf .core && pip install --quiet rasterio numpy pillow && sed -i 's/    near = lambda la, lo: any(.*/    near = lambda la, lo: True/' tools/fayd/springlayer.py && grep -c "near = lambda la, lo: True" tools/fayd/springlayer.py
+      - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_OUT: out, SPRING_WETFIX: "1", SPRING_SHIFT: "1", SPRING_SHIFT_K: "0.5", SPRING_SEAM: "1", SPRING_SEAM2: "1", SPRING_DENSE: "0.14", SPRING_SLOPE: "12", SPRING_PERSIST: "1", SPRING_HOLLOW: "1" }
+        run: |
+          set -o pipefail
+          python3 tools/fayd/springlayer.py 2>&1 | grep -v "^diag" > run.log || { echo failed; exit 1; }
           python3 - <<'P'
-          import json,glob,os,shutil,urllib.request,urllib.parse,time
-          un=json.load(open('/tmp/ix.json'))['unc'];os.makedirs('o/sat',exist_ok=True)
-          for k in un:
-              f=glob.glob(f'parts/**/sat/{k}.webp',recursive=True);print(k,f)
-              if f:shutil.copy(f[0],'o/sat/')
-          R={}
-          pts=[(k,float(k[:5])+.125,float(k[6:])+.125) for k in un]
-          for name,b,x in(('arch','https://archive-api.open-meteo.com/v1/archive?',{'start_date':'2026-10-15','end_date':'2026-12-27'}),('gfs','https://historical-forecast-api.open-meteo.com/v1/forecast?',{'start_date':'2026-10-15','end_date':'2026-12-28'}),('dry25','https://archive-api.open-meteo.com/v1/archive?',{'start_date':'2025-10-15','end_date':'2025-12-27'})):
-              q=dict(x,latitude=','.join(str(p[1]) for p in pts),longitude=','.join(str(p[2]) for p in pts),daily='precipitation_sum',timezone='Asia/Riyadh')
-              for t in range(4):
-                  try:
-                      j=json.load(urllib.request.urlopen(b+urllib.parse.urlencode(q),timeout=120));R[name]={p[0]:[d['daily']['time'],d['daily']['precipitation_sum']] for p,d in zip(pts,j)};break
-                  except Exception as e:print(name,e);time.sleep(65)
-          json.dump(R,open('o/rain.json','w'))
+          import glob,os,numpy as np
+          for f in glob.glob('raw/*.npz'):
+              z=np.load(f);o={}
+              for k in ('f','f2','d','veg','man'):
+                  if k in z:
+                      a=z[k][::5,::5];o[k]=a
+              np.savez_compressed('out/'+os.path.basename(f),**o)
           P
-          cd o && git init -q && git checkout -q -b t && git add . && git -c user.name=dalil-bot -c user.email=ci@dalil commit -qm "hidden squares images + rain"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "t:hidden-out"
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.i }}", path: out/, retention-days: 3 }
+  collect:
+    needs: parts
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: o }
+      - run: |
+          cd o && git init -q && git checkout -q -b s && git add . && git -c user.name=dalil-bot -c user.email=ci@dalil commit -qm "hidden trial"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" s:hidden-out
