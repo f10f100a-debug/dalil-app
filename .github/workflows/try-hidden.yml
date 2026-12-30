@@ -19,7 +19,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
-      - run: rm -rf tools && mv .core/tools tools && rm -rf .core && pip install --quiet rasterio numpy pillow && sed -i 's/    near = lambda la, lo: any(.*/    near = lambda la, lo: True/' tools/fayd/springlayer.py && grep -c "near = lambda la, lo: True" tools/fayd/springlayer.py
+      - run: |
+          rm -rf tools && mv .core/tools tools && rm -rf .core && pip install --quiet rasterio numpy pillow
+          sed -i 's/    near = lambda la, lo: any(.*/    near = lambda la, lo: True/' tools/fayd/springlayer.py
+          grep -c "near = lambda la, lo: True" tools/fayd/springlayer.py
       - env: { SPRING_BBOX: "${{ matrix.bbox }}", SPRING_OUT: out, SPRING_WETFIX: "1", SPRING_SHIFT: "1", SPRING_SHIFT_K: "0.5", SPRING_SEAM: "1", SPRING_SEAM2: "1", SPRING_DENSE: "0.14", SPRING_SLOPE: "12", SPRING_PERSIST: "1", SPRING_HOLLOW: "1" }
         run: |
           set -o pipefail
