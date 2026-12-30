@@ -2,11 +2,29 @@ name: Try area
 on: { push: { branches: [try-badr] } }
 permissions: { contents: write, actions: read }
 jobs:
-  out:
+  merge:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
-      - uses: actions/download-artifact@v4
-        with: { path: o, run-id: "52807167457", github-token: "${{ github.token }}" }
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: f10f100a-debug/dalil-core, token: "${{ secrets.CORE_TOKEN }}", path: .core, sparse-checkout: tools }
+      - run: rm -rf tools && mv .core/tools tools && rm -rf .core && pip install --quiet numpy pillow scipy rasterio
       - run: |
-          rm -rf o/n29 o/raw-*; cd o; git init -q; git checkout -q -b badr-out; git add .; git -c user.name=dalil-bot -c user.email=ci@dalil commit -qm out
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" badr-out
+          mkdir prev && git fetch -q --depth 1 origin spring-data && git archive FETCH_HEAD | tar -x -C prev
+          git fetch -q --depth 1 origin badr-out && mkdir bo parts && git archive FETCH_HEAD | tar -x -C bo && mv bo/zone parts/spring-0
+          python3 blend.py parts/spring-0 prev
+          python3 - <<'P'
+          import json
+          p='tools/fayd/spring_pick.json';j=json.load(open(p));j['show']=sorted(set(j.get('show',[]))|{'23.25_38.50','23.25_38.75','23.50_38.25','23.75_38.25','24.00_38.00','24.00_38.25','24.25_38.00','24.25_38.25'});json.dump(j,open(p,'w'))
+          P
+          python3 tools/fayd/spring_merge.py prev parts outd
+          python3 tools/fayd/spring_fayd.py outd && python3 tools/fayd/spring_satpick.py outd && python3 tools/fayd/spring_satfade.py outd && python3 tools/fayd/spring_tiles.py outd
+          mkdir -p farms && git fetch -q --depth 1 origin farms-data && git archive FETCH_HEAD | tar -x -C farms
+          python3 tools/fayd/spring_fayd2.py outd farms data/fayd-sites.json outd/fayd-spr2.json
+          python3 tools/fayd/spring_blobs.py outd; python3 tools/fayd/spring_nafud.py outd
+          diff <(cd prev && find . -type f | sort) <(cd outd && find . -type f | sort) | head -20
+          python3 -c "import json;a=json.load(open('prev/index.json'));b=json.load(open('outd/index.json'));k=lambda j:{tuple(c[:2]):c[2] for c in j['chunks']};A,B=k(a),k(b);print('changed',sorted(x for x in set(A)|set(B) if A.get(x)!=B.get(x)));print('unc new',set(b['unc'])-set(a['unc']),'gone',set(a['unc'])-set(b['unc']),b['asof'],b['gen'])"
+      - run: |
+          cd outd && git init -q && git checkout -q -b spring-lab && git add . && git -c user.name=dalil-bot -c user.email=ci@dalil commit -qm "lab: badr-yanbu 29 Dec"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" spring-lab
