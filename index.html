@@ -105,7 +105,7 @@ html.car body.lab-mapfull.on-track #trackToolsPanel.open{left:0!important;right:
 var F=window.fetch;if(!F)return;
 var M=[['https://api.open-meteo.com/v1/forecast?','https://dalilbarr.com/om/f?'],['https://air-quality-api.open-meteo.com/v1/air-quality?','https://dalilbarr.com/om/a?']];
 window.fetch=function(u,o){try{if(typeof u==='string'){for(var i=0;i<M.length;i++){if(u.indexOf(M[i][0])===0){var orig=u,p=M[i][1]+u.slice(M[i][0].length).replace(/((?:^|&)(?:latitude|longitude)=)([^&]*)/g,function(_,k,v){return k+v.replace(/\d+\.\d+/g,function(n){return (+n).toFixed(2)})});
-return F.call(window,p,o).then(function(r){return r&&r.ok?r:F.call(window,orig,o)},function(e){if(o&&o.signal&&o.signal.aborted)throw e;return F.call(window,orig,o)})}}}}catch(e){}
+orig=M[i][0]+p.slice(M[i][1].length);return F.call(window,p,o).then(function(r){return r&&r.ok?r:F.call(window,orig,o)},function(e){if(o&&o.signal&&o.signal.aborted)throw e;return F.call(window,orig,o)})}}}}catch(e){}
 return F.apply(window,arguments)};})();
 </script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="دليل — بوصلة البر">
@@ -200,6 +200,17 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;window._
 (function(){try{if(localStorage.getItem('dalil_lab_fontsz')==='1'){var v=localStorage.getItem('dalil_fs');if(v==='1'||v==='2')document.documentElement.classList.add('fs'+v)}}catch(e){}})();
 // 13 ديسمبر (أبو مالك «عمم» + تنظيف): تجارب انتهت أو تعممت — نمسح مفاتيحها عشان المعممة تشتغل بإعدادها الافتراضي والفحص يطفى
 try{['dalil_lab_gshort','dalil_lab_orientfix','dalil_lab_owner','dalil_lab_fylbl','dalil_lab_sprweak','dalil_lab_satgap','dalil_lab_grow','dalil_lab_andlite','dalil_lab_obvid','dalil_lab_brdbg','dalil_br_wrtest','dalil_lab_bootdiag','dalil_lab_glite'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+// 29 ديسمبر (أبو مالك «نعم»): ميزات 1.14 تشتغل لحالها لأصحاب التطبيق 1.14 وأحدث بس (الأندرويد والمتصفح و1.13 ما يتغيّر عليهم شي).
+//   كل ميزة تنشغّل مرة وحدة (dalil_on114)، واللي يطفيها من التجارب تبقى مطفية. للإيقاف عند الكل: حط اسمها بـOFF114 وارفع الصفحة
+(function(){try{var m=/DalilApp\/(\d+)\.(\d+)/.exec(navigator.userAgent);if(!m||(+m[1])*1000+(+m[2])<1014)return;
+  var ON114=['kcplus','mapfiles','basemap','pagebak','ptttalk','dayfirst','roomtrail'],OFF114=[];
+  var K='dalil_on114',o={},ch=0;try{o=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
+  ON114.forEach(function(k){if(OFF114.indexOf(k)>=0||o[k])return;if(localStorage.getItem('dalil_lab_'+k)===null)localStorage.setItem('dalil_lab_'+k,'1');o[k]=1;ch=1});
+  OFF114.forEach(function(k){if(o[k]){localStorage.removeItem('dalil_lab_'+k);delete o[k];ch=1}});
+  if(ch)localStorage.setItem(K,JSON.stringify(o))}catch(e){}})();
+// سطور التشخيص: المشاكل مرة باليوم لكل جهاز، والسليم من 2٪ بس (سجل الأخطاء حده 40 سطر للشبكة)
+window.__dg=function(s,m){try{if(!localStorage.getItem('dalil_on114'))return true;var bad=/none|attach|err|fail|timeout|ok:0|part:1|bad:[^\s]/i.test(String(m)),d=new Date().toISOString().slice(0,10),o=JSON.parse(localStorage.getItem('dalil_dg')||'{}');if(o.r===undefined)o.r=Math.floor(Math.random()*100);
+  var go=(bad||o.r<2)&&o[s]!==d;if(go)o[s]=d;localStorage.setItem('dalil_dg',JSON.stringify(o));return go}catch(e){return false}};
 // تطبيق المظهر قبل رسم الصفحة لتجنّب الوميض الأبيض ليلًا.
 (function(){var p='auto';try{p=localStorage.getItem('dalil_theme')||(localStorage.getItem('dalil_lab_dayfirst')==='1'?'light':'auto')}catch(e){}
 var t=p==='auto'?(function(){var q={lat:24.71,lng:46.68};try{var v=JSON.parse(localStorage.getItem('dalil_sun_pos')||'null');if(v&&isFinite(v.lat)&&isFinite(v.lng))q=v}catch(e){}return (function(a,b,d){var r=Math.PI/180,J=+d/864e5+2440587.5,s=2451545.0009-b/360+Math.round(J-2451545.0009+b/360),M=(357.5291+.98560028*(s-2451545))%360,L=(M+102.9372+1.9148*Math.sin(M*r)+.02*Math.sin(2*M*r)+180)%360,t=s+.0053*Math.sin(M*r)-.0069*Math.sin(2*L*r),e=Math.asin(Math.sin(L*r)*Math.sin(23.44*r)),w=Math.acos((Math.sin(-.833*r)-Math.sin(a*r)*Math.sin(e))/(Math.cos(a*r)*Math.cos(e)))/(2*Math.PI);return J<t-w||J>t+w})(q.lat,q.lng,new Date())?'dark':'light'})():p;
@@ -2512,8 +2523,6 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
       box = document.createElement('div'); box.id = 'labBox'; box.style.cssText = 'margin-top:10px;text-align:right;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;line-height:1.9';
       const LABS = [['dalil_lab_ipad', '📱 واجهة الآيباد (1.14): الصفحات أعرض، وبطاقات الخريطة بالزاوية بدل ما تنمد'],
     ['dalil_lab_kcplus', '🔐 رقم دليل بلس والمنطقة المجانية بخزنة الجوال (1.14): حذف التطبيق ما يصفّرهم'],
-    ['dalil_lab_fyhere', '📍 بطاقة النقطة: ربيع النقطة نفسها أول، وبعدها أقرب فيضة باسمها وبعدها'],
-    ['dalil_lab_sprnews', '🌱 شريط «الربيع محدّث» أول ما تفتح طبقة الربيع بعد كل تحديث'],
     ['dalil_lab_dayfirst', '☀️ النهاري هو الأصل (بدل التلقائي) + ألوان الخريطة ترجع صح بعد الليلي'], ['dalil_lab_mapfiles', '🗂️ خرائط المناطق كملفات داخل التطبيق (1.14): الآيفون ما يمسحها، والمحفوظة تنتقل لحالها'], ['dalil_lab_bigtxt', '🔠 الخريطة بالخط الكبير (أندرويد: الأزرار والنصوص ما تتداخل لما خط الجوال مكبّر)'], ['dalil_lab_pagebak', '🧭 نسخة احتياطية داخل التطبيق (1.14): لو دليل ما فتح من النت يفتح نسخته اللي بالجوال، وأماكنك تنحفظ بخزنة الجوال'], ['dalil_lab_basemap', '🗺️ الأرضية المبسطة داخل التطبيق (1.14): الخريطة ما تطلع فاضية بدون نت'], ['dalil_lab_ptttalk', '🎙️ اللاسلكي: إشارة «أتكلم» توصل للربع أول ما تضغط (ما يتكلم اثنين مع بعض) + ما يعلق لو تأخرت رسالة — فعّلها بكل الجوالات'], ['dalil_lab_roomtrail', '🚙 غرفة الرحلة: مسار كل واحد من الربع + مسار البر لأي واحد'], ['dalil_lab_advwk', '🏕️ المستشار: «وين أحسن طلعة هالويكند؟» — أماكنك والفياض الخضرا حسب الجو'], ['dalil_lab_mapmem', '🗺️ الخريطة أخف على الجوال (ما تطيح عند التكبير، ولو طاحت ترجعك لنفس المكان)'], ['dalil_lab_water', '💧 ماء الغدران والخباري (حائل والقصيم) داخل زر «السيول»'], ['dalil_lab_fyalias', '🏷️ أسماء الفياض اللي صححتها: البقع جنب الشفلحية «فيضة الشفلحية»، و«فيضة نعيمة» بدل نعمة، و«فيضة نعمة» بالبقعة اللي حددتها'], ['dalil_lab_fontsz', '🔠 حجم الكتابة: عادي / كبير / كبير جدًا (يطلع أول الإعدادات)'], ['dalil_lab_satlink', '📡 زر «صورة القمر» لأي نقطة بالخريطة (يفتح صورة آخر أسبوعين للنقطة نفسها)'], ['dalil_lab_mapgone', '🗺️ لو الآيفون مسح خرائط المناطق المحفوظة: ينبهك بوضوح «انمسحت» عشان تنزّلها قبل البر'], ['dalil_lab_springlab', '🌱 طبقة ربيع تجريبية (صور أحدث مع تصحيح المبالغة)'], ['dalil_lab_wxifs', '🌡️ حرارة الليل أدق: من نموذج أدق للبر (يطفّي تصحيح المحطات)'], ['dalil_lab_mytracks', '🛤️ دروبي: رحلاتك المسجّلة («ابدأ التسجيل») على دروب مو مرسومة تطلع بالخريطة ويستخدمها مسار البر — كلها بجوالك'], ['dalil_lab_wxobs', '🌡️ الأجواء أدق: حرارة مصححة بالرصد، «صحو» بدل الغيم الخفيف، واسم مكانك فوق الحرارة'], ['dalil_lab_fyconf', '🛰️ ثقة «خضرة جديدة» (واضحة / تحتاج تأكيد مع السبب / مزرعة)']];   // 29 نوفمبر 2 ص (أبو مالك: «سوه»): شلنا المعمّمة (43) و«فتح أسرع» — الميزات نفسها باقية
       const get = k=>{ try{ if(k === 'dalil_lab_icons') return localStorage.getItem(k) !== '0';
         if(k === 'dalil_lab_font') return localStorage.getItem(k) !== '0';
@@ -10063,6 +10072,7 @@ window.addEventListener('pointerdown',function(e){try{if(!LAB()||!(window.__pttB
     return n}catch(e){return -1}}
   // سطر فحص للتجربة: أعداد بس (ولا اسم ولا موقع)
   function dg(r,n){try{var o={};try{o=JSON.parse(r.v||'{}')}catch(e){}var c=function(x){try{return JSON.parse(x||'[]').length}catch(e){return -1}};
+    if(window.__dg&&!window.__dg('pagebak','ok:'+(r.ok?1:0)+' part:'+(o.part||0)))return;
     var b=JSON.stringify({msg:'ok:'+(r.ok?1:0)+' len:'+((r.v||'').length)+' k:'+c(o.dalil_places)+' off:'+(Array.isArray(o.off)?o.off.length:'-')+' car:'+(o.dalil_car?1:0)+' offc:'+(o.offc||0)+' part:'+(o.part||0)+' here:'+c(localStorage.getItem('dalil_places'))+' herecar:'+(localStorage.getItem('dalil_car')?1:0)+' n:'+n+' ua:'+navigator.userAgent.slice(-14),src:'pagebak',ver:'boot-diag',page:'index'});
     navigator.sendBeacon&&navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err',new Blob([b],{type:'text/plain'}))}catch(e){}}
   var got=false,prev=window.__dalilKc;
@@ -10086,7 +10096,7 @@ window.addEventListener('pointerdown',function(e){try{if(!LAB()||!(window.__pttB
   function S(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
   var TOK=/^[0-9a-f-]{36}$/i;
   function okHome(s){try{var h=JSON.parse(s);return !!h&&isFinite(h.lat)&&isFinite(h.lng)&&isFinite(h.t)&&Math.abs(h.lat)<=90&&Math.abs(h.lng)<=180}catch(e){return false}}
-  function log(m){try{var b=JSON.stringify({msg:String(m).slice(0,240),src:'kcplus',ver:'boot-diag',page:'index'});navigator.sendBeacon&&navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err',new Blob([b],{type:'text/plain'}))}catch(e){}}
+  function log(m){try{if(window.__dg&&!window.__dg('kcplus',m))return;var b=JSON.stringify({msg:String(m).slice(0,240),src:'kcplus',ver:'boot-diag',page:'index'});navigator.sendBeacon&&navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err',new Blob([b],{type:'text/plain'}))}catch(e){}}
   var lastT=null,lastH=null;
   function sync(){try{var t=L('dalil_plus_tok'),h=L('dalil_pw_home');
     if(t&&TOK.test(t)&&t!==lastT){lastT=t;put('plus_tok',t)}
