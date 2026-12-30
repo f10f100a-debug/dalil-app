@@ -2032,7 +2032,16 @@ function updateFaydCard(){const el=$('#navFayd'),b=$('#satNav');if(!el||!b)retur
     else if(r){t='🏜️ ما فيها خضرة جديدة حتى الآن';c='dry'}
     else{t='🏜️ ما عندنا قراءة حديثة لها';c='dry'}
     if(r&&r[6])t+=' · صورة '+fyDate(r[6]);
-    const fyShow=t2=>{if(fyKey!==key)return;el.textContent=t2;el.className='nav-fayd'+(c?' '+c:'');el.hidden=false;satPoint={lat:D.sites[hit][1],lng:D.sites[hit][2]};b.hidden=false;try{syncNavCardSpace()}catch(e){}};
+    let fyShow=t2=>{if(fyKey!==key)return;el.textContent=t2;el.className='nav-fayd'+(c?' '+c:'');el.hidden=false;satPoint={lat:D.sites[hit][1],lng:D.sites[hit][2]};b.hidden=false;try{syncNavCardSpace()}catch(e){}};
+    // 30 ديسمبر (تجربة dalil_lab_fyhere، أبو مالك «نعم»): البطاقة تتكلم عن أقرب فيضة (لين 1.5 كم) كأنها النقطة نفسها، فتقول «ما فيها خضرة» والدبوس على أخضر.
+    // الحين: حالة النقطة نفسها أول (لو خضراء بطبقة الربيع)، وبعدها الفيضة باسمها وبعدها عنك. المزارع والزيارات الميدانية ما تتغيّر
+    let HR=false;try{HR=localStorage.getItem('dalil_lab_fyhere')==='1'}catch(_){}
+    if(HR&&best>=.15&&!D.farm.has(hit)&&!(r&&r[5]===10)){const base=fyShow,nm=String(D.sites[hit][0]),far=best<.995?Math.round(best*100)*10+' م':best.toFixed(1)+' كم';
+      fyShow=t2=>{if(fyKey!==key)return;let u=t2.replace(/^[^\u0600-\u06FF]+/,'');if(/^قاع/.test(nm))u=u.replace(/ما فيها/,'ما فيه').replace(/لها/,'له');u=nm+' ('+far+' عن نقطتك): '+u;base(u);
+        const at=window.__springAt,lv=window.__springHere;if(!at||!lv)return;
+        at(p).then(async full=>{if(!full||/^(🔒|🌫️)/.test(full))return;const h=await lv(p);if(!h||fyKey!==key)return;
+          const top=/^📍|النفود/.test(full)?full:h.t+' هنا · صورة '+fyDate(h.asof),d=document.createElement('span');d.className=el.className;d.style.display='block';d.textContent=u;
+          el.className='nav-fayd';el.textContent=top;el.appendChild(d);try{syncNavCardSpace()}catch(e){}}).catch(()=>{})}}
     const fyL=true;
     if(fyL&&FYDENS&&r&&r[2]>0&&!r[5]&&!D.farm.has(hit)&&window.__springLvl){const s0=D.sites[hit],kd=/^(روضة|فيضة|خبراء|قاع)/.exec(s0[0]);
       window.__springLvl({lat:s0[1],lng:s0[2]}).then(L=>{if(!L)return fyShow(t);fyShow(['','🌱 خضرة خفيفة','🌿 خضرة متوسطة','🌿 خضرة كثيفة'][L.k]+(r[3]?' · '+r[3]+'٪ من '+(kd?'ال'+kd[1]:'المكان')+' أخضر':'')+' · صورة '+fyDate(L.asof))}).catch(()=>fyShow(t));return}
@@ -2854,6 +2863,10 @@ function toMGRS(lat,lng){const u=toUTM(lat,lng),set=(u.zone-1)%3,cols=['ABCDEFGH
   const NRTXT='🌫️ ما فيه صورة صافية حديثة لهذا المكان (غيم أو غبار) — ما نقدر نحكم على الربيع هنا · بلّغ إذا كنت فيه';
   // 19 ديسمبر (عُمّمت، كانت dalil_lab_fylvl): درجة طبقة الربيع حول نقطة الفيضة — نفس لون الخريطة
   window.__springLvl=async p=>{try{if(!IX||!LP.ndvi)return null;const c=IX.chunks.find(c=>p.lat>=c[0]&&p.lat<c[0]+IX.ch&&p.lng>=c[1]&&p.lng<c[1]+IX.ch);if(!c)return null;const P=await px(c),r0=Math.floor((c[0]+IX.ch-p.lat)/IX.res),c0=Math.floor((p.lng-c[1])/IX.res);let sp=0,sh=0,cnt={1:0,2:0,3:0};const cls=(R,G,B,A)=>{if(!A)return 0;for(const k in IX.pal){const q=IX.pal[k];if(Math.abs(q[0]-R)<6&&Math.abs(q[1]-G)<6&&Math.abs(q[2]-B)<6)return +k}return 0};for(let dr=-10;dr<=10;dr++)for(let dc=-10;dc<=10;dc++){const r=r0+dr,cc=c0+dc;if(r<0||cc<0||r>=P.w||cc>=P.w)continue;const i=(r*P.w+cc)*4;const k=cls(P.d[i],P.d[i+1],P.d[i+2],P.d[i+3]);if(k===4)sh++;else if(k){sp++;cnt[k]++}}if(!sp||sp<sh*.5)return null;return{k:[3,2,1].reduce((a,k)=>cnt[k]>cnt[a]?k:a,1),asof:IX.asof}}catch(e){return null}};
+  // 30 ديسمبر (تجربة dalil_lab_fyhere): درجة النقطة نفسها (~50 م حولها) — نص المربعات أو أكثر لازم تكون ربيع، وإلا ما نقول «هنا»
+  window.__springHere=async p=>{try{if(!IX||!LP.ndvi)return null;const c=IX.chunks.find(c=>p.lat>=c[0]&&p.lat<c[0]+IX.ch&&p.lng>=c[1]&&p.lng<c[1]+IX.ch);if(!c)return null;const P=await px(c),r0=Math.floor((c[0]+IX.ch-p.lat)/IX.res),c0=Math.floor((p.lng-c[1])/IX.res),n={1:0,2:0,3:0};let t=0,sp=0;
+    for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){const r=r0+dr,cc=c0+dc;if(r<0||cc<0||r>=P.w||cc>=P.w)continue;t++;const i=(r*P.w+cc)*4;if(!P.d[i+3])continue;for(const k of[1,2,3]){const q=IX.pal[k];if(q&&Math.abs(q[0]-P.d[i])<6&&Math.abs(q[1]-P.d[i+1])<6&&Math.abs(q[2]-P.d[i+2])<6){sp++;n[k]++;break}}}
+    if(!t||sp<t*.5)return null;const k=[3,2,1].reduce((a,k)=>n[k]>n[a]?k:a,1);return{k,t:['','🌱 ربيع خفيف','🌿 ربيع متوسط','🌿 ربيع كثيف'][k],asof:IX.asof}}catch(e){return null}};
   window.__springAt=async p=>{if(!IX||!LP.ndvi)return null;const c=IX.chunks.find(c=>p.lat>=c[0]&&p.lat<c[0]+IX.ch&&p.lng>=c[1]&&p.lng<c[1]+IX.ch);if(!c){if(NRL&&ucC().some(u=>p.lat>=u[0]&&p.lat<u[0]+IX.ch&&p.lng>=u[1]&&p.lng<u[1]+IX.ch))return '🌫️ قراءة غير مؤكدة هنا — خضرة واسعة جداً قد تكون ربيع أو خداع أرض بركانية (حرّة) · بلّغ إذا كنت فيه';return NRL&&await nrAt(p)?NRTXT:null}
     const P=await px(c),r0=Math.floor((c[0]+IX.ch-p.lat)/IX.res),c0=Math.floor((p.lng-c[1])/IX.res);let sp=0,sh=0,cnt={1:0,2:0,3:0};
     const cls=(R,G,B,A)=>{if(!A)return 0;for(const k in IX.pal){const q=IX.pal[k];if(Math.abs(q[0]-R)<6&&Math.abs(q[1]-G)<6&&Math.abs(q[2]-B)<6)return +k}return 0};
