@@ -1,0 +1,30 @@
+name: Try hidden
+on: { push: { branches: [try-hidden] } }
+permissions: { contents: write, actions: read }
+jobs:
+  out:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: "spring-*", run-id: "52585127989", github-token: "${{ github.token }}" }
+      - run: |
+          git fetch -q --depth 1 origin spring-lab && git show FETCH_HEAD:index.json > /tmp/ix.json
+          python3 - <<'P'
+          import json,glob,os,shutil,urllib.request,urllib.parse,time
+          un=json.load(open('/tmp/ix.json'))['unc'];os.makedirs('o/sat',exist_ok=True)
+          for k in un:
+              f=glob.glob(f'parts/**/sat/{k}.webp',recursive=True);print(k,f)
+              if f:shutil.copy(f[0],'o/sat/')
+          R={}
+          pts=[(k,float(k[:5])+.125,float(k[6:])+.125) for k in un]
+          for name,b,x in(('arch','https://archive-api.open-meteo.com/v1/archive?',{'start_date':'2026-10-15','end_date':'2026-12-27'}),('gfs','https://historical-forecast-api.open-meteo.com/v1/forecast?',{'start_date':'2026-10-15','end_date':'2026-12-28'}),('dry25','https://archive-api.open-meteo.com/v1/archive?',{'start_date':'2025-10-15','end_date':'2025-12-27'})):
+              q=dict(x,latitude=','.join(str(p[1]) for p in pts),longitude=','.join(str(p[2]) for p in pts),daily='precipitation_sum',timezone='Asia/Riyadh')
+              for t in range(4):
+                  try:
+                      j=json.load(urllib.request.urlopen(b+urllib.parse.urlencode(q),timeout=120));R[name]={p[0]:[d['daily']['time'],d['daily']['precipitation_sum']] for p,d in zip(pts,j)};break
+                  except Exception as e:print(name,e);time.sleep(65)
+          json.dump(R,open('o/rain.json','w'))
+          P
+          cd o && git init -q && git checkout -q -b t && git add . && git -c user.name=dalil-bot -c user.email=ci@dalil commit -qm "hidden squares images + rain"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "t:hidden-out"
