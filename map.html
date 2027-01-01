@@ -1795,11 +1795,16 @@ function liftPlaces(){if(__ptBusy||!hasGL())return;__ptBusy=true;try{
 // المنطقة من شبكة المناطق (data/region-grid.json) لا من الصناديق المتداخلة
 let GRID=null;fetch('data/region-grid.json?v=1').then(r=>r.ok?r.json():null).then(g=>{GRID=g}).catch(()=>{});
 const regionAt=(lng,lat)=>{if(!GRID)return undefined;const i=Math.floor((lat-GRID.lat0)/GRID.r),j=Math.floor((lng-GRID.lng0)/GRID.r),c=i>=0&&j>=0&&i<GRID.rows&&j<GRID.cols?GRID.g.charCodeAt(i*GRID.cols+j)-97:-1,n=c>=0&&c<GRID.regions.length?GRID.regions[c]:null;return n?REGIONS.find(r=>r.name===n):undefined};
+// 1 يناير (تجربة dalil_lab_ground1، صورة أبو مالك بين الرايس ومستورة): وأنت ماشي الخريطة ترسم باستمرار والمهلة تنعاد، فالمنطقة الجاية ما تنفتح أبداً
+//   ← نشيّك كل ثانية وأنت ماشي، والقديمة ما تتسكر إلا بعد 20 ث برّا الشاشة (عشان ما تومض على الحد)
+let G1ON=false;try{G1ON=localStorage.getItem('dalil_lab_ground1')==='1'}catch(e){}
+const regionOut={};
+function regionGone(id,want){if(want.has(id)){delete regionOut[id];return false}if(!G1ON)return true;const n=Date.now();if(!regionOut[id]){regionOut[id]=n;return false}if(n-regionOut[id]<20000)return false;delete regionOut[id];return true}
 function syncRegions(){
   if(!glReady||!REGIONS.length)return;
   const b=gl.getBounds(),v=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()];
   const want=new Set(REGIONS.filter(r=>r.bbox[0]<v[2]&&r.bbox[2]>v[0]&&r.bbox[1]<v[3]&&r.bbox[3]>v[1]).map(r=>r.id));
-  for(const id of[...activeRegions])if(!want.has(id))removeRegion(id);
+  for(const id of[...activeRegions])if(regionGone(id,want))removeRegion(id);
   for(const r of REGIONS)if(want.has(r.id)&&!activeRegions.has(r.id))addRegion(r);
   if(mapMode!=='local')return;
   const c=stageToLatLng(innerWidth/2,innerHeight/2);
@@ -1859,7 +1864,7 @@ function syncEngine(){
   const turned=isRotated();
   layer.style.transform=turned?'rotate('+rot.toFixed(2)+'deg)':'';
   gl.jumpTo({center:[c.lng,c.lat],zoom:z-1,bearing:turned?normRot():0});
-  clearTimeout(regionTimer);regionTimer=setTimeout(syncRegions,200);
+  if(G1ON){if(!regionTimer)regionTimer=setTimeout(()=>{regionTimer=0;syncRegions()},1000)}else{clearTimeout(regionTimer);regionTimer=setTimeout(syncRegions,200)}
 }
 // ---------- خرائط المستخدم المستوردة (PMTiles محفوظة في جواله: dalil-user-maps-v1 + dalil_user_maps) ----------
 const readUserMaps=()=>{try{const v=JSON.parse(localStorage.getItem('dalil_user_maps')||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
@@ -3956,10 +3961,15 @@ try{var FP=pmtiles.FetchSource.prototype,OG=FP.getBytes;if(OG&&window.ReadableSt
       var rd=x.body.getReader(),P=[],n=0;var step=function(){return rd.read().then(function(q){if(q.done){var b=new Uint8Array(n),o=0;P.forEach(function(a){b.set(a,o);o+=a.length});
           var cl=+x.headers.get('Content-Length');if(cl&&cl!==n)throw new Error('ground short');N.ok++;N.kb+=n/1024;fin(res,{data:b.buffer,etag:e||void 0,cacheControl:x.headers.get('Cache-Control')||void 0,expires:x.headers.get('Expires')||void 0});return}
         last=lastByte=Date.now();P.push(q.value);n+=q.value.length;return step()})};return step()}).then(null,function(e){if(!done&&!(sig&&sig.aborted))N.err++;fin(rej,e)})})}}catch(e){}
-// سطرين بالسجل: هل التجربة شغّالة ووش صار للأرضية (بدون موقع)
-var log=function(at){try{var m=JSON.stringify({s:'g1',at:at,ok:N.ok,stall:N.stall,err:N.err,wait:live,kb:Math.round(N.kb),max:N.max,pend:pend,on:navigator.onLine,hid:document.hidden,ua:(navigator.userAgent.match(/Android \d+|iPhone OS \d+/)||[''])[0]+' '+(navigator.userAgent.match(/Dalil\w+\/[\d.]+/)||[''])[0]});
+// بالسجل: هل التجربة شغّالة ووش صار للأرضية (أسماء المناطق بس، بدون موقع)
+// والمحفوظة: se = أخطاء قراءة الملف المحفوظ، st = أجزاء انقرت منه
+var SE=0,ST=0,SM='';
+var hook=function(){try{if(!glReady){setTimeout(hook,500);return}
+  gl.on('error',function(e){var i=String(e&&e.sourceId||''),k=i.replace(/^(vt|hs)-/,'');if(k!==i&&savedUrls[k]){SE++;SM=String(e.error&&e.error.message||'').slice(0,50)}});
+  gl.on('sourcedata',function(e){var i=String(e&&e.sourceId||''),k=i.replace(/^vt-/,'');if(e.tile&&k!==i&&savedUrls[k])ST++})}catch(e){setTimeout(hook,500)}};hook();
+var log=function(at){try{var m=JSON.stringify({s:'g1',at:at,ok:N.ok,stall:N.stall,err:N.err,wait:live,kb:Math.round(N.kb),max:N.max,pend:pend,act:Array.from(activeRegions).join(),sav:Array.from(savedRegions).join(),se:SE,st:ST,sm:SM,on:navigator.onLine?1:0,hid:document.hidden?1:0,ua:(navigator.userAgent.match(/Android \d+|iPhone OS \d+/)||[''])[0]+' '+(navigator.userAgent.match(/Dalil\w+\/[\d.]+/)||[''])[0]});
   navigator.sendBeacon&&navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err',new Blob([JSON.stringify({msg:m,src:'ground1',ver:'boot-diag',page:'map'})],{type:'text/plain'}))}catch(e){}};
-setTimeout(function(){log(25)},25000);setTimeout(function(){log(90)},90000);
+setTimeout(function(){log(25)},25000);setTimeout(function(){log(90)},90000);[300,900,1800].forEach(function(t){setTimeout(function(){log(t)},t*1000)});
 var ids=function(){var o=[];try{activeRegions.forEach(function(r){if(!savedUrls[r])o.push('vt-'+r,'hs-'+r)})}catch(e){}return o};
 var ok=function(){try{return glReady&&!!gl.style}catch(e){return false}};
 // ينسى الطلبات الفاشلة بس، واللي وصل يبقى
