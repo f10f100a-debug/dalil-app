@@ -3931,10 +3931,35 @@ tm=setInterval(function(){try{if(mapHidden()||!on())return;if(!asof){load();if(t
 // 30 ديسمبر (تجربة dalil_lab_ground1، شاشة سيارة أبو مالك: وصل الربيع والرادار والأرضية لا): الأرضية أول
 //   1) أول طلب للأرضية لو فشل كان يبقى فاشل لين تنقفل الصفحة ← نعيده بعد 3 ث ثم أبطأ، وأول ما يرجع النت
 //   2) حفظ الربيع للبر ينتظر لين توصل الأرضية، ولو النت ضعيف يمشي وحدة وحدة. المناطق المحفوظة ما تنلمس
+//   3) 1 يناير (أبو مالك: نص الأرضية وصل ونصها فاضي): طلب علّق بدون رد ولا خطأ كان يبقى للأبد ← نلغيه بعد 15 ث بدون أي بايت ونعيده
 (function(){try{if(localStorage.getItem('dalil_lab_ground1')!=='1')return}catch(e){return}
 try{var W=[3000,6000,12000,20000,30000],ST={},lastErr=0,ema=0,busyAt=0,run=0,pend=0;
 // عدد طلبات الأرضية اللي لسه ما وصلت
 maplibregl.addProtocol('pmtiles',function(p,t){var q=pmProtocol.tile(p,t);if(q&&q.then){pend++;var d=function(){pend--};q.then(d,d)}return q});
+// المهلة: من آخر بايت وصل، مو من بداية الطلب، فالبطيء اللي يوصل ما ينقطع. ولو غيره قاعد يوصل ننتظره (يمكن هو بالدور) لين 45 ث
+var T0=Date.now(),N={ok:0,stall:0,err:0,kb:0,max:0},lastByte=0,lastStall=0,live=0;
+try{var FP=pmtiles.FetchSource.prototype,OG=FP.getBytes;if(OG&&window.ReadableStream&&window.AbortController)FP.getBytes=function(off,len,sig,etag){var me=this;
+  return new Promise(function(res,rej){var c=new AbortController(),t0=Date.now(),last=t0,done=0,tm=0;
+    var fin=function(f,v){if(done)return;done=1;live--;clearInterval(tm);if(sig)sig.removeEventListener('abort',out);N.max=Math.max(N.max,Date.now()-t0);f(v)};
+    var out=function(){fin(rej,sig.reason||new DOMException('Aborted','AbortError'));c.abort()};
+    live++;if(sig){if(sig.aborted){out();return}sig.addEventListener('abort',out)}
+    tm=setInterval(function(){var now=Date.now(),idle=now-last;
+      // الجوال نام أو التطبيق بالخلفية: نبدأ العد من جديد
+      if(now-tick0>5000){last=now;tick0=now;return}tick0=now;
+      if(idle>=45000||(idle>=15000&&now-lastByte>=8000)){N.stall++;lastStall=now;fin(rej,new Error('ground stall'));c.abort()}},1000);
+    var tick0=Date.now(),h=new Headers(me.customHeaders);h.set('range','bytes='+off+'-'+(off+len-1));
+    // بعد تعليق: طلب جديد ما ينتظر دور الطلب المعلّق بذاكرة المتصفح
+    var opt={signal:c.signal,headers:h,credentials:me.credentials};if(me.mustReload)opt.cache='reload';else if(me.chromeWindowsNoCache||(lastStall&&Date.now()-lastStall<60000))opt.cache='no-store';
+    fetch(me.url,opt).then(function(x){last=lastByte=Date.now();var e=x.headers.get('Etag');if(e&&e.indexOf('W/')===0)e=null;
+      // أي رد غير المعتاد نخليه للمكتبة نفسها
+      if(x.status!==206||!x.body||(etag&&e&&e!==etag)){if(x.status>=500)throw new Error('Bad response code: '+x.status);if(!done){done=1;live--;clearInterval(tm);if(sig)sig.removeEventListener('abort',out);c.abort();OG.call(me,off,len,sig,etag).then(res,rej)}return}
+      var rd=x.body.getReader(),P=[],n=0;var step=function(){return rd.read().then(function(q){if(q.done){var b=new Uint8Array(n),o=0;P.forEach(function(a){b.set(a,o);o+=a.length});
+          var cl=+x.headers.get('Content-Length');if(cl&&cl!==n)throw new Error('ground short');N.ok++;N.kb+=n/1024;fin(res,{data:b.buffer,etag:e||void 0,cacheControl:x.headers.get('Cache-Control')||void 0,expires:x.headers.get('Expires')||void 0});return}
+        last=lastByte=Date.now();P.push(q.value);n+=q.value.length;return step()})};return step()}).then(null,function(e){if(!done&&!(sig&&sig.aborted))N.err++;fin(rej,e)})})}}catch(e){}
+// سطرين بالسجل: هل التجربة شغّالة ووش صار للأرضية (بدون موقع)
+var log=function(at){try{var m=JSON.stringify({s:'g1',at:at,ok:N.ok,stall:N.stall,err:N.err,wait:live,kb:Math.round(N.kb),max:N.max,pend:pend,on:navigator.onLine,hid:document.hidden,ua:(navigator.userAgent.match(/Android \d+|iPhone OS \d+/)||[''])[0]+' '+(navigator.userAgent.match(/Dalil\w+\/[\d.]+/)||[''])[0]});
+  navigator.sendBeacon&&navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err',new Blob([JSON.stringify({msg:m,src:'ground1',ver:'boot-diag',page:'map'})],{type:'text/plain'}))}catch(e){}};
+setTimeout(function(){log(25)},25000);setTimeout(function(){log(90)},90000);
 var ids=function(){var o=[];try{activeRegions.forEach(function(r){if(!savedUrls[r])o.push('vt-'+r,'hs-'+r)})}catch(e){}return o};
 var ok=function(){try{return glReady&&!!gl.style}catch(e){return false}};
 // ينسى الطلبات الفاشلة بس، واللي وصل يبقى
