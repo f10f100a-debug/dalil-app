@@ -151,6 +151,27 @@ jobs:
 
           @CapacitorPlugin(name = "DalilNative")
           public class DalilNative extends Plugin {
+              // 1.11: الأرضية المبسطة داخل التطبيق (assets/base/overview.pmtiles) — الصفحة تقرا منها أجزاء بدون نت. ملف خرائط عام، ما فيه بيانات مستخدم
+              private java.nio.channels.FileChannel baseCh; private long baseOff = 0, baseLen = 0; private boolean baseBad = false;
+              private synchronized boolean baseOpen() {
+                  if (baseCh != null) return true;
+                  if (baseBad) return false;
+                  try {
+                      android.content.res.AssetFileDescriptor a = getContext().getAssets().openFd("base/overview.pmtiles");
+                      baseCh = new java.io.FileInputStream(a.getFileDescriptor()).getChannel(); baseOff = a.getStartOffset(); baseLen = a.getLength(); baseFd = a;
+                      return true;
+                  } catch (Exception e) { baseBad = true; android.util.Log.w("DalilBase", "open", e); return false; }
+              }
+              private android.content.res.AssetFileDescriptor baseFd;
+              private String baseRead(int off, int len) {
+                  try {
+                      if (off < 0 || len <= 0 || len > 8 * 1024 * 1024 || !baseOpen() || off >= baseLen) return null;
+                      int n = (int) Math.min(len, baseLen - off);
+                      java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(n);
+                      while (b.hasRemaining()) { int k = baseCh.read(b, baseOff + off + b.position()); if (k < 0) return null; }
+                      return android.util.Base64.encodeToString(b.array(), android.util.Base64.NO_WRAP);
+                  } catch (Exception e) { android.util.Log.w("DalilBase", "read", e); return null; }
+              }
               private final Set<String> awake = new HashSet<>();
               private final Handler h = new Handler(Looper.getMainLooper());
               private boolean room = false;   // غرفة الرحلة شغالة (من الصفحة: DalilRoom.active)
@@ -181,6 +202,10 @@ jobs:
             // 1.5: بيانات العضو للتبليغ «انسكّر التطبيق» (ما تنحفظ، بالذاكرة بس)
             @JavascriptInterface public void roomCreds(String r, String m, String a) { DalilRoomService.cRoom = r; DalilRoomService.cMember = m; DalilRoomService.cAuth = a; }
                   }, "DalilAndroid");
+                  wv.addJavascriptInterface(new Object() {
+                      @JavascriptInterface public int version() { return 1; }
+                      @JavascriptInterface public String read(int off, int len) { return baseRead(off, len); }
+                  }, "DalilBaseAndroid");
                   // 1.3: الصفحة ما تنخفض أولويتها وهي مخفية (غرفة الرحلة)
                   if (Build.VERSION.SDK_INT >= 26) wv.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
                   h.postDelayed(poll, 4000);
@@ -427,6 +452,17 @@ jobs:
           # تأكد إنه ملف فايربيس صحيح ولنفس التطبيق (بدون طباعة محتواه)
           node -e 'const j=require("./android/app/google-services.json");const ok=(j.client||[]).some(c=>c.client_info&&c.client_info.android_client_info&&c.client_info.android_client_info.package_name==="com.alluhaybi.dalil");if(!ok){console.error("package mismatch");process.exit(1)}console.log("firebase project:",j.project_info.project_id)'
           grep -n "google-services" android/build.gradle android/app/build.gradle
+
+      - name: الأرضية المبسطة داخل التطبيق (1.11) — نفس ملف الآيفون 1.14
+        run: |
+          set -e
+          A=android/app/src/main/assets/base; mkdir -p $A
+          curl -fsSL --retry 3 -o $A/overview.pmtiles "https://raw.githubusercontent.com/${{ github.repository }}/overview-out/overview-nocontour.pmtiles"
+          n=$(stat -c%s $A/overview.pmtiles); m=$(head -c 7 $A/overview.pmtiles)
+          [ "$m" = PMTiles ] && [ "$n" -gt 5000000 ] && [ "$n" -lt 25000000 ] || { echo "::error::ملف الأرضية غلط ($n)"; exit 1; }
+          # بدون ضغط: القراءة من نص الملف مباشرة تحتاجه
+          printf '\nandroid { androidResources { noCompress += ["pmtiles"] } }\n' >> android/app/build.gradle
+          echo "::notice::الأرضية المبسطة داخل التطبيق: $((n/1048576)) ميجا"
 
       # 21 ديسمبر (أبو مالك «نعم»): دليل بلس بالأندرويد — الدفع من Google Play (مكتبة الدفع 8). بس لو plus=true.
       # الصفحة تكلّم الجسر window.DalilPayAndroid.post(JSON) والرد يرجع لـ window.__dalilPay(...) — نفس شكل جسر الآيفون (1.13)،
@@ -747,6 +783,7 @@ jobs:
           ./gradlew --no-daemon assembleDebug > "$RUNNER_TEMP/gradle.log" 2>&1 || { tail -60 "$RUNNER_TEMP/gradle.log"; echo "::error::$(grep -E 'error|FAILURE|What went wrong' -A3 "$RUNNER_TEMP/gradle.log" | head -20 | paste -sd '|' -)"; exit 1; }
           tail -5 "$RUNNER_TEMP/gradle.log"
           ls -la app/build/outputs/apk/debug/
+          unzip -v app/build/outputs/apk/debug/app-debug.apk | grep overview.pmtiles | tee /tmp/ov.txt; grep -q Stored /tmp/ov.txt || { echo "::error::ملف الأرضية مضغوط أو ناقص"; exit 1; }
 
       - name: Publish APK to android-build branch
         working-directory: native/android/app/build/outputs/apk/debug

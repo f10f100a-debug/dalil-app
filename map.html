@@ -1819,7 +1819,7 @@ function showSaveCard(r,upd){
   if((readSnooze()[r.id]||0)>Date.now())return;
   const online=navigator.onLine!==false;
   // الخريطة المبسطة داخل تطبيق 1.14 (بدون نت)
-  let base=false;try{base=localStorage.getItem('dalil_lab_basemap')==='1'&&!!window.webkit.messageHandlers.dalilbase}catch(e){}
+  let base=false;try{base=localStorage.getItem('dalil_lab_basemap')==='1'&&!!(window.DalilBaseAndroid||window.webkit.messageHandlers.dalilbase)}catch(e){}
   $('#scTitle').textContent=upd?'تحديث جديد لخريطة منطقة '+r.name:'خريطة منطقة '+r.name+' غير محفوظة في جوالك';
   $('#scText').textContent=upd?'فيها المحميات والطرق الترابية والعيون والكهوف. المحفوظة عندك تبقى شغالة بدون نت إلى أن تحدّثها ('+Math.max(1,Math.round(((r.vt||0)+(r.hs||0))/1048576))+' ميغابايت، ويُفضّل على واي فاي).':online?(base?'بدونها تظهر لك خريطة مبسطة فقط إذا انقطعت الشبكة. ':'بدونها لن تظهر الخريطة في البر إذا انقطعت الشبكة. ')+'احفظها الآن ('+Math.max(1,Math.round(((r.vt||0)+(r.hs||0))/1048576))+' ميغابايت'+')، ويُفضّل على واي فاي.':'لا توجد شبكة الآن. احفظها عند توفر الإنترنت قبل رحلتك القادمة.';
   $('#scSave').hidden=!online;
@@ -3704,7 +3704,10 @@ setInterval(function(){try{if(btn)render()}catch(x){}},1000)}catch(e){}})();
   try{if(localStorage.getItem('dalil_lab_basemap')!=='1')return}catch(e){return}
   try{if(typeof gl==='undefined'||typeof pmProtocol==='undefined'||typeof TPL==='undefined')return}catch(e){return}
   const KEY='dalilbase-overview',pend={};let seq=0,how='',t0=Date.now();
-  const H=function(){try{return window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.dalilbase}catch(e){return null}};
+  // 2 يناير: أندرويد 1.11 — جسر يرجّع الجزء مباشرة (مو رسالة ورد)، نلبسه نفس شكل جسر الآيفون
+  const AB=function(){try{return window.DalilBaseAndroid&&typeof window.DalilBaseAndroid.read==='function'?window.DalilBaseAndroid:null}catch(e){return null}};
+  const H=function(){try{const a=AB();if(a)return{postMessage:function(o){setTimeout(function(){let b=null;try{b=a.read(o.off,o.len)||null}catch(e){}window.__dalilBase({rid:o.rid,b:b})},0)}};
+    return window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.dalilbase}catch(e){return null}};
   window.__dalilBase=function(r){const p=r&&pend[r.rid];if(!p)return;delete pend[r.rid];if(r.b==null){p.no(new Error('nobase'));return}
     const s=atob(r.b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);p.ok(u.buffer)};
   const viaMsg=(off,len)=>new Promise((ok,no)=>{const h=H();if(!h){no(new Error('nobridge'));return}const rid='b'+(++seq);pend[rid]={ok:ok,no:no};

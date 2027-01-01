@@ -202,8 +202,10 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;window._
 try{['dalil_lab_gshort','dalil_lab_orientfix','dalil_lab_owner','dalil_lab_fylbl','dalil_lab_sprweak','dalil_lab_satgap','dalil_lab_grow','dalil_lab_andlite','dalil_lab_obvid','dalil_lab_brdbg','dalil_br_wrtest','dalil_lab_bootdiag','dalil_lab_glite'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
 // 29 ديسمبر (أبو مالك «نعم»): ميزات 1.14 تشتغل لحالها لأصحاب التطبيق 1.14 وأحدث بس (الأندرويد والمتصفح و1.13 ما يتغيّر عليهم شي).
 //   كل ميزة تنشغّل مرة وحدة (dalil_on114)، واللي يطفيها من التجارب تبقى مطفية. للإيقاف عند الكل: حط اسمها بـOFF114 وارفع الصفحة
-(function(){try{var m=/DalilApp\/(\d+)\.(\d+)/.exec(navigator.userAgent);if(!m||(+m[1])*1000+(+m[2])<1014)return;
-  var ON114=['kcplus','mapfiles','basemap','pagebak','ptttalk','dayfirst','roomtrail'],OFF114=[];
+(function(){try{var m=/DalilApp\/(\d+)\.(\d+)/.exec(navigator.userAgent),an=/DalilAndroid\/(\d+)\.(\d+)/.exec(navigator.userAgent);
+  // 2 يناير: أندرويد 1.11 وأحدث: الأرضية المبسطة بس (الباقي جسور آيفون)
+  var AN=!!an&&(+an[1])*1000+(+an[2])>=1011;if(!AN&&(!m||(+m[1])*1000+(+m[2])<1014))return;
+  var ON114=AN?['basemap']:['kcplus','mapfiles','basemap','pagebak','ptttalk','dayfirst','roomtrail'],OFF114=[];
   var K='dalil_on114',o={},ch=0;try{o=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
   ON114.forEach(function(k){if(OFF114.indexOf(k)>=0||o[k])return;if(localStorage.getItem('dalil_lab_'+k)===null)localStorage.setItem('dalil_lab_'+k,'1');o[k]=1;ch=1});
   OFF114.forEach(function(k){if(o[k]){localStorage.removeItem('dalil_lab_'+k);delete o[k];ch=1}});
