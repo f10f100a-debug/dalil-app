@@ -907,8 +907,7 @@ jobs:
 
       - name: Voice file slim test (1.15)
         run: |
-          [ -f native/voice_slim.swift ] || exit 0
-          mkdir -p "$RUNNER_TEMP/slim"; cp native/voice_slim.swift "$RUNNER_TEMP/slim/"; cp native/voice_slim_test.swift "$RUNNER_TEMP/slim/main.swift"
+          mkdir -p "$RUNNER_TEMP/slim"; cp voice_slim.swift "$RUNNER_TEMP/slim/"; cp voice_slim_test.swift "$RUNNER_TEMP/slim/main.swift"
           cd "$RUNNER_TEMP/slim"; swiftc -O voice_slim.swift main.swift -o t
           say -o long.aiff "Dalil walkie test one two three four five six seven eight nine ten, this is a longer message"; say -o short.aiff "Hello"
           ./t long.aiff short.aiff
