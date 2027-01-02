@@ -7337,7 +7337,7 @@ var bsGo=function(){var x=document.getElementById('bootSplash');if(!x)return;if(
     if(roomLoading) return roomLoading;
     roomLoading = new Promise((resolve, reject)=>{
       const sc = document.createElement('script');
-      sc.src = (function(){ try{ return localStorage.getItem('dalil_lab_ptttalk') === '1'; }catch(e){ return false; } })() ? ((function(){ var m = /DalilApp\/(\d+)\.(\d+)/.exec(navigator.userAgent); return !!m && (+m[1]) * 1000 + (+m[2]) >= 1015; })() ? 'room-lab9.js?v=1' : (function(){ try{ return localStorage.getItem('dalil_lab_pttfast') === '1'; }catch(e){ return false; } })() ? 'room-lab6.js?v=1' : 'room-lab5.js?v=1') : 'room.js?v=40';
+      sc.src = (function(){ try{ return localStorage.getItem('dalil_lab_ptttalk') === '1'; }catch(e){ return false; } })() ? ((function(){ var m = /DalilApp\/(\d+)\.(\d+)/.exec(navigator.userAgent); return !!m && (+m[1]) * 1000 + (+m[2]) >= 1015; })() ? 'room-lab10.js?v=1' : (function(){ try{ return localStorage.getItem('dalil_lab_pttfast') === '1'; }catch(e){ return false; } })() ? 'room-lab6.js?v=1' : 'room-lab5.js?v=1') : 'room.js?v=40';
       sc.onload = ()=>window.DalilRoom ? resolve(window.DalilRoom) : reject(new Error('room'));
       sc.onerror = ()=>{ roomLoading = null; reject(new Error('room')); };
       document.head.appendChild(sc);
