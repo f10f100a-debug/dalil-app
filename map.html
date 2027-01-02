@@ -3722,11 +3722,20 @@ setInterval(function(){try{if(btn)render()}catch(x){}},1000)}catch(e){}})();
   const ids=[];
   let sig='';
   // 28 ديسمبر (صورة أبو مالك على X): بنسخة «بدون نت» تبقى ظاهرة حتى لو الجوال يقول فيه شبكة (الشبكة الضعيفة كانت تفضّي الخريطة)
-  const need=()=>navigator.onLine===false||!!window.__DALIL_BAK;
+  // 2 يناير (تجربة dalil_lab_basefill، صور أبو مالك من شاشة السيارة: الطريق ينقطع عند حد تبوك ومكة والنت ضعيف):
+  // منطقة ما وصلت خلال 4 ث = الأرضية المبسطة تظهر تحتها، وتختفي بعد ما توصل (وتبقى 8 ث على الأقل عشان ما تومض)
+  let FILL=false,fill=false,lateAt=0,fillAt=0,fillN=0;try{FILL=localStorage.getItem('dalil_lab_basefill')==='1'}catch(e){}
+  const late=()=>{const o=[];for(const id of activeRegions){if(savedUrls[id])continue;const k='vt-'+id,src=gl.getSource(k);if(!src)continue;
+      const tm=(gl.style.tileManagers||gl.style.sourceCaches||{})[k],V=tm&&(tm._inViewTiles?tm._inViewTiles.getAllIds().map(x=>tm._inViewTiles.getTileById(x)):Object.values(tm._tiles||{}));
+      if(!src.tiles||(V&&V.some(t=>t&&(t.state==='errored'||t.state==='loading'))))o.push(id)}return o};
+  const fillTick=()=>{if(!FILL||!ids.length)return;try{if(document.hidden)return;const L=late(),now=Date.now();
+      if(L.length){if(!lateAt)lateAt=now;if(!fill&&now-lateAt>=4000){fill=true;fillAt=now;if(fillN++<5)log('fill:on '+L.join()+' on:'+navigator.onLine)}}
+      else{lateAt=0;if(fill&&now-fillAt>=8000){fill=false;if(fillN<6)log('fill:off s:'+Math.round((now-fillAt)/1000))}}}catch(e){}};
+  const need=()=>navigator.onLine===false||!!window.__DALIL_BAK||fill;
   function show(){const on=need();for(const id of ids)try{if(gl.getLayer(id))gl.setLayoutProperty(id,'visibility',on?'visible':'none')}catch(e){}
     if(on)try{applyRegionPrefs('base')}catch(e){}
     try{sig=on+'|'+JSON.stringify(LP)}catch(e){}}
-  function watch(){try{if(!ids.length)return;if(need()+'|'+JSON.stringify(LP)!==sig)show()}catch(e){}}
+  function watch(){try{if(!ids.length)return;fillTick();if(need()+'|'+JSON.stringify(LP)!==sig)show()}catch(e){}}
   function attach(){
     if(gl.getSource('vt-base'))return;
     const src={getKey:()=>KEY,getBytes:(off,len)=>viaMsg(off,len).then(data=>({data:data}))};
@@ -3971,11 +3980,12 @@ try{var FP=pmtiles.FetchSource.prototype,OG=FP.getBytes;if(OG&&window.ReadableSt
         last=lastByte=Date.now();P.push(q.value);n+=q.value.length;return step()})};return step()}).then(null,function(e){if(!done&&!(sig&&sig.aborted))N.err++;fin(rej,e)})})}}catch(e){}
 // بالسجل: هل التجربة شغّالة ووش صار للأرضية (أسماء المناطق بس، بدون موقع)
 // والمحفوظة: se = أخطاء قراءة الملف المحفوظ، st = أجزاء انقرت منه
-var SE=0,ST=0,SM='';
+// 2 يناير: كان اسمه ST مثل قائمة الإعادة فوق، فعطّل إعادة المحاولة كلها
+var SE=0,SVT=0,SM='';
 var hook=function(){try{if(!glReady){setTimeout(hook,500);return}
   gl.on('error',function(e){var i=String(e&&e.sourceId||''),k=i.replace(/^(vt|hs)-/,'');if(k!==i&&savedUrls[k]){SE++;SM=String(e.error&&e.error.message||'').slice(0,50)}});
-  gl.on('sourcedata',function(e){var i=String(e&&e.sourceId||''),k=i.replace(/^vt-/,'');if(e.tile&&k!==i&&savedUrls[k])ST++})}catch(e){setTimeout(hook,500)}};hook();
-var log=function(at){try{var m=JSON.stringify({s:'g1',at:at,ok:N.ok,stall:N.stall,err:N.err,wait:live,kb:Math.round(N.kb),max:N.max,pend:pend,act:Array.from(activeRegions).join(),sav:Array.from(savedRegions).join(),se:SE,st:ST,sm:SM,on:navigator.onLine?1:0,hid:document.hidden?1:0,ua:(navigator.userAgent.match(/Android \d+|iPhone OS \d+/)||[''])[0]+' '+(navigator.userAgent.match(/Dalil\w+\/[\d.]+/)||[''])[0]});
+  gl.on('sourcedata',function(e){var i=String(e&&e.sourceId||''),k=i.replace(/^vt-/,'');if(e.tile&&k!==i&&savedUrls[k])SVT++})}catch(e){setTimeout(hook,500)}};hook();
+var log=function(at){try{var m=JSON.stringify({s:'g1',at:at,ok:N.ok,stall:N.stall,err:N.err,wait:live,kb:Math.round(N.kb),max:N.max,pend:pend,act:Array.from(activeRegions).join(),sav:Array.from(savedRegions).join(),se:SE,st:SVT,sm:SM,on:navigator.onLine?1:0,hid:document.hidden?1:0,ua:(navigator.userAgent.match(/Android \d+|iPhone OS \d+/)||[''])[0]+' '+(navigator.userAgent.match(/Dalil\w+\/[\d.]+/)||[''])[0]});
   navigator.sendBeacon&&navigator.sendBeacon('https://penhpgvjtxytgyrhmetg.supabase.co/functions/v1/dalil-public?a=err',new Blob([JSON.stringify({msg:m,src:'ground1',ver:'boot-diag',page:'map'})],{type:'text/plain'}))}catch(e){}};
 setTimeout(function(){log(25)},25000);setTimeout(function(){log(90)},90000);[300,900,1800].forEach(function(t){setTimeout(function(){log(t)},t*1000)});
 var ids=function(){var o=[];try{activeRegions.forEach(function(r){if(!savedUrls[r])o.push('vt-'+r,'hs-'+r)})}catch(e){}return o};
