@@ -905,6 +905,16 @@ jobs:
         run: |
           if [ -f patch_115.py ]; then python3 patch_115.py; grep -q "DALIL_115" ios/App/App/AppDelegate.swift || { echo "::error::1.15 missing"; exit 1; }; fi
 
+      - name: Voice file slim test (1.15)
+        run: |
+          [ -f native/voice_slim.swift ] || exit 0
+          mkdir -p "$RUNNER_TEMP/slim"; cp native/voice_slim.swift "$RUNNER_TEMP/slim/"; cp native/voice_slim_test.swift "$RUNNER_TEMP/slim/main.swift"
+          cd "$RUNNER_TEMP/slim"; swiftc -O voice_slim.swift main.swift -o t
+          say -o long.aiff "Dalil walkie test one two three four five six seven eight nine ten, this is a longer message"; say -o short.aiff "Hello"
+          ./t long.aiff short.aiff
+          python3 -m pip install -q --break-system-packages imageio-ffmpeg; F=$(python3 -c "import imageio_ffmpeg as i;print(i.get_ffmpeg_exe())")
+          for x in *-orig.m4a; do y="${x%-orig.m4a}-slim.m4a"; a=$($F -v error -i "$x" -f md5 - 2>&1); b=$($F -v error -i "$y" -f md5 - 2>&1); echo "::notice::$x $(stat -f%z "$x") > $(stat -f%z "$y") $a $b"; [ "$a" = "$b" ] || { echo "::error::audio changed $x"; exit 1; }; done
+
       - name: Build check (unsigned)
         if: env.DO_UPLOAD != 'true'
         run: |
